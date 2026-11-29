@@ -21,6 +21,18 @@
         android:fillColor="#D63A2A"
         android:pathData="M25,44a21,21 0,1 0,42 0a21,21 0,1 0,-42 0z" />
 
+    <!-- Die Sonne ist zugleich Zifferblatt: zwölf Striche, die Viertel etwas kräftiger -->
+    <path
+        android:pathData="M55.5,27.55L54.25,29.71M62.45,34.5L60.29,35.75M62.45,53.5L60.29,52.25M55.5,60.45L54.25,58.29M36.5,60.45L37.75,58.29M29.55,53.5L31.71,52.25M29.55,34.5L31.71,35.75M36.5,27.55L37.75,29.71"
+        android:strokeColor="#F6ECD6"
+        android:strokeLineCap="round"
+        android:strokeWidth="1" />
+    <path
+        android:pathData="M46,25.5L46,29M64.5,44L61,44M46,62.5L46,59M27.5,44L31,44"
+        android:strokeColor="#F6ECD6"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.7" />
+
     <!-- Boden: ein einzelner, auslaufender Pinselstrich -->
     <path
         android:fillColor="#B9A88E"
@@ -38,6 +50,21 @@
     <path
         android:fillColor="#2B2420"
         android:pathData="M47,57C39,50 33,37 37,23C39,35 45,44 53,50ZM46,59C37,55 28,46 26,35C31,44 39,49 49,53ZM46,61.5C38,62 29,58 23,50C30,54.5 38,56 47,56Z" />
+
+    <!-- Zeiger, über den Federn, damit die Uhr lesbar bleibt -->
+    <path
+        android:pathData="M46,44L46,31.5"
+        android:strokeColor="#F6ECD6"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+    <path
+        android:pathData="M46,44L53.4,39.7"
+        android:strokeColor="#F6ECD6"
+        android:strokeLineCap="round"
+        android:strokeWidth="2" />
+    <path
+        android:fillColor="#F6ECD6"
+        android:pathData="M44.3,44a1.7,1.7 0,1 0,3.4 0a1.7,1.7 0,1 0,-3.4 0z" />
 
     <!-- Kamm -->
     <path
