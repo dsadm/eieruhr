@@ -1,86 +1,87 @@
+<!-- English texts and fallback for every language without its own folder. German: values-de. -->
 <resources>
-    <string name="app_name">Eieruhr</string>
+    <string name="app_name">Egg Timer</string>
 
-    <string name="section_doneness">Garstufe</string>
-    <string name="doneness_multi_hint">mehrere möglich</string>
-    <string name="plan_now_short">sofort</string>
-    <string name="plan_later_short">nach %1$s</string>
-    <string name="hint_first_eggs">Zuerst die Eier für „%1$s“ ins kochende Wasser geben, dann starten.</string>
-    <string name="add_now">Jetzt dazugeben: %1$s</string>
-    <string name="added">Ist drin</string>
-    <string name="next_addition_in">%1$s dazugeben in %2$s</string>
-    <string name="notif_next_addition">%1$s dazugeben um %2$s · fertig um %3$s</string>
-    <string name="doneness_soft">Weich</string>
-    <string name="doneness_medium">Wachsweich</string>
-    <string name="doneness_hard">Hart</string>
+    <string name="section_doneness">Doneness</string>
+    <string name="doneness_multi_hint">pick several</string>
+    <string name="plan_now_short">now</string>
+    <string name="plan_later_short">after %1$s</string>
+    <string name="hint_first_eggs">Put the eggs for “%1$s” into the boiling water first, then start.</string>
+    <string name="add_now">Add now: %1$s</string>
+    <string name="added">It\'s in</string>
+    <string name="next_addition_in">Add %1$s in %2$s</string>
+    <string name="notif_next_addition">Add %1$s at %2$s · done at %3$s</string>
+    <string name="doneness_soft">Soft</string>
+    <string name="doneness_medium">Medium</string>
+    <string name="doneness_hard">Hard</string>
 
-    <string name="section_size">Größe</string>
+    <string name="section_size">Size</string>
 
-    <string name="section_start_temp">Starttemperatur</string>
-    <string name="start_temp_fridge">Kühlschrank</string>
-    <string name="start_temp_room">Zimmer</string>
+    <string name="section_start_temp">Starting temperature</string>
+    <string name="start_temp_fridge">Fridge</string>
+    <string name="start_temp_room">Room</string>
 
-    <string name="boiling_point_measured">Siedepunkt hier: %1$s °C (Barometer)</string>
-    <string name="boiling_point_default">Siedepunkt: 100 °C (kein Barometer)</string>
-    <string name="hint_boiling_water">Eier ins kochende Wasser geben, dann starten.</string>
+    <string name="boiling_point_measured">Boiling point here: %1$s °C (barometer)</string>
+    <string name="boiling_point_default">Boiling point: 100 °C (no barometer)</string>
+    <string name="hint_boiling_water">Put the eggs into the boiling water, then start.</string>
     <string name="start">Start</string>
-    <string name="notifications_denied">Ohne Benachrichtigungen klingelt die Eieruhr nicht. Bitte in den App-Einstellungen erlauben.</string>
+    <string name="notifications_denied">Without notifications the egg timer won\'t ring. Please allow them in the app settings.</string>
 
-    <string name="done_at">Fertig um %1$s</string>
-    <string name="cancel">Abbrechen</string>
+    <string name="done_at">Done at %1$s</string>
+    <string name="cancel">Cancel</string>
 
-    <string name="done_title">Fertig!</string>
-    <string name="done_text">Eier jetzt abschrecken.</string>
-    <string name="stop">Stopp</string>
+    <string name="done_title">Done!</string>
+    <string name="done_text">Cool the eggs in cold water now.</string>
+    <string name="stop">Stop</string>
 
-    <string name="section_profiles">Profile</string>
-    <string name="profile_add">+ Profil speichern</string>
-    <string name="profile_dialog_title">Auswahl als Profil speichern</string>
+    <string name="section_profiles">Profiles</string>
+    <string name="profile_add">+ Save profile</string>
+    <string name="profile_dialog_title">Save selection as a profile</string>
     <string name="profile_name">Name</string>
-    <string name="save">Speichern</string>
-    <string name="profile_delete">Profil „%1$s“ löschen</string>
+    <string name="save">Save</string>
+    <string name="profile_delete">Delete profile “%1$s”</string>
 
-    <string name="section_quench">Abschrecken nach dem Alarm</string>
-    <string name="quench_off">Aus</string>
+    <string name="section_quench">Cooling after the alarm</string>
+    <string name="quench_off">Off</string>
     <string name="quench_seconds">%1$d s</string>
     <string name="quench_minutes">%1$d min</string>
-    <string name="quench_title">Abschrecken</string>
-    <string name="quench_skip">Überspringen</string>
-    <string name="quench_done_title">Abschrecken fertig</string>
-    <string name="quench_done_text">Guten Appetit!</string>
+    <string name="quench_title">Cooling</string>
+    <string name="quench_skip">Skip</string>
+    <string name="quench_done_title">Cooling done</string>
+    <string name="quench_done_text">Enjoy your meal!</string>
 
-    <string name="boil_wait">Auf Kochen warten (experimentell)</string>
-    <string name="boil_title">Warte aufs Kochen</string>
-    <string name="boil_stage_calibrating">Messe die Umgebung …</string>
-    <string name="boil_stage_listening">Höre zu – noch kein Aufheizen erkannt.</string>
-    <string name="boil_stage_heating">Das Wasser wird heiß …</string>
-    <string name="boil_detected">Wasser kocht – Eier rein!</string>
-    <string name="boil_readout">%1$s dB über Ruhe · %2$s dB unter Höchstwert</string>
-    <string name="boil_hint">Handy neben den Herd legen und die App offen lassen. Die Erkennung ist experimentell: Wenn das Wasser kocht und nichts passiert, einfach selbst starten.</string>
-    <string name="boil_mic_failed">Das Mikrofon ist nicht verfügbar.</string>
-    <string name="boil_start">Eier sind drin – Start</string>
+    <string name="boil_wait">Wait for boiling (experimental)</string>
+    <string name="boil_title">Waiting for the boil</string>
+    <string name="boil_stage_calibrating">Measuring the surroundings …</string>
+    <string name="boil_stage_listening">Listening – no heating detected yet.</string>
+    <string name="boil_stage_heating">The water is getting hot …</string>
+    <string name="boil_detected">Water is boiling – eggs in!</string>
+    <string name="boil_readout">%1$s dB above quiet · %2$s dB below peak</string>
+    <string name="boil_hint">Put the phone next to the stove and keep the app open. Detection is experimental: if the water boils and nothing happens, just start the timer yourself.</string>
+    <string name="boil_mic_failed">The microphone is not available.</string>
+    <string name="boil_start">Eggs are in – start</string>
     <string name="ok">OK</string>
 
-    <string name="correction_info">Deine Korrektur für „%1$s“: %2$s s</string>
-    <string name="correction_reset">Zurücksetzen</string>
+    <string name="correction_info">Your correction for “%1$s”: %2$s s</string>
+    <string name="correction_reset">Reset</string>
 
-    <string name="feedback_title">Wie war das Ei?</string>
-    <string name="feedback_too_soft">Zu weich</string>
-    <string name="feedback_perfect">Perfekt</string>
-    <string name="feedback_too_hard">Zu hart</string>
-    <string name="feedback_hint">Die Zeit für „%1$s“ wird beim nächsten Mal angepasst.</string>
+    <string name="feedback_title">How was the egg?</string>
+    <string name="feedback_too_soft">Too soft</string>
+    <string name="feedback_perfect">Perfect</string>
+    <string name="feedback_too_hard">Too hard</string>
+    <string name="feedback_hint">The time for “%1$s” will be adjusted next time.</string>
 
     <string name="favorite_summary">%1$s · %2$s · %3$s</string>
-    <string name="tap_to_stop">Tippen zum Stoppen</string>
-    <string name="tile_label">Eieruhr</string>
-    <string name="widget_start">Ei starten</string>
-    <string name="widget_description">Startet dein Lieblingsei mit einem Tipp.</string>
-    <string name="shortcut_soft">Weich starten</string>
-    <string name="shortcut_medium">Wachsweich starten</string>
-    <string name="shortcut_hard">Hart starten</string>
+    <string name="tap_to_stop">Tap to stop</string>
+    <string name="tile_label">Egg Timer</string>
+    <string name="widget_start">Start egg</string>
+    <string name="widget_description">Starts your favourite egg with one tap.</string>
+    <string name="shortcut_soft">Start soft</string>
+    <string name="shortcut_medium">Start medium</string>
+    <string name="shortcut_hard">Start hard</string>
 
-    <string name="channel_countdown">Laufender Timer</string>
+    <string name="channel_countdown">Running timer</string>
     <string name="channel_alarm">Alarm</string>
-    <string name="notif_running_title">Eier kochen</string>
-    <string name="notif_done_title">Eier sind fertig!</string>
+    <string name="notif_running_title">Eggs are cooking</string>
+    <string name="notif_done_title">Eggs are done!</string>
 </resources>

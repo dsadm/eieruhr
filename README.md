@@ -6,7 +6,7 @@
 
 Eine Android-App, die die Kochzeit für Eier berechnet statt sie zu schätzen: aus Garstufe, Größe, Starttemperatur und dem tatsächlichen Siedepunkt am Standort.
 
-Die Oberfläche ist auf Deutsch.
+Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Geräts; unter „App-Sprachen“ in den Systemeinstellungen lässt sich die Sprache auch nur für die Eieruhr festlegen.
 
 | Einstellen | Mehrere Garstufen | Laufender Timer |
 |:---:|:---:|:---:|

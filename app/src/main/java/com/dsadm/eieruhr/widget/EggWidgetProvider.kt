@@ -25,6 +25,11 @@ class EggWidgetProvider : AppWidgetProvider() {
         manager.updateAppWidget(ids, buildViews(context))
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == Intent.ACTION_LOCALE_CHANGED) updateAll(context)
+    }
+
     companion object {
         fun updateAll(context: Context) {
             val app = context.applicationContext

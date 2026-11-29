@@ -110,8 +110,8 @@ fun BoilWatchScreen(onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifie
             Text(
                 stringResource(
                     R.string.boil_readout,
-                    String.format(Locale.GERMANY, "%+.0f", reading.aboveBaselineDb),
-                    String.format(Locale.GERMANY, "%.0f", reading.belowPeakDb),
+                    String.format(Locale.getDefault(), "%+.0f", reading.aboveBaselineDb),
+                    String.format(Locale.getDefault(), "%.0f", reading.belowPeakDb),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

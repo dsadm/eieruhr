@@ -1,34 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Texte der Bedienungsanleitung (ui/HelpScreen.kt). -->
+<!-- Texts of the in-app manual (ui/HelpScreen.kt). German: values-de. -->
 <resources>
-    <string name="help_open">Anleitung öffnen</string>
-    <string name="help_title">Anleitung</string>
-    <string name="help_close">Schließen</string>
+    <string name="help_open">Open manual</string>
+    <string name="help_title">Manual</string>
+    <string name="help_close">Close</string>
 
-    <string name="help_quick_title">So geht es</string>
-    <string name="help_quick_text">1. Garstufe, Größe und Starttemperatur wählen.\n2. Wasser zum Kochen bringen.\n3. Eier ins kochende Wasser geben und „Start“ drücken.\n4. Beim Alarm „Stopp“ drücken und die Eier abschrecken.</string>
+    <string name="help_quick_title">How it works</string>
+    <string name="help_quick_text">1. Choose doneness, size and starting temperature.\n2. Bring the water to a boil.\n3. Put the eggs into the boiling water and press “Start”.\n4. When the alarm rings, press “Stop” and cool the eggs in cold water.</string>
 
-    <string name="help_time_title">Die Kochzeit</string>
-    <string name="help_time_text">Die App berechnet die Zeit aus Garstufe, Größe, Starttemperatur und dem Siedepunkt an deinem Standort. Den Siedepunkt misst sie über das Barometer des Handys: In der Höhe kocht Wasser kühler, und die Eier brauchen länger.\n\nWeich: Der Dotter bleibt flüssig.\nWachsweich: Der Dotter ist außen fest, innen cremig.\nHart: Der Dotter ist durchgehend fest.\n\nDie Zeit gilt für Eier, die in bereits kochendes Wasser kommen, nicht für den Start in kaltem Wasser.</string>
+    <string name="help_time_title">The cooking time</string>
+    <string name="help_time_text">The app calculates the time from doneness, size, starting temperature and the boiling point at your location. It measures the boiling point with the phone\'s barometer: at altitude water boils at a lower temperature, and the eggs take longer.\n\nSoft: the yolk stays runny.\nMedium: the yolk is firm outside and creamy inside.\nHard: the yolk is firm all the way through.\n\nThe time applies to eggs that go into water that is already boiling, not to a cold-water start.</string>
 
-    <string name="help_multi_title">Mehrere Garstufen in einem Topf</string>
-    <string name="help_multi_text">Tippe bei „Garstufe“ mehrere an. Die Eier mit der längsten Zeit kommen zuerst ins Wasser; unter jedem Ei steht, wann es dran ist.\n\nWährend der Timer läuft, klingelt die App, sobald die nächsten Eier dazukommen. Gib sie ins Wasser und bestätige mit „Ist drin“. Am Ende sind alle gleichzeitig fertig.\n\nGröße und Starttemperatur gelten für alle Eier.</string>
+    <string name="help_multi_title">Several doneness levels in one pot</string>
+    <string name="help_multi_text">Tap several under “Doneness”. The eggs with the longest time go into the water first; below each egg you see when its turn comes.\n\nWhile the timer runs, the app rings as soon as the next eggs are due. Put them into the water and confirm with “It\'s in”. In the end all of them are done at the same time.\n\nSize and starting temperature apply to all eggs.</string>
 
-    <string name="help_profiles_title">Profile</string>
-    <string name="help_profiles_text">Mit „+ Profil speichern“ merkst du dir die aktuelle Kombination unter einem Namen, zum Beispiel für jedes Familienmitglied. Ein Tipp auf das Profil stellt sie wieder ein. Ist ein Profil aktiv, kannst du es darunter löschen.</string>
+    <string name="help_profiles_title">Profiles</string>
+    <string name="help_profiles_text">“+ Save profile” stores the current combination under a name, for example one for each family member. Tapping the profile restores it. While a profile is active, you can delete it below.</string>
 
-    <string name="help_quench_title">Abschrecken nach dem Alarm</string>
-    <string name="help_quench_text">Wählst du hier eine Dauer, läuft nach „Stopp“ ein kurzer Countdown fürs Abschrecken. Am Ende kommt ein einmaliger Hinweis, kein Daueralarm.</string>
+    <string name="help_quench_title">Cooling after the alarm</string>
+    <string name="help_quench_text">If you choose a duration here, a short countdown for cooling the eggs runs after “Stop”. It ends with a single notice, not a continuous alarm.</string>
 
-    <string name="help_learn_title">Die App lernt dazu</string>
-    <string name="help_learn_text">Wenn du den Alarm in der App stoppst, fragt sie „Wie war das Ei?“. „Zu weich“ verlängert die Zeit dieser Garstufe beim nächsten Mal um 15 Sekunden, „Zu hart“ verkürzt sie um 15 Sekunden.\n\nDie Korrektur steht unter der Kochzeit und lässt sich dort zurücksetzen. Bei mehreren Garstufen in einem Topf kommt keine Rückfrage.</string>
+    <string name="help_learn_title">The app learns</string>
+    <string name="help_learn_text">When you stop the alarm in the app, it asks “How was the egg?”. “Too soft” makes the time for this doneness 15 seconds longer next time, “Too hard” makes it 15 seconds shorter.\n\nThe correction is shown below the cooking time and can be reset there. With several doneness levels in one pot the app does not ask.</string>
 
-    <string name="help_boil_title">Auf Kochen warten (experimentell)</string>
-    <string name="help_boil_text">Lege das Handy neben den Herd und lass die App offen. Sie hört über das Mikrofon zu und klingelt, wenn das Wasser sprudelnd kocht. Den Timer startest du danach selbst.\n\nDie Erkennung ist nicht zuverlässig: Dunstabzug, Radio oder Gespräche können sie stören. Kocht das Wasser und nichts passiert, starte einfach von Hand. Es wird nichts aufgezeichnet, nur die Lautstärke gemessen.</string>
+    <string name="help_boil_title">Wait for boiling (experimental)</string>
+    <string name="help_boil_text">Put the phone next to the stove and keep the app open. It listens through the microphone and rings when the water is at a rolling boil. You then start the timer yourself.\n\nDetection is not reliable: an extractor fan, the radio or conversations can interfere. If the water boils and nothing happens, just start by hand. Nothing is recorded, only the volume is measured.</string>
 
-    <string name="help_shortcuts_title">Schnellstart ohne die App</string>
-    <string name="help_shortcuts_text">Kachel: In den Schnelleinstellungen auf den Stift tippen und „Eieruhr“ hinzufügen.\nWidget: Lange auf den Startbildschirm drücken und unter „Widgets“ die Eieruhr wählen.\nApp-Symbol: Lange darauf drücken und eine Garstufe direkt starten.\n\nKachel und Widget starten die zuletzt gewählte Kombination und rechnen mit dem Siedepunkt, den die App zuletzt gemessen hat.</string>
+    <string name="help_shortcuts_title">Quick start without the app</string>
+    <string name="help_shortcuts_text">Tile: tap the pencil in the quick settings and add “Egg Timer”.\nWidget: long-press the home screen and choose the egg timer under “Widgets”.\nApp icon: long-press it and start a doneness directly.\n\nTile and widget start the combination you chose last and use the boiling point the app measured last.</string>
 
-    <string name="help_alarm_title">Alarm und Benachrichtigungen</string>
-    <string name="help_alarm_text">Der Alarm klingelt auch, wenn die App geschlossen oder das Handy gesperrt ist. Er nutzt die Wecker-Lautstärke und ist deshalb auch bei stummgeschaltetem Handy zu hören.\n\nDafür müssen Benachrichtigungen für die Eieruhr erlaubt sein. Während der Timer läuft, steht der Countdown in der Statusleiste.</string>
+    <string name="help_alarm_title">Alarm and notifications</string>
+    <string name="help_alarm_text">The alarm also rings when the app is closed or the phone is locked. It uses the alarm volume, so you hear it even when the phone is muted.\n\nFor this, notifications must be allowed for the egg timer. While the timer runs, the countdown is shown in the status bar.</string>
+
+    <string name="help_language_title">Language</string>
+    <string name="help_language_text">The app follows the language of your phone and is available in English and German. To choose a language just for this app, open the system settings under “System” › “Languages” › “App languages”.</string>
 </resources>

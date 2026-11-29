@@ -35,9 +35,10 @@ private val HelpSections = listOf(
     R.string.help_boil_title to R.string.help_boil_text,
     R.string.help_shortcuts_title to R.string.help_shortcuts_text,
     R.string.help_alarm_title to R.string.help_alarm_text,
+    R.string.help_language_title to R.string.help_language_text,
 )
 
-/** Bedienungsanleitung; die Texte stehen in res/values/help.xml. */
+/** Bedienungsanleitung; die Texte stehen in res/values/help.xml (deutsch: values-de). */
 @Composable
 fun HelpScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
     BackHandler(onBack = onClose)

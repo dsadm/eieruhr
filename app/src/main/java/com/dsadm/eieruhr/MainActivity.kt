@@ -99,6 +99,7 @@ import com.dsadm.eieruhr.data.EggPrefs
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.domain.EggCalculator
 import com.dsadm.eieruhr.domain.EggSize
+import com.dsadm.eieruhr.widget.EggWidgetProvider
 import com.dsadm.eieruhr.domain.StartTemp
 import com.dsadm.eieruhr.timer.Notifications
 import com.dsadm.eieruhr.timer.QuickStart
@@ -114,6 +115,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         TimerController.ensureLoaded(this)
+        // Nach einem Wechsel der App-Sprache startet die Activity neu: Widget-Texte mitziehen.
+        EggWidgetProvider.updateAll(this)
         // Nur beim echten Start, nicht nach Drehen des Bildschirms o. Ä.
         if (savedInstanceState == null) handleShortcut(intent)
         setContent {
@@ -383,7 +386,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                     if (measuredBoilingPoint != null) {
                         stringResource(
                             R.string.boiling_point_measured,
-                            String.format(Locale.GERMANY, "%.1f", measuredBoilingPoint),
+                            String.format(Locale.getDefault(), "%.1f", measuredBoilingPoint),
                         )
                     } else {
                         stringResource(R.string.boiling_point_default)
