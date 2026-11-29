@@ -43,5 +43,6 @@ Das Hilfsskript des Skills `android` findet beides selbst:
 - Neue Berechtigung: Tabelle „Berechtigungen" in der README.
 - Sichtbare UI-Änderung: Screenshots in `docs/screenshots/` neu aufnehmen
   (Statusleiste abgeschnitten; Motive: `einstellen`, `mehrere-garstufen`, `timer`).
-- Neues App-Icon: `docs/icon.png` aktualisieren und die Feature-Grafik für
-  den Play Store neu erzeugen: `python docs/store/feature_graphic.py`.
+- Neues App-Icon: `docs/icon.png` aktualisieren und Store-Icon und
+  Feature-Grafik für den Play Store neu erzeugen: `python docs/store/icon.py`
+  und `python docs/store/feature_graphic.py`.

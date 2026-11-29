@@ -48,10 +48,10 @@ def fail(message):
     sys.exit(1)
 
 
-def chicken_paths():
+def chicken_paths(drawable=DRAWABLE):
     """The drawable's paths as SVG; the path data syntax is the same."""
     out = []
-    for path in ET.parse(DRAWABLE).getroot().iter("path"):
+    for path in ET.parse(drawable).getroot().iter("path"):
         attrs = {"d": path.get(ANDROID + "pathData")}
         for android_name, svg_name in ATTRS.items():
             if path.get(ANDROID + android_name):
