@@ -22,6 +22,7 @@ Die Oberfläche ist auf Deutsch.
 - **Abschreck-Timer** nach dem Alarm (30 s, 1 min oder 2 min, abschaltbar).
 - **Schnellstart** ohne die App zu öffnen: Kachel in den Schnelleinstellungen, Startbildschirm-Widget und App-Shortcuts für jede Garstufe.
 - **Countdown in der Statusleiste** über die Live Updates von Android 16.
+- **Anleitung in der App** über den Info-Knopf oben rechts.
 - **Siede-Erkennung (experimentell):** Die App hört über das Mikrofon, wann das Wasser kocht. Siehe [Einschränkungen](#einschränkungen).
 
 ## So wird gerechnet

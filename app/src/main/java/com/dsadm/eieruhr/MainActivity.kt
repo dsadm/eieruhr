@@ -53,7 +53,11 @@ import com.dsadm.eieruhr.timer.Phase
 import com.dsadm.eieruhr.boil.BoilListener
 import com.dsadm.eieruhr.ui.BoilWatchScreen
 import com.dsadm.eieruhr.ui.CookingEgg
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.painterResource
 import com.dsadm.eieruhr.ui.EieruhrTheme
+import com.dsadm.eieruhr.ui.HelpScreen
 import com.dsadm.eieruhr.ui.alarmButtonColors
 import com.dsadm.eieruhr.ui.yolkButtonColors
 import com.dsadm.eieruhr.ui.targetCookedness
@@ -151,6 +155,7 @@ private fun EieruhrApp() {
     var askFeedback by rememberSaveable { mutableStateOf(false) }
     // Siede-Erkennung: Wartebildschirm vor dem eigentlichen Timer.
     var boilWatch by rememberSaveable { mutableStateOf(false) }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
     // Letzter laufender Zustand, damit der Timer-Bildschirm beim Ausblenden noch etwas zeigen kann.
     val lastRunning = remember { arrayOfNulls<TimerState.Running>(1) }
     (state as? TimerState.Running)?.let { lastRunning[0] = it }
@@ -160,6 +165,7 @@ private fun EieruhrApp() {
         if (current is TimerState.Running && current.phase == Phase.COOK) {
             askFeedback = false
             boilWatch = false
+            showHelp = false
         }
     }
     val feedbackFor = if (askFeedback) EggPrefs.lastRunDoneness(context) else null
@@ -167,6 +173,7 @@ private fun EieruhrApp() {
         TimerState.Idle -> when {
             feedbackFor != null -> Screen.FEEDBACK
             boilWatch -> Screen.BOIL_WATCH
+            showHelp -> Screen.HELP
             else -> Screen.SETUP
         }
         is TimerState.Running -> Screen.RUNNING
@@ -185,7 +192,12 @@ private fun EieruhrApp() {
                 .fillMaxSize()
                 .padding(horizontal = 24.dp, vertical = 16.dp)
             when (target) {
-                Screen.SETUP -> SetupScreen(onWaitForBoil = { boilWatch = true }, modifier = modifier)
+                Screen.SETUP -> SetupScreen(
+                    onWaitForBoil = { boilWatch = true },
+                    onShowHelp = { showHelp = true },
+                    modifier = modifier,
+                )
+                Screen.HELP -> HelpScreen(onClose = { showHelp = false }, modifier = modifier)
                 Screen.FEEDBACK -> {
                     // Während des Ausblendens ist die Rückfrage schon beantwortet: Wert festhalten.
                     val doneness = remember { feedbackFor }
@@ -232,7 +244,7 @@ private fun EieruhrApp() {
     }
 }
 
-private enum class Screen { SETUP, FEEDBACK, BOIL_WATCH, RUNNING, DONE }
+private enum class Screen { SETUP, HELP, FEEDBACK, BOIL_WATCH, RUNNING, DONE }
 
 /** Große Zeitanzeige mit gleich breiten Ziffern, damit beim Herunterzählen nichts springt. */
 @Composable
@@ -249,7 +261,7 @@ private fun SectionLabel(text: String) {
 // ───────────────────────── Einstellen ─────────────────────────
 
 @Composable
-private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier) {
+private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var donenesses by remember { mutableStateOf(EggPrefs.donenesses(context)) }
     var size by remember { mutableStateOf(EggPrefs.size(context)) }
@@ -313,6 +325,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // ── Ergebnis: so wird das Ei, so lange dauert es ──
+            Box(Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -396,6 +409,15 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier
                         }
                     }
                 }
+            }
+            // Info-Knopf oben rechts: öffnet die Anleitung.
+            IconButton(onClick = onShowHelp, modifier = Modifier.align(Alignment.TopEnd)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_info),
+                    contentDescription = stringResource(R.string.help_open),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             }
 
             // ── Profile ──
