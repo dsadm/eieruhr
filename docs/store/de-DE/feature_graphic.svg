@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#F6ECD6"/>
+  <g font-family="Georgia, 'Times New Roman', serif">
+    <text x="72" y="218" font-size="86" font-weight="bold" fill="#2B2420">Eieruhr</text>
+    <rect x="76" y="262" width="64" height="5" rx="2.5" fill="#D63A2A"/>
+    <text x="76" y="316" font-size="34" fill="#6D5B4F">Kochzeit berechnet</text>
+    <text x="76" y="362" font-size="34" fill="#6D5B4F">statt geschätzt.</text>
+  </g>
+  <g transform="translate(566 34) scale(6.3) translate(-21 -19)">
+      <path d="M25,44a21,21 0,1 0,42 0a21,21 0,1 0,-42 0z" fill="#D63A2A"/>
+      <path d="M55.5,27.55L54.25,29.71M62.45,34.5L60.29,35.75M62.45,53.5L60.29,52.25M55.5,60.45L54.25,58.29M36.5,60.45L37.75,58.29M29.55,53.5L31.71,52.25M29.55,34.5L31.71,35.75M36.5,27.55L37.75,29.71" stroke="#F6ECD6" stroke-width="1" stroke-linecap="round" fill="none"/>
+      <path d="M46,25.5L46,29M64.5,44L61,44M46,62.5L46,59M27.5,44L31,44" stroke="#F6ECD6" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M42,84.5C52,82.6 66,82.8 78,85C66,86 52,86.2 42,84.5Z" fill="#B9A88E"/>
+      <path d="M63,69L70,78M70,78L75.5,77M70,78L74,81.5M55,69L49,77M49,77L44.5,75.5M49,77L46.5,81" stroke="#C9781A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M47,57C39,50 33,37 37,23C39,35 45,44 53,50ZM46,59C37,55 28,46 26,35C31,44 39,49 49,53ZM46,61.5C38,62 29,58 23,50C30,54.5 38,56 47,56Z" fill="#2B2420"/>
+      <path d="M46,44L46,31.5" stroke="#F6ECD6" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <path d="M46,44L53.4,39.7" stroke="#F6ECD6" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M44.3,44a1.7,1.7 0,1 0,3.4 0a1.7,1.7 0,1 0,-3.4 0z" fill="#F6ECD6"/>
+      <path d="M67,31C65,26 68,23 71,27C71,22 76,21 77,26C80,24 83,27 80,32Z" fill="#D63A2A" stroke="#2B2420" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M80,34.5L89,35.5L81,39ZM81,40L87,43L80,43.5Z" fill="#E0992B" stroke="#2B2420" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M45,60C45,52 51,47 58,47C62,47 65,45 66,41C65,34 69,29 74,29C79,29 82,33 81,38C81,42 79,45 76,46C77,51 76,57 73,62C69,69 61,73 54,71C48,69 45,65 45,60Z" fill="#FFFDF6" stroke="#2B2420" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M46,64C48,69 54,72.5 61,71.5C55,73.8 47.5,70.5 46,64ZM47,53C50,48.6 54,47 58.5,47C54.5,48.4 50.5,50 47,53Z" fill="#2B2420"/>
+      <path d="M76,45C74.5,48 77.5,50.5 79,47.5C79.6,46 78.5,45 76,45Z" fill="#D63A2A" stroke="#2B2420" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M53,55.5C57,58.5 62,58.5 66.5,55M54.5,60C58,62.5 62,62 65.5,59.5M57,64C59.3,65.3 61.5,65 63.5,63.5" stroke="#2B2420" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <path d="M72,35.3a2.9,2.9 0,1 0,5.8 0a2.9,2.9 0,1 0,-5.8 0z" fill="#FFFDF6" stroke="#2B2420" stroke-width="1.1"/>
+      <path d="M74.6,35.9a1.3,1.3 0,1 0,2.6 0a1.3,1.3 0,1 0,-2.6 0z" fill="#2B2420"/>
+      <path d="M37,66C40,66 42.2,70.5 42.2,73.6C42.2,76.6 39.9,78.6 37,78.6C34.1,78.6 31.8,76.6 31.8,73.6C31.8,70.5 34,66 37,66Z" fill="#FFFDF6" stroke="#2B2420" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M42.5,65.5L44.5,63.8M44.5,70L47.5,69.2" stroke="#2B2420" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M80.5,62.5h4.2a0.9,0.9 0,0 1,0.9 0.9v4.2a0.9,0.9 0,0 1,-0.9 0.9h-4.2a0.9,0.9 0,0 1,-0.9 -0.9v-4.2a0.9,0.9 0,0 1,0.9 -0.9z" fill="#D63A2A"/>
+  </g>
+</svg>
