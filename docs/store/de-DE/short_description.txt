@@ -1,0 +1,1 @@
+Berechnet die Kochzeit aus Garstufe, Größe, Starttemperatur und Siedepunkt.

@@ -1,0 +1,31 @@
+Die Eieruhr berechnet die Kochzeit, statt sie zu schätzen. Du wählst Garstufe, Größe und ob das Ei aus dem Kühlschrank kommt. Die App rechnet daraus die Zeit aus, startet den Countdown und klingelt, wenn das Ei fertig ist.
+
+SO WIRD GERECHNET
+• Garstufe: weich, wachsweich oder hart
+• Größe: S, M, L oder XL
+• Starttemperatur: Kühlschrank oder Zimmer
+• Siedepunkt: Hat dein Gerät ein Barometer, rechnet die App mit dem Siedepunkt beim aktuellen Luftdruck. In der Höhe kocht Wasser kühler, und die Eier brauchen länger.
+
+Die Zeit gilt für Eier, die in bereits kochendes Wasser kommen.
+
+MEHRERE GARSTUFEN IN EINEM TOPF
+Einer mag sein Ei weich, die andere hart? Wähle mehrere Garstufen. Die App sagt dir, wann welche Eier ins Wasser müssen, damit alle gleichzeitig fertig sind.
+
+LERNT DEINEN GESCHMACK
+Nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war. Beim nächsten Mal ist die Zeit für diese Garstufe um 15 Sekunden angepasst.
+
+SCHNELL GESTARTET
+• Profile für deine üblichen Kombinationen
+• Widget für den Startbildschirm
+• Kachel in den Schnelleinstellungen
+• App-Shortcuts für weich, wachsweich und hart
+• Countdown in der Statusleiste (Android 16)
+
+AUSSERDEM
+• Abschreck-Timer nach dem Alarm: 30 Sekunden, 1 Minute oder 2 Minuten
+• Anleitung in der App
+• Deutsch und Englisch
+• Experimentell: Die App hört über das Mikrofon, wann das Wasser kocht. Die Erkennung ist nicht an echten Töpfen kalibriert und kann danebenliegen; der Timer lässt sich immer von Hand starten.
+
+DEINE DATEN BLEIBEN BEI DIR
+Keine Werbung, kein Konto, kein Internetzugriff. Das Mikrofon wird nur für die Siede-Erkennung gebraucht, und nur wenn du sie einschaltest. Dabei wird nichts aufgezeichnet, die App misst nur die Lautstärke.

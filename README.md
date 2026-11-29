@@ -75,6 +75,16 @@ Dann:
 
 Unter Windows `gradlew.bat` statt `./gradlew` verwenden.
 
+### Release für den Play Store
+
+`keystore.properties.example` nach `keystore.properties` kopieren und Pfad und Passwörter des Upload-Keystores eintragen. Beide Dateien, Keystore und `keystore.properties`, gehören nicht ins Repository. Dann:
+
+```
+./gradlew bundleRelease   # signiertes Bundle unter app/build/outputs/bundle/release/
+```
+
+Die Texte für den Store-Eintrag liegen in [docs/store](docs/store).
+
 ## Berechtigungen
 
 | Berechtigung                  | Wofür                                                              |
