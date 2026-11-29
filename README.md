@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="App-Symbol: ein rennendes Huhn, das gerade ein Ei verliert">
+</p>
+
 # Eieruhr
 
 Eine Android-App, die die Kochzeit für Eier berechnet statt sie zu schätzen: aus Garstufe, Größe, Starttemperatur und dem tatsächlichen Siedepunkt am Standort.
