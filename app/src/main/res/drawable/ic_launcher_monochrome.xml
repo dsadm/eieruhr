@@ -1,9 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einfarbige Silhouette des rennenden Huhns mit Ei, für Androids "Themed Icons". -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,28C44,28 36,44 36,58a18,18 0,0 0,36 0C72,44 64,28 54,28z" />
+
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.88"
+        android:scaleY="0.88"
+        android:translateX="-4"
+        android:translateY="3">
+
+        <!-- Tempo-Striche -->
+        <path
+            android:pathData="M25,41H35M22,48H31M27,55H33"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="2" />
+
+        <!-- Beine -->
+        <path
+            android:pathData="M61,64L68,73M68,73L73.5,72M68,73L72,76.5M53,64L47,71M47,71L42.5,69M47,71L44,75"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2.4" />
+
+        <!-- Schwanzfedern, Kamm, Schnabel, Körper -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M47,49C41,47 36,43 35,37C38,39 40,40 43,40C42,37 42,35 43,32C46,35 49,38 51,43Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M65,32C63,27 67,24 70,28C70,23 75,22 76,27C79,25 82,28 79,33Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M78,33L88,34L79,38ZM79,39L86,42L78,43Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M44,58C46,64 52,67 58,66C65,65 70,62 71,55C72,52 72,50 73,46C78,45 81,41 80,36C79,31 75,28 71,29C66,29 63,33 63,38C63,40 63,41 62,42C58,41 50,41 45,45C42,48 42,54 44,58Z" />
+
+        <!-- Das Ei -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M35,63C38,63 40.2,67.5 40.2,70.6C40.2,73.6 37.9,75.6 35,75.6C32.1,75.6 29.8,73.6 29.8,70.6C29.8,67.5 32,63 35,63Z" />
+    </group>
 </vector>
