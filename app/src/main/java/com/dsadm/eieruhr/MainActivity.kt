@@ -16,6 +16,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -779,18 +780,18 @@ private fun RunningScreen(
 @Composable
 private fun DoneScreen(onStop: () -> Unit, modifier: Modifier = Modifier) {
     KeepScreenOn()
-    val context = LocalContext.current
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        CookingEgg(
-            cookedness = remember { EggPrefs.lastTarget(context) }.targetCookedness,
-            modifier = Modifier.size(170.dp),
-            animated = false,
+        // Rein dekorativ; "Fertig!" darunter sagt dasselbe.
+        Image(
+            painter = painterResource(R.drawable.chicken_sun),
+            contentDescription = null,
+            modifier = Modifier.size(220.dp),
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
         Text(
             stringResource(R.string.done_title),
             color = MaterialTheme.colorScheme.tertiary,

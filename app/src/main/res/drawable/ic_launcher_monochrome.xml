@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Einfarbige Silhouette des rennenden Huhns mit Ei, für Androids "Themed Icons". -->
+<!-- Einfarbige Silhouette des rennenden Huhns mit Ei, für Androids "Themed Icons".
+     Gleiche Formen wie ic_launcher_foreground.xml, ohne Sonnenscheibe und Stempel. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -9,43 +10,43 @@
     <group
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX="0.88"
-        android:scaleY="0.88"
-        android:translateX="-4"
-        android:translateY="3">
+        android:scaleX="0.84"
+        android:scaleY="0.84"
+        android:translateX="-2"
+        android:translateY="0.5">
 
-        <!-- Tempo-Striche -->
+        <!-- Boden -->
         <path
-            android:pathData="M25,41H35M22,48H31M27,55H33"
-            android:strokeColor="#FFFFFF"
-            android:strokeLineCap="round"
-            android:strokeWidth="2" />
+            android:fillColor="#FFFFFF"
+            android:pathData="M42,84.5C52,82.6 66,82.8 78,85C66,86 52,86.2 42,84.5Z" />
 
         <!-- Beine -->
         <path
-            android:pathData="M61,64L68,73M68,73L73.5,72M68,73L72,76.5M53,64L47,71M47,71L42.5,69M47,71L44,75"
+            android:pathData="M63,69L70,78M70,78L75.5,77M70,78L74,81.5M55,69L49,77M49,77L44.5,75.5M49,77L46.5,81"
             android:strokeColor="#FFFFFF"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
-            android:strokeWidth="2.4" />
+            android:strokeWidth="2.2" />
 
-        <!-- Schwanzfedern, Kamm, Schnabel, Körper -->
+        <!-- Sichelfedern -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M47,49C41,47 36,43 35,37C38,39 40,40 43,40C42,37 42,35 43,32C46,35 49,38 51,43Z" />
+            android:pathData="M47,57C39,50 33,37 37,23C39,35 45,44 53,50ZM46,59C37,55 28,46 26,35C31,44 39,49 49,53ZM46,61.5C38,62 29,58 23,50C30,54.5 38,56 47,56Z" />
+
+        <!-- Kamm, Schnabel, Körper -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M65,32C63,27 67,24 70,28C70,23 75,22 76,27C79,25 82,28 79,33Z" />
+            android:pathData="M67,31C65,26 68,23 71,27C71,22 76,21 77,26C80,24 83,27 80,32Z" />
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M78,33L88,34L79,38ZM79,39L86,42L78,43Z" />
+            android:pathData="M80,34.5L89,35.5L81,39ZM81,40L87,43L80,43.5Z" />
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M44,58C46,64 52,67 58,66C65,65 70,62 71,55C72,52 72,50 73,46C78,45 81,41 80,36C79,31 75,28 71,29C66,29 63,33 63,38C63,40 63,41 62,42C58,41 50,41 45,45C42,48 42,54 44,58Z" />
+            android:pathData="M45,60C45,52 51,47 58,47C62,47 65,45 66,41C65,34 69,29 74,29C79,29 82,33 81,38C81,42 79,45 76,46C77,51 76,57 73,62C69,69 61,73 54,71C48,69 45,65 45,60Z" />
 
         <!-- Das Ei -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M35,63C38,63 40.2,67.5 40.2,70.6C40.2,73.6 37.9,75.6 35,75.6C32.1,75.6 29.8,73.6 29.8,70.6C29.8,67.5 32,63 35,63Z" />
+            android:pathData="M37,66C40,66 42.2,70.5 42.2,73.6C42.2,76.6 39.9,78.6 37,78.6C34.1,78.6 31.8,76.6 31.8,73.6C31.8,70.5 34,66 37,66Z" />
     </group>
 </vector>
