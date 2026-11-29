@@ -55,6 +55,11 @@ android {
     }
 }
 
+// APK file name: Eieruhr-<versionName>-<buildType>.apk
+base {
+    archivesName = "Eieruhr-${android.defaultConfig.versionName}"
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
