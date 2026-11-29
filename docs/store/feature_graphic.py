@@ -91,7 +91,8 @@ def browser():
     fail("neither Chrome nor Edge found; the SVG files were written, the PNGs were not.")
 
 
-def render(source, target, profile):
+def render(source, target, profile, width=WIDTH, height=HEIGHT):
+    """Screenshot the page `source` into the PNG `target` at exactly this size."""
     target.unlink(missing_ok=True)
     subprocess.run(
         [
@@ -100,7 +101,7 @@ def render(source, target, profile):
             "--disable-gpu",
             "--hide-scrollbars",
             "--force-device-scale-factor=1",
-            f"--window-size={WIDTH},{HEIGHT}",
+            f"--window-size={width},{height}",
             f"--user-data-dir={profile}",
             f"--screenshot={target}",
             source.as_uri(),
