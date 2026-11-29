@@ -95,7 +95,7 @@ Die Texte für den Store-Eintrag liegen in [docs/store](docs/store).
 | `VIBRATE`                     | Vibration beim Alarm.                                              |
 | `RECORD_AUDIO`                | Nur für die Siede-Erkennung. Es wird nichts aufgezeichnet, nur die Lautstärke gemessen. |
 
-Die App braucht keinen Internetzugriff.
+Die App braucht keinen Internetzugriff. Was sie speichert und was nicht, steht in der [Datenschutzerklärung](docs/privacy.md).
 
 ## Aufbau
 
