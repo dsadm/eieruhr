@@ -30,7 +30,7 @@
     <string name="help_shortcuts_text">Tile: tap the pencil in the quick settings and add “Egg Timer”.\nWidget: long-press the home screen and choose the egg timer under “Widgets”.\nApp icon: long-press it and start a doneness directly.\n\nTile and widget start the combination you chose last and use the boiling point the app measured last.</string>
 
     <string name="help_alarm_title">Alarm and notifications</string>
-    <string name="help_alarm_text">The alarm also rings when the app is closed or the phone is locked. It uses the alarm volume, so you hear it even when the phone is muted.\n\nFor this, notifications must be allowed for the egg timer. While the timer runs, the countdown is shown in the status bar.</string>
+    <string name="help_alarm_text">The alarm also rings when the app is closed or the phone is locked. It uses the alarm volume, so you hear it even when the phone is muted.\n\nFor this, notifications must be allowed for the egg timer. If the permission is missing, the app shows a notice above the start button with the way into the settings. While the timer runs, the countdown is shown in the notification, from Android 16 also in the status bar.</string>
 
     <string name="help_language_title">Language</string>
     <string name="help_language_text">The app follows the language of your phone and is available in English and German. To choose a language just for this app, open the system settings under “System” › “Languages” › “App languages”.</string>

@@ -3,14 +3,18 @@
 package com.dsadm.eieruhr
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import android.text.format.DateFormat
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -94,6 +98,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dsadm.eieruhr.data.EggPrefs
 import com.dsadm.eieruhr.domain.Doneness
@@ -133,14 +138,21 @@ class MainActivity : ComponentActivity() {
 
     /** App-Shortcuts (langes Drücken aufs Icon) starten direkt eine Garstufe. */
     private fun handleShortcut(intent: Intent?) {
-        val doneness = when (intent?.action) {
+        if (intent == null) return
+        val doneness = when (intent.action) {
             ACTION_START_SOFT -> Doneness.SOFT
             ACTION_START_MEDIUM -> Doneness.MEDIUM
             ACTION_START_HARD -> Doneness.HARD
             else -> return
         }
-        if (TimerController.state.value == TimerState.Idle && Notifications.areEnabled(this)) {
-            QuickStart.start(this, setOf(doneness))
+        // Aus "Letzte Apps" kommt derselbe Intent noch einmal: dann nicht erneut starten.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        when {
+            TimerController.state.value != TimerState.Idle ->
+                Toast.makeText(this, R.string.shortcut_busy, Toast.LENGTH_LONG).show()
+            !Notifications.areEnabled(this) ->
+                Toast.makeText(this, R.string.shortcut_needs_notifications, Toast.LENGTH_LONG).show()
+            else -> QuickStart.start(this, setOf(doneness))
         }
     }
 
@@ -275,7 +287,16 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     val corrections = remember(correctionVersion) {
         Doneness.entries.associateWith { EggPrefs.correctionSeconds(context, it) }
     }
-    var notificationsEnabled by remember { mutableStateOf(true) }
+    var notificationsEnabled by remember { mutableStateOf(Notifications.areEnabled(context)) }
+    // Erst warnen, nachdem wir einmal gefragt haben; vorher fragt der Start-Knopf selbst.
+    var notificationsAsked by remember { mutableStateOf(EggPrefs.notificationsAsked(context)) }
+    // Die Erlaubnis kann sich in den Einstellungen geändert haben, während die App im Hintergrund war.
+    LifecycleResumeEffect(Unit) {
+        notificationsEnabled = Notifications.areEnabled(context)
+        onPauseOrDispose { }
+    }
+    var showMicDenied by remember { mutableStateOf(false) }
+    var deleteCandidate by remember { mutableStateOf<Profile?>(null) }
     var quenchSeconds by remember { mutableIntStateOf(EggPrefs.quenchSeconds(context)) }
     var profiles by remember { mutableStateOf(EggPrefs.profiles(context)) }
     var showSaveProfile by remember { mutableStateOf(false) }
@@ -304,19 +325,27 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     val laterSteps = plan.steps.filter { it.delaySeconds > 0 }
 
     fun start() {
-        notificationsEnabled = Notifications.areEnabled(context)
         EggPrefs.setLastRunDoneness(context, donenesses.singleOrNull())
         TimerController.start(context, plan)
     }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { start() }
+    ) { granted ->
+        EggPrefs.setNotificationsAsked(context)
+        notificationsAsked = true
+        notificationsEnabled = Notifications.areEnabled(context)
+        // Ohne Erlaubnis nicht stumm loslaufen: erst die Warnung zeigen.
+        if (granted) start()
+    }
     // Siede-Erkennung braucht das Mikrofon; die Benachrichtigungen fragen wir gleich mit ab.
     val boilPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) {
+        EggPrefs.setNotificationsAsked(context)
+        notificationsAsked = true
         notificationsEnabled = Notifications.areEnabled(context)
-        if (BoilListener.hasPermission(context)) onWaitForBoil()
+        // Nach dauerhaftem Ablehnen zeigt Android keinen Dialog mehr: dann den Weg erklären.
+        if (BoilListener.hasPermission(context)) onWaitForBoil() else showMicDenied = true
     }
 
     val haptics = LocalHapticFeedback.current
@@ -350,7 +379,14 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         animationSpec = tween(500),
                         label = "vorschau",
                     )
-                    CookingEgg(cooked, Modifier.size(112.dp))
+                    CookingEgg(
+                        cookedness = cooked,
+                        modifier = Modifier.size(112.dp),
+                        description = stringResource(
+                            R.string.egg_preview,
+                            stringResource(donenesses.first().labelRes),
+                        ),
+                    )
                 } else {
                     // Gestaffelter Ablauf: die Eier in der Reihenfolge, in der sie ins Wasser kommen.
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -452,9 +488,14 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         )
                     }
                 }
-                if (activeProfile != null) {
-                    TextButton(onClick = { profiles = EggPrefs.deleteProfile(context, activeProfile.name) }) {
-                        Text(stringResource(R.string.profile_delete, activeProfile.name))
+                if (profiles.isNotEmpty()) {
+                    // Feste Höhe, damit beim Wechsel der Auswahl nichts springt.
+                    Box(Modifier.height(48.dp), contentAlignment = Alignment.CenterStart) {
+                        if (activeProfile != null) {
+                            TextButton(onClick = { deleteCandidate = activeProfile }) {
+                                Text(stringResource(R.string.profile_delete, activeProfile.name))
+                            }
+                        }
                     }
                 }
             }
@@ -532,29 +573,42 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
 
         // ── Fester unterer Bereich: Hinweis und Start ──
         Spacer(Modifier.height(12.dp))
-        Text(
-            when {
-                !notificationsEnabled -> stringResource(R.string.notifications_denied)
-                laterSteps.isEmpty() -> stringResource(R.string.hint_boiling_water)
-                else -> stringResource(R.string.hint_first_eggs, firstEggs.labels(context))
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (notificationsEnabled) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.error
-            },
-            textAlign = TextAlign.Center,
-            // Immer zwei Zeilen hoch, damit der Bereich darüber nicht verrutscht.
-            minLines = 2,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(8.dp))
+        if (!notificationsEnabled && notificationsAsked) {
+            Text(
+                stringResource(R.string.notifications_denied),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextButton(
+                onClick = { openNotificationSettings(context) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.open_settings))
+            }
+        } else {
+            Text(
+                if (laterSteps.isEmpty()) {
+                    stringResource(R.string.hint_boiling_water)
+                } else {
+                    stringResource(R.string.hint_first_eggs, firstEggs.labels(context))
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                // Immer zwei Zeilen hoch, damit der Bereich darüber nicht verrutscht.
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+        }
         Button(
             colors = yolkButtonColors(),
             onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                if (Notifications.areEnabled(context)) start()
+                // Wer schon gefragt wurde und die Warnung sieht, darf trotzdem (stumm) starten.
+                if (Notifications.areEnabled(context) || notificationsAsked) start()
                 else permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             },
             modifier = Modifier
@@ -565,7 +619,9 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
         }
         TextButton(
             onClick = {
-                if (BoilListener.hasPermission(context) && Notifications.areEnabled(context)) {
+                if (BoilListener.hasPermission(context) &&
+                    (Notifications.areEnabled(context) || notificationsAsked)
+                ) {
                     onWaitForBoil()
                 } else {
                     boilPermissionLauncher.launch(
@@ -577,6 +633,47 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
         ) {
             Text(stringResource(R.string.boil_wait))
         }
+    }
+
+    deleteCandidate?.let { candidate ->
+        AlertDialog(
+            onDismissRequest = { deleteCandidate = null },
+            title = { Text(stringResource(R.string.profile_delete_title, candidate.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    profiles = EggPrefs.deleteProfile(context, candidate.name)
+                    deleteCandidate = null
+                }) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteCandidate = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showMicDenied) {
+        AlertDialog(
+            onDismissRequest = { showMicDenied = false },
+            title = { Text(stringResource(R.string.mic_denied_title)) },
+            text = { Text(stringResource(R.string.mic_denied_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showMicDenied = false
+                    openAppSettings(context)
+                }) {
+                    Text(stringResource(R.string.open_settings))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showMicDenied = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 
     if (showSaveProfile) {
@@ -648,13 +745,20 @@ private fun <T> Choice(
 @Composable
 private fun rememberBoilingPointC(): Double? {
     val context = LocalContext.current
-    var pressureHpa by remember { mutableStateOf<Float?>(null) }
+    val sensorManager = remember { context.getSystemService(SensorManager::class.java) }
+    val sensor = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_PRESSURE) }
+    // Bis der erste Messwert da ist, gilt der zuletzt gemessene; so springt die Zeit beim Öffnen nicht.
+    var boilingPoint by remember {
+        mutableStateOf(if (sensor != null) EggPrefs.savedBoilingPointC(context)?.roundedToTenth() else null)
+    }
     DisposableEffect(Unit) {
-        val sensorManager = context.getSystemService(SensorManager::class.java)
-        val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_PRESSURE)
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
-                pressureHpa = event.values[0]
+                val pressureHpa = event.values[0]
+                // Ausreißer des Sensors ignorieren: so ein Luftdruck kommt auf der Erde nicht vor.
+                if (pressureHpa in MIN_PRESSURE_HPA..MAX_PRESSURE_HPA) {
+                    boilingPoint = EggCalculator.boilingPointC(pressureHpa.toDouble()).roundedToTenth()
+                }
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -664,7 +768,27 @@ private fun rememberBoilingPointC(): Double? {
         }
         onDispose { sensorManager?.unregisterListener(listener) }
     }
-    return pressureHpa?.let { (EggCalculator.boilingPointC(it.toDouble()) * 10).roundToInt() / 10.0 }
+    return boilingPoint
+}
+
+private const val MIN_PRESSURE_HPA = 300f
+private const val MAX_PRESSURE_HPA = 1100f
+
+private fun Double.roundedToTenth(): Double = (this * 10).roundToInt() / 10.0
+
+/** Öffnet die Benachrichtigungs-Einstellungen dieser App. */
+private fun openNotificationSettings(context: Context) {
+    context.startActivity(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+    )
+}
+
+/** Öffnet die App-Info dieser App; von dort geht es zu den Berechtigungen. */
+private fun openAppSettings(context: Context) {
+    context.startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+    )
 }
 
 // ───────────────────────── Läuft ─────────────────────────
@@ -677,6 +801,7 @@ private fun RunningScreen(
     modifier: Modifier = Modifier,
 ) {
     KeepScreenOn()
+    var confirmCancel by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -765,7 +890,8 @@ private fun RunningScreen(
         }
         Spacer(Modifier.height(24.dp))
         OutlinedButton(
-            onClick = onCancel,
+            // Eine abgebrochene Kochzeit lässt sich nicht zurückholen: nachfragen. Abschrecken nicht.
+            onClick = { if (state.phase == Phase.COOK) confirmCancel = true else onCancel() },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
@@ -775,6 +901,27 @@ private fun RunningScreen(
                 style = MaterialTheme.typography.titleMedium,
             )
         }
+    }
+
+    if (confirmCancel && state.phase == Phase.COOK) {
+        AlertDialog(
+            onDismissRequest = { confirmCancel = false },
+            title = { Text(stringResource(R.string.cancel_confirm_title)) },
+            text = { Text(stringResource(R.string.cancel_confirm_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmCancel = false
+                    onCancel()
+                }) {
+                    Text(stringResource(R.string.cancel_confirm_yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmCancel = false }) {
+                    Text(stringResource(R.string.cancel_confirm_no))
+                }
+            },
+        )
     }
 }
 

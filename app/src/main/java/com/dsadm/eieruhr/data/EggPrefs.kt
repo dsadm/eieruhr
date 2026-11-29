@@ -117,6 +117,17 @@ object EggPrefs {
     fun boilingPointC(context: Context): Double =
         prefs(context).getFloat("boilingPointC", EggCalculator.STANDARD_BOILING_POINT_C.toFloat()).toDouble()
 
+    /** Wie [boilingPointC], aber null, solange noch nie gemessen wurde. */
+    fun savedBoilingPointC(context: Context): Double? =
+        prefs(context).takeIf { it.contains("boilingPointC") }?.let { boilingPointC(context) }
+
+    /** Ob wir schon einmal um die Benachrichtigungs-Erlaubnis gebeten haben. */
+    fun notificationsAsked(context: Context): Boolean = prefs(context).getBoolean("notificationsAsked", false)
+
+    fun setNotificationsAsked(context: Context) {
+        prefs(context).edit().putBoolean("notificationsAsked", true).apply()
+    }
+
     fun setBoilingPointC(context: Context, value: Double) {
         prefs(context).edit().putFloat("boilingPointC", value.toFloat()).apply()
         EggWidgetProvider.updateAll(context)

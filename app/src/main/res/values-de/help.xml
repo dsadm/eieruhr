@@ -30,7 +30,7 @@
     <string name="help_shortcuts_text">Kachel: In den Schnelleinstellungen auf den Stift tippen und „Eieruhr“ hinzufügen.\nWidget: Lange auf den Startbildschirm drücken und unter „Widgets“ die Eieruhr wählen.\nApp-Symbol: Lange darauf drücken und eine Garstufe direkt starten.\n\nKachel und Widget starten die zuletzt gewählte Kombination und rechnen mit dem Siedepunkt, den die App zuletzt gemessen hat.</string>
 
     <string name="help_alarm_title">Alarm und Benachrichtigungen</string>
-    <string name="help_alarm_text">Der Alarm klingelt auch, wenn die App geschlossen oder das Handy gesperrt ist. Er nutzt die Wecker-Lautstärke und ist deshalb auch bei stummgeschaltetem Handy zu hören.\n\nDafür müssen Benachrichtigungen für die Eieruhr erlaubt sein. Während der Timer läuft, steht der Countdown in der Statusleiste.</string>
+    <string name="help_alarm_text">Der Alarm klingelt auch, wenn die App geschlossen oder das Handy gesperrt ist. Er nutzt die Wecker-Lautstärke und ist deshalb auch bei stummgeschaltetem Handy zu hören.\n\nDafür müssen Benachrichtigungen für die Eieruhr erlaubt sein. Fehlt die Erlaubnis, zeigt die App über dem Start-Knopf einen Hinweis mit dem Weg in die Einstellungen. Während der Timer läuft, steht der Countdown in der Benachrichtigung, ab Android 16 auch in der Statusleiste.</string>
 
     <string name="help_language_title">Sprache</string>
     <string name="help_language_text">Die App folgt der Sprache des Handys und ist auf Deutsch und Englisch verfügbar. Eine eigene Sprache nur für diese App wählst du in den Systemeinstellungen unter „System“ › „Sprachen“ › „App-Sprachen“.</string>

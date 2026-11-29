@@ -25,7 +25,20 @@
     <string name="boiling_point_default">Boiling point: 100 °C (no barometer)</string>
     <string name="hint_boiling_water">Put the eggs into the boiling water, then start.</string>
     <string name="start">Start</string>
-    <string name="notifications_denied">Without notifications the egg timer won\'t ring. Please allow them in the app settings.</string>
+    <string name="notifications_denied">Without notifications the egg timer won\'t ring.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="egg_preview">Preview: egg, %1$s</string>
+
+    <string name="cancel_confirm_title">Cancel the timer?</string>
+    <string name="cancel_confirm_text">The running cooking time will be lost.</string>
+    <string name="cancel_confirm_yes">Cancel timer</string>
+    <string name="cancel_confirm_no">Keep cooking</string>
+
+    <string name="mic_denied_title">Microphone not allowed</string>
+    <string name="mic_denied_text">Boil detection listens through the microphone for the water to boil. Allow the microphone in the app settings under “Permissions”.</string>
+
+    <string name="shortcut_busy">A timer is already running.</string>
+    <string name="shortcut_needs_notifications">Please allow notifications first, otherwise the egg timer won\'t ring.</string>
 
     <string name="done_at">Done at %1$s</string>
     <string name="cancel">Cancel</string>
@@ -40,6 +53,8 @@
     <string name="profile_name">Name</string>
     <string name="save">Save</string>
     <string name="profile_delete">Delete profile “%1$s”</string>
+    <string name="profile_delete_title">Delete profile “%1$s”?</string>
+    <string name="delete">Delete</string>
 
     <string name="section_quench">Cooling after the alarm</string>
     <string name="quench_off">Off</string>

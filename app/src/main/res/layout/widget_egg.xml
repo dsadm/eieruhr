@@ -6,8 +6,7 @@
     android:background="@drawable/widget_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="12dp"
-    android:theme="@android:style/Theme.DeviceDefault.DayNight">
+    android:padding="12dp">
 
     <ImageView
         android:layout_width="32dp"
@@ -15,7 +14,7 @@
         android:layout_marginEnd="12dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_egg"
-        android:tint="?android:attr/colorAccent" />
+        android:tint="@color/widget_accent" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -28,7 +27,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorPrimary"
+            android:textColor="@color/widget_text"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -37,14 +36,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="13sp" />
 
         <Chronometer
             android:id="@+id/widget_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="?android:attr/textColorPrimary"
+            android:textColor="@color/widget_text"
             android:textSize="22sp"
             android:visibility="gone" />
     </LinearLayout>

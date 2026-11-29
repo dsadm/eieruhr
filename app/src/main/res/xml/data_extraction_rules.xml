@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Der Timer-Zustand rechnet mit der Zeit seit dem Gerätestart und ist auf einem anderen Gerät wertlos. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="timer.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="timer.xml" />
+    </device-transfer>
+</data-extraction-rules>

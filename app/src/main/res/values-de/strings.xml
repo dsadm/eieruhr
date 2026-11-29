@@ -24,7 +24,20 @@
     <string name="boiling_point_default">Siedepunkt: 100 °C (kein Barometer)</string>
     <string name="hint_boiling_water">Eier ins kochende Wasser geben, dann starten.</string>
     <string name="start">Start</string>
-    <string name="notifications_denied">Ohne Benachrichtigungen klingelt die Eieruhr nicht. Bitte in den App-Einstellungen erlauben.</string>
+    <string name="notifications_denied">Ohne Benachrichtigungen klingelt die Eieruhr nicht.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="egg_preview">Vorschau: Ei, %1$s</string>
+
+    <string name="cancel_confirm_title">Timer abbrechen?</string>
+    <string name="cancel_confirm_text">Die laufende Kochzeit geht verloren.</string>
+    <string name="cancel_confirm_yes">Timer abbrechen</string>
+    <string name="cancel_confirm_no">Weiterkochen</string>
+
+    <string name="mic_denied_title">Mikrofon nicht erlaubt</string>
+    <string name="mic_denied_text">Die Siede-Erkennung hört über das Mikrofon, wann das Wasser kocht. Erlaube das Mikrofon in den App-Einstellungen unter „Berechtigungen“.</string>
+
+    <string name="shortcut_busy">Es läuft schon ein Timer.</string>
+    <string name="shortcut_needs_notifications">Bitte zuerst Benachrichtigungen erlauben, sonst klingelt die Eieruhr nicht.</string>
 
     <string name="done_at">Fertig um %1$s</string>
     <string name="cancel">Abbrechen</string>
@@ -39,6 +52,8 @@
     <string name="profile_name">Name</string>
     <string name="save">Speichern</string>
     <string name="profile_delete">Profil „%1$s“ löschen</string>
+    <string name="profile_delete_title">Profil „%1$s“ löschen?</string>
+    <string name="delete">Löschen</string>
 
     <string name="section_quench">Abschrecken nach dem Alarm</string>
     <string name="quench_off">Aus</string>

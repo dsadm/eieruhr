@@ -1,5 +1,6 @@
 package com.dsadm.eieruhr.ui
 
+import android.content.pm.ApplicationInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -105,8 +106,9 @@ fun BoilWatchScreen(onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifie
                 textAlign = TextAlign.Center,
             )
         }
-        if (reading.stage != BoilDetector.Stage.CALIBRATING) {
-            // Messwerte zum Nachvollziehen und Nachjustieren der experimentellen Erkennung.
+        val debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (debuggable && reading.stage != BoilDetector.Stage.CALIBRATING) {
+            // Messwerte zum Nachjustieren der experimentellen Erkennung; nur in Debug-Builds.
             Text(
                 stringResource(
                     R.string.boil_readout,

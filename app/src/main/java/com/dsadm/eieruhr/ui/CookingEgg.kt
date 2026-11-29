@@ -1,5 +1,6 @@
 package com.dsadm.eieruhr.ui
 
+import android.provider.Settings
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -16,6 +18,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.dsadm.eieruhr.domain.Doneness
 import kotlin.math.min
 
@@ -42,11 +49,22 @@ private const val YOLK_STARTS_AT = 0.35f
 
 /**
  * Ei im Querschnitt. [cookedness] von 0 (roh) bis 1 (hart gekocht).
- * Mit [animated] wabert der noch flüssige Teil des Dotters leicht.
+ * Mit [animated] wabert der noch flüssige Teil des Dotters leicht, außer das System
+ * soll Animationen entfernen. [description] ist der Text für Vorlesehilfen; ohne ihn
+ * gilt das Ei als reine Dekoration.
  */
 @Composable
-fun CookingEgg(cookedness: Float, modifier: Modifier = Modifier, animated: Boolean = true) {
-    val wobble = if (animated) {
+fun CookingEgg(
+    cookedness: Float,
+    modifier: Modifier = Modifier,
+    animated: Boolean = true,
+    description: String? = null,
+) {
+    val context = LocalContext.current
+    val motionAllowed = remember {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+    }
+    val wobble = if (animated && motionAllowed) {
         val transition = rememberInfiniteTransition(label = "dotter")
         val value by transition.animateFloat(
             initialValue = -1f,
@@ -62,7 +80,15 @@ fun CookingEgg(cookedness: Float, modifier: Modifier = Modifier, animated: Boole
     val whiteSet = (c / WHITE_SET_AT).coerceIn(0f, 1f)
     val yolkFirm = ((c - YOLK_STARTS_AT) / (1f - YOLK_STARTS_AT)).coerceIn(0f, 1f)
 
-    Canvas(modifier) {
+    val semantics = if (description != null) {
+        Modifier.semantics {
+            contentDescription = description
+            role = Role.Image
+        }
+    } else {
+        Modifier
+    }
+    Canvas(modifier.then(semantics)) {
         val eggHeight = min(size.height, size.width / 0.78f)
         val eggWidth = eggHeight * 0.78f
         val left = (size.width - eggWidth) / 2
