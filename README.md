@@ -1,0 +1,101 @@
+# Eieruhr
+
+Eine Android-App, die die Kochzeit für Eier berechnet statt sie zu schätzen: aus Garstufe, Größe, Starttemperatur und dem tatsächlichen Siedepunkt am Standort.
+
+Die Oberfläche ist auf Deutsch.
+
+## Funktionen
+
+- **Berechnete Kochzeit** für weich, wachsweich und hart, abhängig von der Gewichtsklasse (S bis XL) und davon, ob das Ei aus dem Kühlschrank oder aus dem Zimmer kommt.
+- **Siedepunkt per Barometer:** Hat das Gerät einen Drucksensor, rechnet die App mit dem Siedepunkt beim aktuellen Luftdruck. In der Höhe kocht Wasser kühler, und die Eier brauchen länger. Ohne Sensor gelten 100 °C.
+- **Mehrere Garstufen in einem Topf:** Die App staffelt die Eier so, dass alle gleichzeitig fertig sind, und meldet sich, wenn die nächsten ins Wasser müssen.
+- **Lernt dazu:** Nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war, und verschiebt die Zeit für diese Garstufe um 15 Sekunden.
+- **Profile** für wiederkehrende Kombinationen aus Garstufe, Größe und Starttemperatur.
+- **Abschreck-Timer** nach dem Alarm (30 s, 1 min oder 2 min, abschaltbar).
+- **Schnellstart** ohne die App zu öffnen: Kachel in den Schnelleinstellungen, Startbildschirm-Widget und App-Shortcuts für jede Garstufe.
+- **Countdown in der Statusleiste** über die Live Updates von Android 16.
+- **Siede-Erkennung (experimentell):** Die App hört über das Mikrofon, wann das Wasser kocht. Siehe [Einschränkungen](#einschränkungen).
+
+## So wird gerechnet
+
+Die Kochzeit folgt der Formel von Charles Williams für Eier, die in bereits kochendes Wasser gegeben werden:
+
+```
+t = 0,451 · m^(2/3) · ln(0,76 · (T_Ei − T_Wasser) / (T_Dotter − T_Wasser))
+```
+
+`t` ist die Zeit in Minuten, `m` das Gewicht in Gramm, `T_Ei` die Starttemperatur des Eis, `T_Wasser` der Siedepunkt und `T_Dotter` die Zieltemperatur an der Grenze zwischen Eiweiß und Dotter. Das Ergebnis wird auf 5 Sekunden gerundet, danach kommt die gelernte persönliche Korrektur dazu.
+
+| Garstufe   | Zieltemperatur |
+|------------|----------------|
+| Weich      | 65 °C          |
+| Wachsweich | 72 °C          |
+| Hart       | 85 °C          |
+
+| Größe | Angenommenes Gewicht |
+|-------|----------------------|
+| S     | 50 g                 |
+| M     | 58 g                 |
+| L     | 68 g                 |
+| XL    | 78 g                 |
+
+Als Starttemperatur gelten 6 °C (Kühlschrank) oder 20 °C (Zimmer). Den Siedepunkt berechnet die App mit der Antoine-Gleichung aus dem gemessenen Luftdruck.
+
+Die Rechnung steht in [EggCalculator.kt](app/src/main/java/com/dsadm/eieruhr/domain/EggCalculator.kt).
+
+## Bauen
+
+Voraussetzungen:
+
+- Android SDK mit Plattform 36.1
+- JDK 21 für Gradle (wird bei Bedarf automatisch heruntergeladen)
+- Ein Gerät oder Emulator mit Android 13 (API 33) oder neuer
+
+Im Projektordner eine `local.properties` mit dem Pfad zum Android SDK anlegen (Android Studio erledigt das beim Öffnen selbst):
+
+```
+sdk.dir=C\:\\Users\\<Name>\\AppData\\Local\\Android\\Sdk
+```
+
+Dann:
+
+```
+./gradlew installDebug   # baut die App und installiert sie auf dem angeschlossenen Gerät
+./gradlew test           # führt die Unit-Tests aus
+```
+
+Unter Windows `gradlew.bat` statt `./gradlew` verwenden.
+
+## Berechtigungen
+
+| Berechtigung                  | Wofür                                                              |
+|-------------------------------|--------------------------------------------------------------------|
+| `POST_NOTIFICATIONS`          | Alarm und laufender Countdown. Ohne sie klingelt die Eieruhr nicht. |
+| `USE_EXACT_ALARM`             | Der Alarm kommt sekundengenau, auch wenn das Gerät schläft.        |
+| `POST_PROMOTED_NOTIFICATIONS` | Countdown als Chip in der Statusleiste (Android 16).               |
+| `VIBRATE`                     | Vibration beim Alarm.                                              |
+| `RECORD_AUDIO`                | Nur für die Siede-Erkennung. Es wird nichts aufgezeichnet, nur die Lautstärke gemessen. |
+
+Die App braucht keinen Internetzugriff.
+
+## Aufbau
+
+Der Code liegt unter [app/src/main/java/com/dsadm/eieruhr](app/src/main/java/com/dsadm/eieruhr):
+
+| Paket    | Inhalt                                                        |
+|----------|---------------------------------------------------------------|
+| `domain` | Kochzeit, Siedepunkt und Staffelung mehrerer Garstufen        |
+| `timer`  | Timer-Zustand, Alarme und Benachrichtigungen                  |
+| `boil`   | Siede-Erkennung über das Mikrofon                             |
+| `data`   | Gespeicherte Einstellungen, Profile und gelernte Korrekturen  |
+| `ui`     | Wartebildschirm der Siede-Erkennung und das animierte Ei      |
+| `tile`   | Kachel für die Schnelleinstellungen                           |
+| `widget` | Startbildschirm-Widget                                        |
+
+Die Hauptbildschirme stehen in [MainActivity.kt](app/src/main/java/com/dsadm/eieruhr/MainActivity.kt). Die Oberfläche ist mit Jetpack Compose und Material 3 gebaut.
+
+## Einschränkungen
+
+- Die Siede-Erkennung ist experimentell. Ihre Schwellenwerte sind geschätzt und nicht an echten Töpfen kalibriert. Wenn das Wasser kocht und die App nichts meldet, den Timer von Hand starten.
+- Die Formel gilt für Eier, die in bereits kochendes Wasser kommen, nicht für den Start in kaltem Wasser.
+- Die Gewichte je Größe sind typische Werte. Ein Ei am Rand seiner Gewichtsklasse weicht etwas ab; die Rückfrage nach dem Kochen gleicht das mit der Zeit aus.
