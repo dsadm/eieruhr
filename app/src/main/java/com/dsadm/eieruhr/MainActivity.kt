@@ -43,6 +43,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.key
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -97,6 +99,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -104,6 +112,7 @@ import com.dsadm.eieruhr.data.EggPrefs
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.domain.EggCalculator
 import com.dsadm.eieruhr.domain.EggSize
+import com.dsadm.eieruhr.data.eggGrams
 import com.dsadm.eieruhr.widget.EggWidgetProvider
 import com.dsadm.eieruhr.domain.StartTemp
 import com.dsadm.eieruhr.timer.Notifications
@@ -281,6 +290,9 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     val context = LocalContext.current
     var donenesses by remember { mutableStateOf(EggPrefs.donenesses(context)) }
     var size by remember { mutableStateOf(EggPrefs.size(context)) }
+    var weighedGrams by remember { mutableStateOf(EggPrefs.weighedGrams(context)) }
+    var lastWeighedGrams by remember { mutableStateOf(EggPrefs.lastWeighedGrams(context)) }
+    var showWeightDialog by remember { mutableStateOf(false) }
     var startTemp by remember { mutableStateOf(EggPrefs.startTemp(context)) }
     // Hochzählen liest die gelernten Korrekturen neu ein (nach "Zurücksetzen").
     var correctionVersion by remember { mutableIntStateOf(0) }
@@ -301,7 +313,8 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     var profiles by remember { mutableStateOf(EggPrefs.profiles(context)) }
     var showSaveProfile by remember { mutableStateOf(false) }
     val activeProfile = profiles.firstOrNull {
-        it.donenesses == donenesses && it.size == size && it.startTemp == startTemp
+        it.donenesses == donenesses && it.size == size && it.startTemp == startTemp &&
+            it.weighedGrams == weighedGrams
     }
 
     val measuredBoilingPoint = rememberBoilingPointC()
@@ -313,7 +326,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
         donenesses.associateWith {
             EggCalculator.cookingTimeSeconds(
                 doneness = it,
-                size = size,
+                grams = eggGrams(size, weighedGrams),
                 startTemp = startTemp,
                 waterTempC = measuredBoilingPoint ?: EggCalculator.STANDARD_BOILING_POINT_C,
                 correctionSeconds = corrections.getValue(it),
@@ -473,9 +486,12 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                 donenesses = profile.donenesses
                                 size = profile.size
+                                weighedGrams = profile.weighedGrams
                                 startTemp = profile.startTemp
                                 EggPrefs.setDonenesses(context, profile.donenesses)
                                 EggPrefs.setSize(context, profile.size)
+                                EggPrefs.setWeighedGrams(context, profile.weighedGrams)
+                                if (profile.weighedGrams != null) lastWeighedGrams = profile.weighedGrams
                                 EggPrefs.setStartTemp(context, profile.startTemp)
                             },
                             label = { Text(profile.name) },
@@ -540,12 +556,29 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                             }
                         }
                     }
+                    // Das letzte Feld (null) steht für ein selbst gewogenes Ei und öffnet die Eingabe.
                     Choice(
                         title = stringResource(R.string.section_size),
-                        options = EggSize.entries,
-                        selected = size,
-                        label = { it.name },
-                        onSelect = { size = it; EggPrefs.setSize(context, it) },
+                        options = EggSize.entries + null,
+                        selected = if (weighedGrams != null) null else size,
+                        label = { option ->
+                            val grams = lastWeighedGrams
+                            when {
+                                option != null -> option.name
+                                grams != null -> stringResource(R.string.grams_value, grams)
+                                else -> stringResource(R.string.size_weighed)
+                            }
+                        },
+                        onSelect = { option ->
+                            if (option == null) {
+                                showWeightDialog = true
+                            } else {
+                                size = option
+                                weighedGrams = null
+                                EggPrefs.setSize(context, option)
+                                EggPrefs.setWeighedGrams(context, null)
+                            }
+                        },
                     )
                     Choice(
                         title = stringResource(R.string.section_start_temp),
@@ -676,6 +709,19 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
         )
     }
 
+    if (showWeightDialog) {
+        WeightDialog(
+            initialGrams = weighedGrams ?: lastWeighedGrams ?: size.grams.roundToInt(),
+            onConfirm = { grams ->
+                weighedGrams = grams
+                lastWeighedGrams = grams
+                EggPrefs.setWeighedGrams(context, grams)
+                showWeightDialog = false
+            },
+            onDismiss = { showWeightDialog = false },
+        )
+    }
+
     if (showSaveProfile) {
         var name by remember { mutableStateOf("") }
         AlertDialog(
@@ -695,7 +741,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                     onClick = {
                         profiles = EggPrefs.saveProfile(
                             context,
-                            Profile(name.trim(), donenesses, size, startTemp),
+                            Profile(name.trim(), donenesses, size, startTemp, weighedGrams),
                         )
                         showSaveProfile = false
                     },
@@ -710,6 +756,51 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             },
         )
     }
+}
+
+/** Eingabe für das Gewicht eines gewogenen Eis in ganzen Gramm. */
+@Composable
+private fun WeightDialog(initialGrams: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+    // Der Wert ist markiert, damit man gleich das neue Gewicht tippen kann.
+    var field by remember {
+        val text = initialGrams.toString()
+        mutableStateOf(TextFieldValue(text, selection = TextRange(0, text.length)))
+    }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val range = EggCalculator.WEIGHED_GRAMS_RANGE
+    val grams = field.text.toIntOrNull()?.takeIf { it in range }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.weight_dialog_title)) },
+        text = {
+            OutlinedTextField(
+                value = field,
+                onValueChange = { value ->
+                    val digits = value.text.filter { it.isDigit() }.take(3)
+                    field = if (digits == value.text) value else TextFieldValue(digits, TextRange(digits.length))
+                },
+                label = { Text(stringResource(R.string.weight_dialog_label)) },
+                suffix = { Text(stringResource(R.string.grams_unit)) },
+                supportingText = { Text(stringResource(R.string.weight_dialog_range, range.first, range.last)) },
+                isError = field.text.isNotEmpty() && grams == null,
+                singleLine = true,
+                modifier = Modifier.focusRequester(focusRequester),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { grams?.let(onConfirm) }),
+            )
+        },
+        confirmButton = {
+            TextButton(enabled = grams != null, onClick = { grams?.let(onConfirm) }) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
 }
 
 @Composable

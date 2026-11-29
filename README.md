@@ -14,7 +14,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 
 ## Funktionen
 
-- **Berechnete Kochzeit** für weich, wachsweich und hart, abhängig von der Gewichtsklasse (S bis XL) und davon, ob das Ei aus dem Kühlschrank oder aus dem Zimmer kommt.
+- **Berechnete Kochzeit** für weich, wachsweich und hart, abhängig von der Gewichtsklasse (S bis XL) oder dem selbst gewogenen Gewicht und davon, ob das Ei aus dem Kühlschrank oder aus dem Zimmer kommt.
 - **Siedepunkt per Barometer:** Hat das Gerät einen Drucksensor, rechnet die App mit dem Siedepunkt beim aktuellen Luftdruck. In der Höhe kocht Wasser kühler, und die Eier brauchen länger. Ohne Sensor gelten 100 °C.
 - **Mehrere Garstufen in einem Topf:** Die App staffelt die Eier so, dass alle gleichzeitig fertig sind, und meldet sich, wenn die nächsten ins Wasser müssen.
 - **Lernt dazu:** Nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war, und verschiebt die Zeit für diese Garstufe um 15 Sekunden.
@@ -51,6 +51,8 @@ t = 0,451 · m^(2/3) · ln(0,76 · (T_Ei − T_Wasser) / (T_Dotter − T_Wasser)
 | M     | 58 g                 |
 | L     | 68 g                 |
 | XL    | 78 g                 |
+
+Wer das Ei wiegt, gibt statt der Größe das Gewicht ein (10 bis 120 g, also auch Wachteleier). Dann rechnet die App mit diesem Wert.
 
 Als Starttemperatur gelten 6 °C (Kühlschrank) oder 20 °C (Zimmer). Den Siedepunkt berechnet die App mit der Antoine-Gleichung aus dem gemessenen Luftdruck.
 
@@ -121,7 +123,7 @@ Die Hauptbildschirme stehen in [MainActivity.kt](app/src/main/java/com/dsadm/eie
 
 - Die Siede-Erkennung ist experimentell. Ihre Schwellenwerte sind geschätzt und nicht an echten Töpfen kalibriert. Wenn das Wasser kocht und die App nichts meldet, den Timer von Hand starten.
 - Die Formel gilt für Eier, die in bereits kochendes Wasser kommen, nicht für den Start in kaltem Wasser.
-- Die Gewichte je Größe sind typische Werte. Ein Ei am Rand seiner Gewichtsklasse weicht etwas ab; die Rückfrage nach dem Kochen gleicht das mit der Zeit aus.
+- Die Gewichte je Größe sind typische Werte. Ein Ei am Rand seiner Gewichtsklasse weicht etwas ab; die Rückfrage nach dem Kochen gleicht das mit der Zeit aus, genauer ist das gewogene Gewicht.
 
 ## Lizenz
 

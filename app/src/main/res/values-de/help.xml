@@ -6,13 +6,13 @@
     <string name="help_close">Schließen</string>
 
     <string name="help_quick_title">So geht es</string>
-    <string name="help_quick_text">1. Garstufe, Größe und Starttemperatur wählen.\n2. Wasser zum Kochen bringen.\n3. Eier ins kochende Wasser geben und „Start“ drücken.\n4. Beim Alarm „Stopp“ drücken und die Eier abschrecken.</string>
+    <string name="help_quick_text">1. Garstufe, Größe oder Gewicht und Starttemperatur wählen.\n2. Wasser zum Kochen bringen.\n3. Eier ins kochende Wasser geben und „Start“ drücken.\n4. Beim Alarm „Stopp“ drücken und die Eier abschrecken.</string>
 
     <string name="help_time_title">Die Kochzeit</string>
-    <string name="help_time_text">Die App berechnet die Zeit aus Garstufe, Größe, Starttemperatur und dem Siedepunkt an deinem Standort. Den Siedepunkt misst sie über das Barometer des Handys: In der Höhe kocht Wasser kühler, und die Eier brauchen länger.\n\nWeich: Der Dotter bleibt flüssig.\nWachsweich: Der Dotter ist außen fest, innen cremig.\nHart: Der Dotter ist durchgehend fest.\n\nDie Zeit gilt für Eier, die in bereits kochendes Wasser kommen, nicht für den Start in kaltem Wasser.</string>
+    <string name="help_time_text">Die App berechnet die Zeit aus Garstufe, Gewicht, Starttemperatur und dem Siedepunkt an deinem Standort. Den Siedepunkt misst sie über das Barometer des Handys: In der Höhe kocht Wasser kühler, und die Eier brauchen länger.\n\nWeich: Der Dotter bleibt flüssig.\nWachsweich: Der Dotter ist außen fest, innen cremig.\nHart: Der Dotter ist durchgehend fest.\n\nS bis XL stehen für ein typisches Gewicht der Gewichtsklasse. Wer das Ei wiegt, tippt auf das letzte Feld neben XL und gibt das Gewicht in Gramm ein. Dann passt die Zeit genau zu diesem Ei. Auch Wachteleier ab 10 g gehen.\n\nDie Zeit gilt für Eier, die in bereits kochendes Wasser kommen, nicht für den Start in kaltem Wasser.</string>
 
     <string name="help_multi_title">Mehrere Garstufen in einem Topf</string>
-    <string name="help_multi_text">Tippe bei „Garstufe“ mehrere an. Die Eier mit der längsten Zeit kommen zuerst ins Wasser; unter jedem Ei steht, wann es dran ist.\n\nWährend der Timer läuft, klingelt die App, sobald die nächsten Eier dazukommen. Gib sie ins Wasser und bestätige mit „Ist drin“. Am Ende sind alle gleichzeitig fertig.\n\nGröße und Starttemperatur gelten für alle Eier.</string>
+    <string name="help_multi_text">Tippe bei „Garstufe“ mehrere an. Die Eier mit der längsten Zeit kommen zuerst ins Wasser; unter jedem Ei steht, wann es dran ist.\n\nWährend der Timer läuft, klingelt die App, sobald die nächsten Eier dazukommen. Gib sie ins Wasser und bestätige mit „Ist drin“. Am Ende sind alle gleichzeitig fertig.\n\nGröße oder Gewicht und Starttemperatur gelten für alle Eier.</string>
 
     <string name="help_profiles_title">Profile</string>
     <string name="help_profiles_text">Mit „+ Profil speichern“ merkst du dir die aktuelle Kombination unter einem Namen, zum Beispiel für jedes Familienmitglied. Ein Tipp auf das Profil stellt sie wieder ein. Ist ein Profil aktiv, kannst du es darunter löschen.</string>

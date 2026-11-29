@@ -99,4 +99,33 @@ class EggCalculatorTest {
         val seconds = EggCalculator.cookingTimeSeconds(Doneness.HARD, EggSize.L, StartTemp.FRIDGE, 80.0)
         assertTrue(seconds in 1..7200)
     }
+
+    @Test
+    fun weighedEggMatchesItsSizeClass() {
+        for (size in EggSize.entries) {
+            assertEquals(
+                EggCalculator.cookingTimeSeconds(Doneness.MEDIUM, size, StartTemp.FRIDGE, 99.2, 15),
+                EggCalculator.cookingTimeSeconds(Doneness.MEDIUM, size.grams, StartTemp.FRIDGE, 99.2, 15),
+            )
+        }
+    }
+
+    @Test
+    fun heavierWeighedEggTakesLonger() {
+        val light = EggCalculator.cookingTimeSeconds(Doneness.SOFT, 55.0, StartTemp.FRIDGE)
+        val heavy = EggCalculator.cookingTimeSeconds(Doneness.SOFT, 65.0, StartTemp.FRIDGE)
+        assertTrue(heavy > light)
+    }
+
+    @Test
+    fun weighedRangeGivesPlausibleTimes() {
+        val quail = EggCalculator.cookingTimeSeconds(
+            Doneness.SOFT, EggCalculator.WEIGHED_GRAMS_RANGE.first.toDouble(), StartTemp.FRIDGE,
+        )
+        val huge = EggCalculator.cookingTimeSeconds(
+            Doneness.HARD, EggCalculator.WEIGHED_GRAMS_RANGE.last.toDouble(), StartTemp.FRIDGE,
+        )
+        assertTrue("Wachtelei: $quail", quail in 60..180)
+        assertTrue("sehr groß: $huge", huge in 720..1200)
+    }
 }

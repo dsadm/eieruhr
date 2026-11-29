@@ -18,7 +18,12 @@ data class Profile(
     val donenesses: Set<Doneness>,
     val size: EggSize,
     val startTemp: StartTemp,
+    /** Selbst gewogenes Gewicht; null, wenn die Gewichtsklasse [size] gilt. */
+    val weighedGrams: Int? = null,
 )
+
+/** Gewicht, mit dem gerechnet wird: das gewogene, sonst das der Gewichtsklasse. */
+fun eggGrams(size: EggSize, weighedGrams: Int?): Double = weighedGrams?.toDouble() ?: size.grams
 
 /** Gemerkte Auswahl ("Lieblingsei"), Profile, letzter Siedepunkt und gelernte Korrekturen. */
 object EggPrefs {
@@ -46,6 +51,8 @@ object EggPrefs {
                         ?: return@mapNotNull null,
                     startTemp = StartTemp.entries.firstOrNull { it.name == item.getString("startTemp") }
                         ?: return@mapNotNull null,
+                    weighedGrams = item.optInt("weighedGrams", 0)
+                        .takeIf { it in EggCalculator.WEIGHED_GRAMS_RANGE },
                 )
             }
         } catch (e: JSONException) {
@@ -75,7 +82,8 @@ object EggPrefs {
                     .put("name", it.name)
                     .put("donenesses", it.donenesses.joinToString(",") { d -> d.name })
                     .put("size", it.size.name)
-                    .put("startTemp", it.startTemp.name),
+                    .put("startTemp", it.startTemp.name)
+                    .apply { it.weighedGrams?.let { grams -> put("weighedGrams", grams) } },
             )
         }
         prefs(context).edit().putString("profiles", array.toString()).apply()
@@ -106,6 +114,26 @@ object EggPrefs {
     fun startTemp(context: Context): StartTemp = prefs(context).enum("startTemp", StartTemp.FRIDGE)
 
     fun setSize(context: Context, value: EggSize) = putString(context, "size", value.name)
+
+    /** Selbst gewogenes Gewicht in Gramm; null, wenn die Gewichtsklasse gilt. */
+    fun weighedGrams(context: Context): Int? = prefs(context).getInt("weighedGrams", 0)
+        .takeIf { it in EggCalculator.WEIGHED_GRAMS_RANGE }
+
+    /** Zuletzt eingegebenes Gewicht, auch wenn gerade eine Gewichtsklasse gewählt ist. */
+    fun lastWeighedGrams(context: Context): Int? = prefs(context).getInt("lastWeighedGrams", 0)
+        .takeIf { it in EggCalculator.WEIGHED_GRAMS_RANGE }
+
+    fun setWeighedGrams(context: Context, value: Int?) {
+        prefs(context).edit().apply {
+            if (value == null) {
+                remove("weighedGrams")
+            } else {
+                putInt("weighedGrams", value)
+                putInt("lastWeighedGrams", value)
+            }
+        }.apply()
+        EggWidgetProvider.updateAll(context)
+    }
     fun setStartTemp(context: Context, value: StartTemp) = putString(context, "startTemp", value.name)
 
     private fun putString(context: Context, key: String, value: String) {
@@ -171,12 +199,12 @@ object EggPrefs {
 
     /** Ablauf für das Lieblingsei, optional mit abweichenden Garstufen. */
     fun plan(context: Context, donenesses: Set<Doneness> = donenesses(context)): CookingPlan {
-        val size = size(context)
+        val grams = eggGrams(size(context), weighedGrams(context))
         val startTemp = startTemp(context)
         val water = boilingPointC(context)
         return EggCalculator.plan(
             donenesses.associateWith {
-                EggCalculator.cookingTimeSeconds(it, size, startTemp, water, correctionSeconds(context, it))
+                EggCalculator.cookingTimeSeconds(it, grams, startTemp, water, correctionSeconds(context, it))
             },
         )
     }

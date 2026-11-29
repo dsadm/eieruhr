@@ -34,6 +34,9 @@ data class CookingPlan(val totalSeconds: Int, val steps: List<CookingStep>)
 object EggCalculator {
     const val STANDARD_BOILING_POINT_C = 100.0
 
+    /** Erlaubtes selbst gewogenes Gewicht in Gramm, von Wachtelei bis sehr großes Hühnerei. */
+    val WEIGHED_GRAMS_RANGE = 10..120
+
     /**
      * Staffelt mehrere Garstufen so, dass alle gleichzeitig fertig sind:
      * die längste startet sofort, die anderen kommen später dazu.
@@ -65,11 +68,20 @@ object EggCalculator {
         startTemp: StartTemp,
         waterTempC: Double = STANDARD_BOILING_POINT_C,
         correctionSeconds: Int = 0,
+    ): Int = cookingTimeSeconds(doneness, size.grams, startTemp, waterTempC, correctionSeconds)
+
+    /** Wie oben, aber mit dem Gewicht des Eis in Gramm statt einer Gewichtsklasse. */
+    fun cookingTimeSeconds(
+        doneness: Doneness,
+        grams: Double,
+        startTemp: StartTemp,
+        waterTempC: Double = STANDARD_BOILING_POINT_C,
+        correctionSeconds: Int = 0,
     ): Int {
         // Liegt der Siedepunkt kaum über der Zieltemperatur, wächst die Zeit ins Unendliche.
         val water = waterTempC.coerceAtLeast(doneness.yolkTempC + 3.0)
         val ratio = 0.76 * (startTemp.celsius - water) / (doneness.yolkTempC - water)
-        val minutes = 0.451 * size.grams.pow(2.0 / 3.0) * ln(ratio)
+        val minutes = 0.451 * grams.pow(2.0 / 3.0) * ln(ratio)
         return ((minutes * 60 / 5).roundToInt() * 5 + correctionSeconds).coerceAtLeast(30)
     }
 }

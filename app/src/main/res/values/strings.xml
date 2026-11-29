@@ -15,7 +15,13 @@
     <string name="doneness_medium">Medium</string>
     <string name="doneness_hard">Hard</string>
 
-    <string name="section_size">Size</string>
+    <string name="section_size">Size or weight</string>
+    <string name="size_weighed">Grams</string>
+    <string name="grams_unit">g</string>
+    <string name="grams_value">%1$d g</string>
+    <string name="weight_dialog_title">Weight of the egg</string>
+    <string name="weight_dialog_label">Weight</string>
+    <string name="weight_dialog_range">%1$d to %2$d g</string>
 
     <string name="section_start_temp">Starting temperature</string>
     <string name="start_temp_fridge">Fridge</string>

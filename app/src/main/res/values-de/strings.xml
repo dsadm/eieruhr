@@ -14,7 +14,13 @@
     <string name="doneness_medium">Wachsweich</string>
     <string name="doneness_hard">Hart</string>
 
-    <string name="section_size">Größe</string>
+    <string name="section_size">Größe oder Gewicht</string>
+    <string name="size_weighed">Gramm</string>
+    <string name="grams_unit">g</string>
+    <string name="grams_value">%1$d g</string>
+    <string name="weight_dialog_title">Gewicht des Eis</string>
+    <string name="weight_dialog_label">Gewicht</string>
+    <string name="weight_dialog_range">%1$d bis %2$d g</string>
 
     <string name="section_start_temp">Starttemperatur</string>
     <string name="start_temp_fridge">Kühlschrank</string>
