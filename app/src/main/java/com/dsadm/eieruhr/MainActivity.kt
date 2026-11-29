@@ -1,0 +1,828 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.dsadm.eieruhr
+
+import android.Manifest
+import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.Bundle
+import android.os.SystemClock
+import android.text.format.DateFormat
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.key
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import com.dsadm.eieruhr.data.Profile
+import com.dsadm.eieruhr.timer.Phase
+import com.dsadm.eieruhr.boil.BoilListener
+import com.dsadm.eieruhr.ui.BoilWatchScreen
+import com.dsadm.eieruhr.ui.CookingEgg
+import com.dsadm.eieruhr.ui.targetCookedness
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MultiChoiceSegmentedButtonRow
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dsadm.eieruhr.data.EggPrefs
+import com.dsadm.eieruhr.domain.Doneness
+import com.dsadm.eieruhr.domain.EggCalculator
+import com.dsadm.eieruhr.domain.EggSize
+import com.dsadm.eieruhr.domain.StartTemp
+import com.dsadm.eieruhr.timer.Notifications
+import com.dsadm.eieruhr.timer.QuickStart
+import com.dsadm.eieruhr.timer.TimerController
+import com.dsadm.eieruhr.timer.TimerState
+import kotlinx.coroutines.delay
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        TimerController.ensureLoaded(this)
+        // Nur beim echten Start, nicht nach Drehen des Bildschirms o. Ä.
+        if (savedInstanceState == null) handleShortcut(intent)
+        setContent {
+            EieruhrTheme {
+                EieruhrApp()
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleShortcut(intent)
+    }
+
+    /** App-Shortcuts (langes Drücken aufs Icon) starten direkt eine Garstufe. */
+    private fun handleShortcut(intent: Intent?) {
+        val doneness = when (intent?.action) {
+            ACTION_START_SOFT -> Doneness.SOFT
+            ACTION_START_MEDIUM -> Doneness.MEDIUM
+            ACTION_START_HARD -> Doneness.HARD
+            else -> return
+        }
+        if (TimerController.state.value == TimerState.Idle && Notifications.areEnabled(this)) {
+            QuickStart.start(this, setOf(doneness))
+        }
+    }
+
+    private companion object {
+        const val ACTION_START_SOFT = "com.dsadm.eieruhr.action.START_SOFT"
+        const val ACTION_START_MEDIUM = "com.dsadm.eieruhr.action.START_MEDIUM"
+        const val ACTION_START_HARD = "com.dsadm.eieruhr.action.START_HARD"
+    }
+}
+
+@Composable
+private fun EieruhrTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val colors = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    MaterialTheme(colorScheme = colors, content = content)
+}
+
+@Composable
+private fun EieruhrApp() {
+    val context = LocalContext.current
+    val state by TimerController.state.collectAsStateWithLifecycle()
+    // Nach "Stopp" in der App fragen wir einmal nach, wie das Ei geworden ist.
+    var askFeedback by rememberSaveable { mutableStateOf(false) }
+    // Siede-Erkennung: Wartebildschirm vor dem eigentlichen Timer.
+    var boilWatch by rememberSaveable { mutableStateOf(false) }
+    // Letzter laufender Zustand, damit der Timer-Bildschirm beim Ausblenden noch etwas zeigen kann.
+    val lastRunning = remember { arrayOfNulls<TimerState.Running>(1) }
+    (state as? TimerState.Running)?.let { lastRunning[0] = it }
+    LaunchedEffect(state) {
+        // Ein neuer Kochvorgang verwirft eine offene Rückfrage; der Abschreck-Timer nicht.
+        val current = state
+        if (current is TimerState.Running && current.phase == Phase.COOK) {
+            askFeedback = false
+            boilWatch = false
+        }
+    }
+    val feedbackFor = if (askFeedback) EggPrefs.lastRunDoneness(context) else null
+    val screen = when (state) {
+        TimerState.Idle -> when {
+            feedbackFor != null -> Screen.FEEDBACK
+            boilWatch -> Screen.BOIL_WATCH
+            else -> Screen.SETUP
+        }
+        is TimerState.Running -> Screen.RUNNING
+        TimerState.Ringing -> Screen.DONE
+    }
+    Scaffold { padding ->
+        AnimatedContent(
+            targetState = screen,
+            transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
+            label = "bildschirm",
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) { target ->
+            val modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+            when (target) {
+                Screen.SETUP -> SetupScreen(onWaitForBoil = { boilWatch = true }, modifier = modifier)
+                Screen.FEEDBACK -> {
+                    // Während des Ausblendens ist die Rückfrage schon beantwortet: Wert festhalten.
+                    val doneness = remember { feedbackFor }
+                    if (doneness != null) {
+                        FeedbackScreen(
+                            doneness = doneness,
+                            onAnswer = { deltaSeconds ->
+                                if (deltaSeconds != 0) EggPrefs.adjustCorrection(context, doneness, deltaSeconds)
+                                askFeedback = false
+                            },
+                            modifier = modifier,
+                        )
+                    }
+                }
+                Screen.BOIL_WATCH -> BoilWatchScreen(
+                    onStart = {
+                        boilWatch = false
+                        QuickStart.start(context)
+                    },
+                    onCancel = { boilWatch = false },
+                    modifier = modifier,
+                )
+                Screen.RUNNING -> {
+                    val running = (state as? TimerState.Running) ?: lastRunning[0]
+                    if (running != null) {
+                        RunningScreen(
+                            state = running,
+                            onCancel = { TimerController.cancel(context) },
+                            onAdded = { TimerController.confirmAdded(context) },
+                            modifier = modifier,
+                        )
+                    }
+                }
+                Screen.DONE -> DoneScreen(
+                    onStop = {
+                        // Bei mehreren Garstufen wäre unklar, welche gemeint ist: dann keine Rückfrage.
+                        askFeedback = EggPrefs.lastRunDoneness(context) != null
+                        TimerController.stopRinging(context)
+                    },
+                    modifier = modifier,
+                )
+            }
+        }
+    }
+}
+
+private enum class Screen { SETUP, FEEDBACK, BOIL_WATCH, RUNNING, DONE }
+
+/** Große Zeitanzeige mit gleich breiten Ziffern, damit beim Herunterzählen nichts springt. */
+@Composable
+private fun timerNumberStyle(): TextStyle = MaterialTheme.typography.displayLarge.copy(
+    fontWeight = FontWeight.SemiBold,
+    fontFeatureSettings = "tnum",
+)
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+// ───────────────────────── Einstellen ─────────────────────────
+
+@Composable
+private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var donenesses by remember { mutableStateOf(EggPrefs.donenesses(context)) }
+    var size by remember { mutableStateOf(EggPrefs.size(context)) }
+    var startTemp by remember { mutableStateOf(EggPrefs.startTemp(context)) }
+    // Hochzählen liest die gelernten Korrekturen neu ein (nach "Zurücksetzen").
+    var correctionVersion by remember { mutableIntStateOf(0) }
+    val corrections = remember(correctionVersion) {
+        Doneness.entries.associateWith { EggPrefs.correctionSeconds(context, it) }
+    }
+    var notificationsEnabled by remember { mutableStateOf(true) }
+    var quenchSeconds by remember { mutableIntStateOf(EggPrefs.quenchSeconds(context)) }
+    var profiles by remember { mutableStateOf(EggPrefs.profiles(context)) }
+    var showSaveProfile by remember { mutableStateOf(false) }
+    val activeProfile = profiles.firstOrNull {
+        it.donenesses == donenesses && it.size == size && it.startTemp == startTemp
+    }
+
+    val measuredBoilingPoint = rememberBoilingPointC()
+    LaunchedEffect(measuredBoilingPoint) {
+        // Für Kachel, Widget und Shortcuts merken; die haben keinen eigenen Sensorzugriff.
+        if (measuredBoilingPoint != null) EggPrefs.setBoilingPointC(context, measuredBoilingPoint)
+    }
+    val plan = EggCalculator.plan(
+        donenesses.associateWith {
+            EggCalculator.cookingTimeSeconds(
+                doneness = it,
+                size = size,
+                startTemp = startTemp,
+                waterTempC = measuredBoilingPoint ?: EggCalculator.STANDARD_BOILING_POINT_C,
+                correctionSeconds = corrections.getValue(it),
+            )
+        },
+    )
+    val seconds = plan.totalSeconds
+    val firstEggs = plan.steps.filter { it.delaySeconds == 0 }.map { it.doneness }
+    val laterSteps = plan.steps.filter { it.delaySeconds > 0 }
+
+    fun start() {
+        notificationsEnabled = Notifications.areEnabled(context)
+        EggPrefs.setLastRunDoneness(context, donenesses.singleOrNull())
+        TimerController.start(context, plan)
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { start() }
+    // Siede-Erkennung braucht das Mikrofon; die Benachrichtigungen fragen wir gleich mit ab.
+    val boilPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        notificationsEnabled = Notifications.areEnabled(context)
+        if (BoilListener.hasPermission(context)) onWaitForBoil()
+    }
+
+    val haptics = LocalHapticFeedback.current
+    Column(modifier = modifier) {
+        // Oberer Teil scrollt, falls er nicht passt; der Start-Knopf bleibt immer sichtbar.
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // ── Ergebnis: so wird das Ei, so lange dauert es ──
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (donenesses.size == 1) {
+                    val cooked by animateFloatAsState(
+                        targetValue = donenesses.first().targetCookedness,
+                        animationSpec = tween(500),
+                        label = "vorschau",
+                    )
+                    CookingEgg(cooked, Modifier.size(112.dp))
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Doneness.entries.filter { it in donenesses }.forEach { doneness ->
+                            key(doneness) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CookingEgg(doneness.targetCookedness, Modifier.size(80.dp))
+                                    Text(
+                                        stringResource(doneness.labelRes),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(formatDuration(seconds * 1000L), style = timerNumberStyle())
+                Text(
+                    if (measuredBoilingPoint != null) {
+                        stringResource(
+                            R.string.boiling_point_measured,
+                            String.format(Locale.GERMANY, "%.1f", measuredBoilingPoint),
+                        )
+                    } else {
+                        stringResource(R.string.boiling_point_default)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (laterSteps.isNotEmpty()) {
+                    // Gestaffelter Ablauf: wer wann ins Wasser kommt.
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.plan_now, firstEggs.labels(context)),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    laterSteps.forEach { step ->
+                        Text(
+                            stringResource(
+                                R.string.plan_later,
+                                formatDuration(step.delaySeconds * 1000L),
+                                stringResource(step.doneness.labelRes),
+                            ),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+                Doneness.entries.filter { it in donenesses && corrections.getValue(it) != 0 }.forEach { doneness ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(
+                                R.string.correction_info,
+                                stringResource(doneness.labelRes),
+                                String.format(Locale.ROOT, "%+d", corrections.getValue(doneness)),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(onClick = {
+                            EggPrefs.resetCorrection(context, doneness)
+                            correctionVersion++
+                        }) {
+                            Text(stringResource(R.string.correction_reset))
+                        }
+                    }
+                }
+            }
+
+            // ── Profile ──
+            Column {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    profiles.forEach { profile ->
+                        FilterChip(
+                            selected = profile == activeProfile,
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                donenesses = profile.donenesses
+                                size = profile.size
+                                startTemp = profile.startTemp
+                                EggPrefs.setDonenesses(context, profile.donenesses)
+                                EggPrefs.setSize(context, profile.size)
+                                EggPrefs.setStartTemp(context, profile.startTemp)
+                            },
+                            label = { Text(profile.name) },
+                        )
+                    }
+                    if (activeProfile == null) {
+                        AssistChip(
+                            onClick = { showSaveProfile = true },
+                            label = { Text(stringResource(R.string.profile_add)) },
+                        )
+                    }
+                }
+                if (activeProfile != null) {
+                    TextButton(onClick = { profiles = EggPrefs.deleteProfile(context, activeProfile.name) }) {
+                        Text(stringResource(R.string.profile_delete, activeProfile.name))
+                    }
+                }
+            }
+
+            // ── Einstellungen ──
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            SectionLabel(stringResource(R.string.section_doneness))
+                            Text(
+                                stringResource(R.string.doneness_multi_hint),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        MultiChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                            Doneness.entries.forEachIndexed { index, option ->
+                                SegmentedButton(
+                                    checked = option in donenesses,
+                                    onCheckedChange = { checked ->
+                                        val updated = if (checked) donenesses + option else donenesses - option
+                                        // Mindestens eine Garstufe bleibt gewählt.
+                                        if (updated.isNotEmpty()) {
+                                            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                            donenesses = updated
+                                            EggPrefs.setDonenesses(context, updated)
+                                        }
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(index, Doneness.entries.size),
+                                    icon = {},
+                                ) {
+                                    Text(stringResource(option.labelRes), maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    Choice(
+                        title = stringResource(R.string.section_size),
+                        options = EggSize.entries,
+                        selected = size,
+                        label = { it.name },
+                        onSelect = { size = it; EggPrefs.setSize(context, it) },
+                    )
+                    Choice(
+                        title = stringResource(R.string.section_start_temp),
+                        options = StartTemp.entries,
+                        selected = startTemp,
+                        label = { stringResource(it.labelRes) },
+                        onSelect = { startTemp = it; EggPrefs.setStartTemp(context, it) },
+                    )
+                    Choice(
+                        title = stringResource(R.string.section_quench),
+                        options = EggPrefs.QUENCH_OPTIONS_SECONDS,
+                        selected = quenchSeconds,
+                        label = {
+                            when {
+                                it == 0 -> stringResource(R.string.quench_off)
+                                it % 60 == 0 -> stringResource(R.string.quench_minutes, it / 60)
+                                else -> stringResource(R.string.quench_seconds, it)
+                            }
+                        },
+                        onSelect = { quenchSeconds = it; EggPrefs.setQuenchSeconds(context, it) },
+                    )
+                }
+            }
+        }
+
+        // ── Fester unterer Bereich: Hinweis und Start ──
+        Spacer(Modifier.height(12.dp))
+        Text(
+            when {
+                !notificationsEnabled -> stringResource(R.string.notifications_denied)
+                laterSteps.isEmpty() -> stringResource(R.string.hint_boiling_water)
+                else -> stringResource(R.string.hint_first_eggs, firstEggs.labels(context))
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (notificationsEnabled) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.error
+            },
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                if (Notifications.areEnabled(context)) start()
+                else permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+        ) {
+            Text(stringResource(R.string.start), style = MaterialTheme.typography.titleLarge)
+        }
+        TextButton(
+            onClick = {
+                if (BoilListener.hasPermission(context) && Notifications.areEnabled(context)) {
+                    onWaitForBoil()
+                } else {
+                    boilPermissionLauncher.launch(
+                        arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS),
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.boil_wait))
+        }
+    }
+
+    if (showSaveProfile) {
+        var name by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showSaveProfile = false },
+            title = { Text(stringResource(R.string.profile_dialog_title)) },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(20) },
+                    label = { Text(stringResource(R.string.profile_name)) },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = name.isNotBlank(),
+                    onClick = {
+                        profiles = EggPrefs.saveProfile(
+                            context,
+                            Profile(name.trim(), donenesses, size, startTemp),
+                        )
+                        showSaveProfile = false
+                    },
+                ) {
+                    Text(stringResource(R.string.save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSaveProfile = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun <T> Choice(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SectionLabel(title)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = option == selected,
+                    onClick = {
+                        if (option != selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                        onSelect(option)
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                    icon = {},
+                ) {
+                    Text(label(option), maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** Aktueller Siedepunkt aus dem Barometer, oder null, wenn das Gerät keines hat. */
+@Composable
+private fun rememberBoilingPointC(): Double? {
+    val context = LocalContext.current
+    var pressureHpa by remember { mutableStateOf<Float?>(null) }
+    DisposableEffect(Unit) {
+        val sensorManager = context.getSystemService(SensorManager::class.java)
+        val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_PRESSURE)
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                pressureHpa = event.values[0]
+            }
+
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+        }
+        if (sensor != null) {
+            sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+        }
+        onDispose { sensorManager?.unregisterListener(listener) }
+    }
+    return pressureHpa?.let { (EggCalculator.boilingPointC(it.toDouble()) * 10).roundToInt() / 10.0 }
+}
+
+// ───────────────────────── Läuft ─────────────────────────
+
+@Composable
+private fun RunningScreen(
+    state: TimerState.Running,
+    onCancel: () -> Unit,
+    onAdded: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    KeepScreenOn()
+    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = SystemClock.elapsedRealtime()
+            delay(200)
+        }
+    }
+    val remaining = (state.endElapsedMillis - now).coerceAtLeast(0)
+    val context = LocalContext.current
+    val doneAt = remember(state.endElapsedMillis) {
+        val wallClock = System.currentTimeMillis() + (state.endElapsedMillis - SystemClock.elapsedRealtime())
+        DateFormat.getTimeFormat(context).format(Date(wallClock))
+    }
+
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (state.phase == Phase.QUENCH) {
+            Text(
+                stringResource(R.string.quench_title),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+        val progress = 1f - remaining.toFloat() / state.totalMillis.coerceAtLeast(1)
+        val target = remember { EggPrefs.lastTarget(context) }.targetCookedness
+        Box(contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.size(260.dp),
+                strokeWidth = 14.dp,
+            )
+            CookingEgg(
+                // Beim Abschrecken ist das Ei schon fertig gegart.
+                cookedness = if (state.phase == Phase.QUENCH) target else progress * target,
+                modifier = Modifier.size(170.dp),
+                animated = state.phase == Phase.COOK,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            // Aufrunden, damit die Anzeige erst bei wirklich abgelaufener Zeit 0:00 zeigt.
+            formatDuration(remaining + 999),
+            style = timerNumberStyle(),
+        )
+        Text(
+            stringResource(R.string.done_at, doneAt),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(24.dp))
+        val nextAddition = state.additions.firstOrNull()
+        if (state.prompt.isNotEmpty()) {
+            Text(
+                stringResource(R.string.add_now, state.prompt.labels(context)),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = onAdded,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+            ) {
+                Text(stringResource(R.string.added), style = MaterialTheme.typography.titleLarge)
+            }
+        } else if (nextAddition != null) {
+            Text(
+                stringResource(
+                    R.string.next_addition_in,
+                    stringResource(nextAddition.doneness.labelRes),
+                    formatDuration((nextAddition.atElapsedMillis - now).coerceAtLeast(0) + 999),
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+        OutlinedButton(
+            onClick = onCancel,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+        ) {
+            Text(
+                stringResource(if (state.phase == Phase.QUENCH) R.string.quench_skip else R.string.cancel),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+    }
+}
+
+// ───────────────────────── Fertig ─────────────────────────
+
+@Composable
+private fun DoneScreen(onStop: () -> Unit, modifier: Modifier = Modifier) {
+    KeepScreenOn()
+    val context = LocalContext.current
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CookingEgg(
+            cookedness = remember { EggPrefs.lastTarget(context) }.targetCookedness,
+            modifier = Modifier.size(170.dp),
+            animated = false,
+        )
+        Spacer(Modifier.height(24.dp))
+        Text(
+            stringResource(R.string.done_title),
+            style = MaterialTheme.typography.displayLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(stringResource(R.string.done_text), style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(48.dp))
+        Button(
+            onClick = onStop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp),
+        ) {
+            Text(stringResource(R.string.stop), style = MaterialTheme.typography.headlineSmall)
+        }
+    }
+}
+
+// ───────────────────────── Rückfrage ─────────────────────────
+
+/** [onAnswer] bekommt die gewünschte Änderung der Kochzeit in Sekunden (0 = passt). */
+@Composable
+private fun FeedbackScreen(doneness: Doneness, onAnswer: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            stringResource(R.string.feedback_title),
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(8.dp))
+        val buttonModifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp)
+        FilledTonalButton(onClick = { onAnswer(EggPrefs.CORRECTION_STEP_SECONDS) }, modifier = buttonModifier) {
+            Text(stringResource(R.string.feedback_too_soft), style = MaterialTheme.typography.titleLarge)
+        }
+        Button(onClick = { onAnswer(0) }, modifier = buttonModifier) {
+            Text(stringResource(R.string.feedback_perfect), style = MaterialTheme.typography.titleLarge)
+        }
+        FilledTonalButton(onClick = { onAnswer(-EggPrefs.CORRECTION_STEP_SECONDS) }, modifier = buttonModifier) {
+            Text(stringResource(R.string.feedback_too_hard), style = MaterialTheme.typography.titleLarge)
+        }
+        Text(
+            stringResource(R.string.feedback_hint, stringResource(doneness.labelRes)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+// ───────────────────────── Hilfen ─────────────────────────
+
+@Composable
+private fun KeepScreenOn() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+}

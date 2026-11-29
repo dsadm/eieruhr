@@ -1,0 +1,102 @@
+package com.dsadm.eieruhr.domain
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class EggCalculatorTest {
+
+    @Test
+    fun boilingPointAtSeaLevelIs100() {
+        assertEquals(100.0, EggCalculator.boilingPointC(1013.25), 0.05)
+    }
+
+    @Test
+    fun boilingPointDropsWithLowerPressure() {
+        // ca. 1500 m über Meer
+        val high = EggCalculator.boilingPointC(845.0)
+        assertTrue("war $high", high in 94.0..96.0)
+    }
+
+    @Test
+    fun typicalTimesArePlausible() {
+        val soft = EggCalculator.cookingTimeSeconds(Doneness.SOFT, EggSize.M, StartTemp.FRIDGE)
+        val medium = EggCalculator.cookingTimeSeconds(Doneness.MEDIUM, EggSize.M, StartTemp.FRIDGE)
+        val hard = EggCalculator.cookingTimeSeconds(Doneness.HARD, EggSize.M, StartTemp.FRIDGE)
+        assertTrue("weich: $soft", soft in 240..330)
+        assertTrue("wachsweich: $medium", medium in 330..450)
+        assertTrue("hart: $hard", hard in 540..720)
+    }
+
+    @Test
+    fun biggerEggsTakeLonger() {
+        val times = EggSize.entries.map {
+            EggCalculator.cookingTimeSeconds(Doneness.MEDIUM, it, StartTemp.FRIDGE)
+        }
+        assertEquals(times.sorted(), times)
+        assertEquals(times.size, times.distinct().size)
+    }
+
+    @Test
+    fun warmerEggsAreFaster() {
+        val fridge = EggCalculator.cookingTimeSeconds(Doneness.MEDIUM, EggSize.L, StartTemp.FRIDGE)
+        val room = EggCalculator.cookingTimeSeconds(Doneness.MEDIUM, EggSize.L, StartTemp.ROOM)
+        assertTrue(room < fridge)
+    }
+
+    @Test
+    fun lowerBoilingPointTakesLonger() {
+        val seaLevel = EggCalculator.cookingTimeSeconds(Doneness.HARD, EggSize.L, StartTemp.FRIDGE, 100.0)
+        val mountain = EggCalculator.cookingTimeSeconds(Doneness.HARD, EggSize.L, StartTemp.FRIDGE, 95.0)
+        assertTrue(mountain > seaLevel)
+    }
+
+    @Test
+    fun resultIsRoundedToFiveSeconds() {
+        for (d in Doneness.entries) for (s in EggSize.entries) for (t in StartTemp.entries) {
+            assertEquals(0, EggCalculator.cookingTimeSeconds(d, s, t, 98.7) % 5)
+        }
+    }
+
+    @Test
+    fun correctionIsAddedAndNeverDropsBelowMinimum() {
+        val base = EggCalculator.cookingTimeSeconds(Doneness.SOFT, EggSize.M, StartTemp.FRIDGE)
+        assertEquals(base + 30, EggCalculator.cookingTimeSeconds(Doneness.SOFT, EggSize.M, StartTemp.FRIDGE, correctionSeconds = 30))
+        assertEquals(base - 15, EggCalculator.cookingTimeSeconds(Doneness.SOFT, EggSize.M, StartTemp.FRIDGE, correctionSeconds = -15))
+        assertEquals(30, EggCalculator.cookingTimeSeconds(Doneness.SOFT, EggSize.M, StartTemp.FRIDGE, correctionSeconds = -10_000))
+    }
+
+    @Test
+    fun planStaggersSoAllFinishTogether() {
+        val plan = EggCalculator.plan(
+            mapOf(Doneness.SOFT to 300, Doneness.HARD to 660, Doneness.MEDIUM to 400),
+        )
+        assertEquals(660, plan.totalSeconds)
+        assertEquals(
+            listOf(
+                CookingStep(Doneness.HARD, 0),
+                CookingStep(Doneness.MEDIUM, 260),
+                CookingStep(Doneness.SOFT, 360),
+            ),
+            plan.steps,
+        )
+    }
+
+    @Test
+    fun planWithSingleDonenessHasOneImmediateStep() {
+        val plan = EggCalculator.plan(mapOf(Doneness.MEDIUM to 400))
+        assertEquals(CookingPlan(400, listOf(CookingStep(Doneness.MEDIUM, 0))), plan)
+    }
+
+    @Test
+    fun planPutsEqualTimesIntoTheWaterTogether() {
+        val plan = EggCalculator.plan(mapOf(Doneness.SOFT to 400, Doneness.MEDIUM to 400))
+        assertEquals(listOf(0, 0), plan.steps.map { it.delaySeconds })
+    }
+
+    @Test
+    fun staysFiniteWhenWaterBarelyReachesTarget() {
+        val seconds = EggCalculator.cookingTimeSeconds(Doneness.HARD, EggSize.L, StartTemp.FRIDGE, 80.0)
+        assertTrue(seconds in 1..7200)
+    }
+}

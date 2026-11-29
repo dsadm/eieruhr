@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_egg"
+        android:shortcutId="start_hard"
+        android:shortcutShortLabel="@string/shortcut_hard">
+        <intent
+            android:action="com.dsadm.eieruhr.action.START_HARD"
+            android:targetClass="com.dsadm.eieruhr.MainActivity"
+            android:targetPackage="com.dsadm.eieruhr" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_egg"
+        android:shortcutId="start_medium"
+        android:shortcutShortLabel="@string/shortcut_medium">
+        <intent
+            android:action="com.dsadm.eieruhr.action.START_MEDIUM"
+            android:targetClass="com.dsadm.eieruhr.MainActivity"
+            android:targetPackage="com.dsadm.eieruhr" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_egg"
+        android:shortcutId="start_soft"
+        android:shortcutShortLabel="@string/shortcut_soft">
+        <intent
+            android:action="com.dsadm.eieruhr.action.START_SOFT"
+            android:targetClass="com.dsadm.eieruhr.MainActivity"
+            android:targetPackage="com.dsadm.eieruhr" />
+    </shortcut>
+</shortcuts>

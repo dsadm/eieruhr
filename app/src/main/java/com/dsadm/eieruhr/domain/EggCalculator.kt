@@ -1,0 +1,75 @@
+package com.dsadm.eieruhr.domain
+
+import kotlin.math.ln
+import kotlin.math.log10
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+/** Garstufe mit der Zieltemperatur an der Grenze zwischen Eiweiß und Dotter. */
+enum class Doneness(val yolkTempC: Double) {
+    SOFT(65.0),
+    MEDIUM(72.0),
+    HARD(85.0),
+}
+
+/** EU-Gewichtsklassen mit einem typischen Gewicht je Klasse. */
+enum class EggSize(val grams: Double) {
+    S(50.0),
+    M(58.0),
+    L(68.0),
+    XL(78.0),
+}
+
+enum class StartTemp(val celsius: Double) {
+    FRIDGE(6.0),
+    ROOM(20.0),
+}
+
+/** Ein Ei (bzw. eine Garstufe), das [delaySeconds] nach dem Start ins Wasser kommt. */
+data class CookingStep(val doneness: Doneness, val delaySeconds: Int)
+
+/** Ablauf für mehrere Garstufen; [steps] ist nach Zeitpunkt sortiert und beginnt bei 0. */
+data class CookingPlan(val totalSeconds: Int, val steps: List<CookingStep>)
+
+object EggCalculator {
+    const val STANDARD_BOILING_POINT_C = 100.0
+
+    /**
+     * Staffelt mehrere Garstufen so, dass alle gleichzeitig fertig sind:
+     * die längste startet sofort, die anderen kommen später dazu.
+     */
+    fun plan(timesSeconds: Map<Doneness, Int>): CookingPlan {
+        require(timesSeconds.isNotEmpty()) { "Mindestens eine Garstufe nötig" }
+        val total = timesSeconds.values.max()
+        val steps = timesSeconds
+            .map { (doneness, seconds) -> CookingStep(doneness, total - seconds) }
+            .sortedWith(compareBy({ it.delaySeconds }, { -it.doneness.ordinal }))
+        return CookingPlan(total, steps)
+    }
+
+    /** Siedepunkt von Wasser beim gegebenen Luftdruck (Antoine-Gleichung). */
+    fun boilingPointC(pressureHpa: Double): Double {
+        val mmHg = pressureHpa * 0.750062
+        return 1730.63 / (8.07131 - log10(mmHg)) - 233.426
+    }
+
+    /**
+     * Kochzeit in Sekunden nach der Formel von Charles Williams,
+     * für Eier, die in bereits kochendes Wasser gegeben werden.
+     * Das Ergebnis ist auf 5 Sekunden gerundet; [correctionSeconds] ist die
+     * persönliche, gelernte Abweichung und wird danach addiert.
+     */
+    fun cookingTimeSeconds(
+        doneness: Doneness,
+        size: EggSize,
+        startTemp: StartTemp,
+        waterTempC: Double = STANDARD_BOILING_POINT_C,
+        correctionSeconds: Int = 0,
+    ): Int {
+        // Liegt der Siedepunkt kaum über der Zieltemperatur, wächst die Zeit ins Unendliche.
+        val water = waterTempC.coerceAtLeast(doneness.yolkTempC + 3.0)
+        val ratio = 0.76 * (startTemp.celsius - water) / (doneness.yolkTempC - water)
+        val minutes = 0.451 * size.grams.pow(2.0 / 3.0) * ln(ratio)
+        return ((minutes * 60 / 5).roundToInt() * 5 + correctionSeconds).coerceAtLeast(30)
+    }
+}
