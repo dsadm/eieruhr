@@ -64,6 +64,10 @@ Bildschirme und wie man hinkommt (deutsche Beschriftung):
 - **Anleitung** – `tap "Anleitung öffnen"`, zurück mit `tap "Schließen"`.
 - **Laufender Timer** – `tap "Start"`. Beenden: `tap "Abbrechen"`, dann im
   Dialog `tap "Timer abbrechen"`.
+- **Schnellstart** – `launch soft|medium|hard` startet den Timer dieser
+  Garstufe sofort, mit der gespeicherten Größe und Starttemperatur. Die Auswahl
+  auf dem Einstellbildschirm bleibt dabei unverändert. Läuft schon ein Timer,
+  wird der zweite Start ignoriert.
 - **Fertig / Rückfrage** – erscheint erst, wenn der Timer abläuft; mit einem
   echten Ei dauert das Minuten. Nicht ohne Grund abwarten.
 
