@@ -330,13 +330,25 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier
                     )
                     CookingEgg(cooked, Modifier.size(112.dp))
                 } else {
+                    // Gestaffelter Ablauf: die Eier in der Reihenfolge, in der sie ins Wasser kommen.
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Doneness.entries.filter { it in donenesses }.forEach { doneness ->
-                            key(doneness) {
+                        plan.steps.forEach { step ->
+                            key(step.doneness) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    CookingEgg(doneness.targetCookedness, Modifier.size(80.dp))
+                                    CookingEgg(step.doneness.targetCookedness, Modifier.size(80.dp))
                                     Text(
-                                        stringResource(doneness.labelRes),
+                                        stringResource(step.doneness.labelRes),
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                    Text(
+                                        if (step.delaySeconds == 0) {
+                                            stringResource(R.string.plan_now_short)
+                                        } else {
+                                            stringResource(
+                                                R.string.plan_later_short,
+                                                formatDuration(step.delaySeconds * 1000L),
+                                            )
+                                        },
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -358,24 +370,6 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (laterSteps.isNotEmpty()) {
-                    // Gestaffelter Ablauf: wer wann ins Wasser kommt.
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        stringResource(R.string.plan_now, firstEggs.labels(context)),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    laterSteps.forEach { step ->
-                        Text(
-                            stringResource(
-                                R.string.plan_later,
-                                formatDuration(step.delaySeconds * 1000L),
-                                stringResource(step.doneness.labelRes),
-                            ),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                }
                 Doneness.entries.filter { it in donenesses && corrections.getValue(it) != 0 }.forEach { doneness ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

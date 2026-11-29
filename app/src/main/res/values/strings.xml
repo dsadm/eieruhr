@@ -3,8 +3,8 @@
 
     <string name="section_doneness">Garstufe</string>
     <string name="doneness_multi_hint">mehrere möglich</string>
-    <string name="plan_now">Sofort: %1$s</string>
-    <string name="plan_later">Nach %1$s: %2$s</string>
+    <string name="plan_now_short">sofort</string>
+    <string name="plan_later_short">nach %1$s</string>
     <string name="hint_first_eggs">Zuerst die Eier für „%1$s“ ins kochende Wasser geben, dann starten.</string>
     <string name="add_now">Jetzt dazugeben: %1$s</string>
     <string name="added">Ist drin</string>
