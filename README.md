@@ -4,6 +4,10 @@ Eine Android-App, die die Kochzeit für Eier berechnet statt sie zu schätzen: a
 
 Die Oberfläche ist auf Deutsch.
 
+| Einstellen | Mehrere Garstufen | Laufender Timer |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/einstellen.png" width="250" alt="Einstellbildschirm mit berechneter Kochzeit von 6:25 für ein wachsweiches Ei"> | <img src="docs/screenshots/mehrere-garstufen.png" width="250" alt="Gestaffelter Ablauf für wachsweiche und harte Eier in einem Topf"> | <img src="docs/screenshots/timer.png" width="250" alt="Laufender Countdown mit animiertem Ei und Hinweis auf die nächste Zugabe"> |
+
 ## Funktionen
 
 - **Berechnete Kochzeit** für weich, wachsweich und hart, abhängig von der Gewichtsklasse (S bis XL) und davon, ob das Ei aus dem Kühlschrank oder aus dem Zimmer kommt.
