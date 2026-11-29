@@ -6,7 +6,7 @@ Die Oberfläche ist auf Deutsch.
 
 | Einstellen | Mehrere Garstufen | Laufender Timer |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/einstellen.png" width="250" alt="Einstellbildschirm mit berechneter Kochzeit von 6:25 für ein wachsweiches Ei"> | <img src="docs/screenshots/mehrere-garstufen.png" width="250" alt="Gestaffelter Ablauf für wachsweiche und harte Eier in einem Topf"> | <img src="docs/screenshots/timer.png" width="250" alt="Laufender Countdown mit animiertem Ei und Hinweis auf die nächste Zugabe"> |
+| <img src="docs/screenshots/einstellen.png" width="250" alt="Einstellbildschirm mit berechneter Kochzeit von 6:25 für ein wachsweiches Ei"> | <img src="docs/screenshots/mehrere-garstufen.png" width="250" alt="Gestaffelter Ablauf für harte, wachsweiche und weiche Eier in einem Topf"> | <img src="docs/screenshots/timer.png" width="250" alt="Laufender Countdown mit animiertem Ei und Hinweis auf die nächste Zugabe"> |
 
 ## Funktionen
 
