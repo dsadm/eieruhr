@@ -99,3 +99,7 @@ Die Hauptbildschirme stehen in [MainActivity.kt](app/src/main/java/com/dsadm/eie
 - Die Siede-Erkennung ist experimentell. Ihre Schwellenwerte sind geschätzt und nicht an echten Töpfen kalibriert. Wenn das Wasser kocht und die App nichts meldet, den Timer von Hand starten.
 - Die Formel gilt für Eier, die in bereits kochendes Wasser kommen, nicht für den Start in kaltem Wasser.
 - Die Gewichte je Größe sind typische Werte. Ein Ei am Rand seiner Gewichtsklasse weicht etwas ab; die Rückfrage nach dem Kochen gleicht das mit der Zeit aus.
+
+## Lizenz
+
+[MIT](LICENSE)
