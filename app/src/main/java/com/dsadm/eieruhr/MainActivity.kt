@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -52,6 +53,9 @@ import com.dsadm.eieruhr.timer.Phase
 import com.dsadm.eieruhr.boil.BoilListener
 import com.dsadm.eieruhr.ui.BoilWatchScreen
 import com.dsadm.eieruhr.ui.CookingEgg
+import com.dsadm.eieruhr.ui.EieruhrTheme
+import com.dsadm.eieruhr.ui.alarmButtonColors
+import com.dsadm.eieruhr.ui.yolkButtonColors
 import com.dsadm.eieruhr.ui.targetCookedness
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -137,13 +141,6 @@ class MainActivity : ComponentActivity() {
         const val ACTION_START_MEDIUM = "com.dsadm.eieruhr.action.START_MEDIUM"
         const val ACTION_START_HARD = "com.dsadm.eieruhr.action.START_HARD"
     }
-}
-
-@Composable
-private fun EieruhrTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    val colors = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    MaterialTheme(colorScheme = colors, content = content)
 }
 
 @Composable
@@ -322,7 +319,15 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier
                     .padding(top = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (donenesses.size == 1) {
+                // Feste Höhe, damit beim Wechsel zwischen einem und mehreren Eiern nichts springt.
+                Crossfade(targetState = donenesses.size == 1, label = "eier") { single ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(124.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                if (single) {
                     val cooked by animateFloatAsState(
                         targetValue = donenesses.first().targetCookedness,
                         animationSpec = tween(500),
@@ -356,6 +361,8 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier
                             }
                         }
                     }
+                }
+                }
                 }
                 Text(formatDuration(seconds * 1000L), style = timerNumberStyle())
                 Text(
@@ -512,10 +519,13 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, modifier: Modifier = Modifier
                 MaterialTheme.colorScheme.error
             },
             textAlign = TextAlign.Center,
+            // Immer zwei Zeilen hoch, damit der Bereich darüber nicht verrutscht.
+            minLines = 2,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
         Button(
+            colors = yolkButtonColors(),
             onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 if (Notifications.areEnabled(context)) start()
@@ -675,6 +685,8 @@ private fun RunningScreen(
                 progress = { progress },
                 modifier = Modifier.size(260.dp),
                 strokeWidth = 14.dp,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
             CookingEgg(
                 // Beim Abschrecken ist das Ei schon fertig gegart.
@@ -699,12 +711,14 @@ private fun RunningScreen(
         if (state.prompt.isNotEmpty()) {
             Text(
                 stringResource(R.string.add_now, state.prompt.labels(context)),
+                color = MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(12.dp))
             Button(
+                colors = alarmButtonColors(),
                 onClick = onAdded,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -757,12 +771,14 @@ private fun DoneScreen(onStop: () -> Unit, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(24.dp))
         Text(
             stringResource(R.string.done_title),
+            color = MaterialTheme.colorScheme.tertiary,
             style = MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.SemiBold,
         )
         Text(stringResource(R.string.done_text), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(48.dp))
         Button(
+            colors = alarmButtonColors(),
             onClick = onStop,
             modifier = Modifier
                 .fillMaxWidth()
@@ -795,7 +811,7 @@ private fun FeedbackScreen(doneness: Doneness, onAnswer: (Int) -> Unit, modifier
         FilledTonalButton(onClick = { onAnswer(EggPrefs.CORRECTION_STEP_SECONDS) }, modifier = buttonModifier) {
             Text(stringResource(R.string.feedback_too_soft), style = MaterialTheme.typography.titleLarge)
         }
-        Button(onClick = { onAnswer(0) }, modifier = buttonModifier) {
+        Button(onClick = { onAnswer(0) }, modifier = buttonModifier, colors = yolkButtonColors()) {
             Text(stringResource(R.string.feedback_perfect), style = MaterialTheme.typography.titleLarge)
         }
         FilledTonalButton(onClick = { onAnswer(-EggPrefs.CORRECTION_STEP_SECONDS) }, modifier = buttonModifier) {

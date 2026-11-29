@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FFB300</color>
+    <!-- Fensterhintergrund beim App-Start, passend zur Palette in ui/Theme.kt. -->
+    <color name="app_background">#FFF8E7</color>
 </resources>

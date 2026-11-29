@@ -1,0 +1,114 @@
+package com.dsadm.eieruhr.ui
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+// Eigene warme Palette, abgeleitet vom App-Symbol: Dottergelb, Eierschale, das Braun der
+// Umrisse und das Rot vom Kamm. Bewusst keine Systemfarben aus dem Hintergrundbild,
+// weil Symbol und Ei-Illustration feste Farben haben.
+private val Brown = Color(0xFF3E2723)
+private val Yolk = Color(0xFFFFB300)
+private val YolkBright = Color(0xFFFFC233)
+
+private val LightColors = lightColorScheme(
+    // "primary" färbt auch Text (Textknöpfe, Rahmenknöpfe) und muss auf Creme lesbar sein;
+    // das eigentliche Dottergelb steckt deshalb in primaryContainer.
+    primary = Color(0xFF8A5A00),
+    onPrimary = Color.White,
+    primaryContainer = Yolk,
+    onPrimaryContainer = Brown,
+    inversePrimary = YolkBright,
+    secondary = Color(0xFF7A5C00),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE08A),
+    onSecondaryContainer = Brown,
+    // Kammrot: nur für Momente, in denen gehandelt werden muss.
+    tertiary = Color(0xFFE53935),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFFDAD6),
+    onTertiaryContainer = Color(0xFF410002),
+    background = Color(0xFFFFF8E7),
+    onBackground = Brown,
+    surface = Color(0xFFFFF8E7),
+    onSurface = Brown,
+    surfaceVariant = Color(0xFFF0E3C8),
+    onSurfaceVariant = Color(0xFF6D5B4F),
+    surfaceTint = Color(0xFF8A5A00),
+    inverseSurface = Brown,
+    inverseOnSurface = Color(0xFFFFF8E7),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFBF1DC),
+    surfaceContainer = Color(0xFFF6EBD3),
+    surfaceContainerHigh = Color(0xFFF0E4C9),
+    surfaceContainerHighest = Color(0xFFEADDC0),
+    outline = Color(0xFF9A8672),
+    outlineVariant = Color(0xFFD9C9AE),
+    error = Color(0xFFBA1A1A),
+    onError = Color.White,
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+)
+
+private val DarkColors = darkColorScheme(
+    primary = YolkBright,
+    onPrimary = Brown,
+    primaryContainer = YolkBright,
+    onPrimaryContainer = Brown,
+    inversePrimary = Color(0xFF8A5A00),
+    secondary = Color(0xFFE6C36A),
+    onSecondary = Brown,
+    secondaryContainer = Color(0xFF5C4A1F),
+    onSecondaryContainer = Color(0xFFFFE9B0),
+    tertiary = Color(0xFFFF6659),
+    onTertiary = Brown,
+    tertiaryContainer = Color(0xFF7A1C17),
+    onTertiaryContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF1F1A14),
+    onBackground = Color(0xFFF5EBDD),
+    surface = Color(0xFF1F1A14),
+    onSurface = Color(0xFFF5EBDD),
+    surfaceVariant = Color(0xFF3A3026),
+    onSurfaceVariant = Color(0xFFC9B8A6),
+    surfaceTint = YolkBright,
+    inverseSurface = Color(0xFFF5EBDD),
+    inverseOnSurface = Brown,
+    surfaceContainerLowest = Color(0xFF17130E),
+    surfaceContainerLow = Color(0xFF251F18),
+    surfaceContainer = Color(0xFF2B241C),
+    surfaceContainerHigh = Color(0xFF352D24),
+    surfaceContainerHighest = Color(0xFF40372C),
+    outline = Color(0xFF9A8B7A),
+    outlineVariant = Color(0xFF4D4237),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+)
+
+@Composable
+fun EieruhrTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        content = content,
+    )
+}
+
+/** Dottergelber Hauptknopf (Start, Perfekt). */
+@Composable
+fun yolkButtonColors(): ButtonColors = ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.primaryContainer,
+    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+)
+
+/** Roter Knopf für Momente, in denen gehandelt werden muss (Stopp, Ist drin). */
+@Composable
+fun alarmButtonColors(): ButtonColors = ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.tertiary,
+    contentColor = MaterialTheme.colorScheme.onTertiary,
+)

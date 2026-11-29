@@ -81,6 +81,7 @@ fun BoilWatchScreen(onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifie
     ) {
         Text(
             stringResource(if (boiling) R.string.boil_detected else R.string.boil_title),
+            color = if (boiling) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
@@ -118,6 +119,7 @@ fun BoilWatchScreen(onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifie
         }
         Spacer(Modifier.height(8.dp))
         Button(
+            colors = yolkButtonColors(),
             onClick = onStart,
             modifier = Modifier
                 .fillMaxWidth()
