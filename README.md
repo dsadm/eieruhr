@@ -25,6 +25,10 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 - **Anleitung in der App** über den Info-Knopf oben rechts.
 - **Siede-Erkennung (experimentell):** Die App hört über das Mikrofon, wann das Wasser kocht. Siehe [Einschränkungen](#einschränkungen).
 
+## Installieren
+
+Die fertige APK gibt es beim [aktuellen Release](https://github.com/dsadm/eieruhr/releases/latest). Auf ein Gerät mit Android 13 oder neuer laden, öffnen und die Installation aus dieser Quelle erlauben.
+
 ## So wird gerechnet
 
 Die Kochzeit folgt der Formel von Charles Williams für Eier, die in bereits kochendes Wasser gegeben werden:
