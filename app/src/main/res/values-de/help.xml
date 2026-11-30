@@ -15,13 +15,13 @@
     <string name="help_multi_text">Tippe bei „Garstufe“ mehrere an. Die Eier mit der längsten Zeit kommen zuerst ins Wasser; unter jedem Ei steht, wann es dran ist.\n\nWährend der Timer läuft, klingelt die App, sobald die nächsten Eier dazukommen. Gib sie ins Wasser und bestätige mit „Ist drin“. Am Ende sind alle gleichzeitig fertig.\n\nGröße oder Gewicht und Starttemperatur gelten für alle Eier.</string>
 
     <string name="help_profiles_title">Profile</string>
-    <string name="help_profiles_text">Mit „+ Profil speichern“ merkst du dir die aktuelle Kombination unter einem Namen, zum Beispiel für jedes Familienmitglied. Ein Tipp auf das Profil stellt sie wieder ein. Ist ein Profil aktiv, kannst du es darunter löschen.</string>
+    <string name="help_profiles_text">Mit „Profil speichern“ merkst du dir die aktuelle Kombination unter einem Namen, zum Beispiel für jedes Familienmitglied. Ein Tipp auf das Profil stellt sie wieder ein. Ist ein Profil aktiv, steht daneben „Löschen“.</string>
 
     <string name="help_quench_title">Abschrecken nach dem Alarm</string>
     <string name="help_quench_text">Wählst du hier eine Dauer, läuft nach „Stopp“ ein kurzer Countdown fürs Abschrecken. Am Ende kommt ein einmaliger Hinweis, kein Daueralarm.</string>
 
     <string name="help_learn_title">Die App lernt dazu</string>
-    <string name="help_learn_text">Wenn du den Alarm in der App stoppst, fragt sie „Wie war das Ei?“. „Zu weich“ verlängert die Zeit dieser Garstufe beim nächsten Mal um 15 Sekunden, „Zu hart“ verkürzt sie um 15 Sekunden.\n\nDie Korrektur steht unter der Kochzeit und lässt sich dort zurücksetzen. Bei mehreren Garstufen in einem Topf kommt keine Rückfrage.</string>
+    <string name="help_learn_text">Wenn du den Alarm in der App stoppst, fragt sie „Wie war das Ei?“. „Zu weich“ verlängert die Zeit dieser Garstufe beim nächsten Mal um 15 Sekunden, „Zu hart“ verkürzt sie um 15 Sekunden. Wer nicht bewerten will, tippt auf „Überspringen“.\n\nDie Korrektur steht unter der Kochzeit und lässt sich dort zurücksetzen. Bei mehreren Garstufen in einem Topf kommt keine Rückfrage.</string>
 
     <string name="help_boil_title">Auf Kochen warten (experimentell)</string>
     <string name="help_boil_text">Lege das Handy neben den Herd und lass die App offen. Sie hört über das Mikrofon zu und klingelt, wenn das Wasser sprudelnd kocht. Den Timer startest du danach selbst.\n\nDie Erkennung ist nicht zuverlässig: Dunstabzug, Radio oder Gespräche können sie stören. Kocht das Wasser und nichts passiert, starte einfach von Hand. Es wird nichts aufgezeichnet, nur die Lautstärke gemessen.</string>

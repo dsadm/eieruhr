@@ -54,11 +54,10 @@
     <string name="stop">Stop</string>
 
     <string name="section_profiles">Profiles</string>
-    <string name="profile_add">+ Save profile</string>
+    <string name="profile_add">Save profile</string>
     <string name="profile_dialog_title">Save selection as a profile</string>
     <string name="profile_name">Name</string>
     <string name="save">Save</string>
-    <string name="profile_delete">Delete profile “%1$s”</string>
     <string name="profile_delete_title">Delete profile “%1$s”?</string>
     <string name="delete">Delete</string>
 
@@ -90,6 +89,7 @@
     <string name="feedback_too_soft">Too soft</string>
     <string name="feedback_perfect">Perfect</string>
     <string name="feedback_too_hard">Too hard</string>
+    <string name="feedback_skip">Skip</string>
     <string name="feedback_hint">The time for “%1$s” will be adjusted next time.</string>
 
     <string name="favorite_summary">%1$s · %2$s · %3$s</string>

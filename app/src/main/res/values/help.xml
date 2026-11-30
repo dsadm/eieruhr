@@ -15,13 +15,13 @@
     <string name="help_multi_text">Tap several under “Doneness”. The eggs with the longest time go into the water first; below each egg you see when its turn comes.\n\nWhile the timer runs, the app rings as soon as the next eggs are due. Put them into the water and confirm with “It\'s in”. In the end all of them are done at the same time.\n\nSize or weight and starting temperature apply to all eggs.</string>
 
     <string name="help_profiles_title">Profiles</string>
-    <string name="help_profiles_text">“+ Save profile” stores the current combination under a name, for example one for each family member. Tapping the profile restores it. While a profile is active, you can delete it below.</string>
+    <string name="help_profiles_text">“Save profile” stores the current combination under a name, for example one for each family member. Tapping the profile restores it. While a profile is active, “Delete” appears next to it.</string>
 
     <string name="help_quench_title">Cooling after the alarm</string>
     <string name="help_quench_text">If you choose a duration here, a short countdown for cooling the eggs runs after “Stop”. It ends with a single notice, not a continuous alarm.</string>
 
     <string name="help_learn_title">The app learns</string>
-    <string name="help_learn_text">When you stop the alarm in the app, it asks “How was the egg?”. “Too soft” makes the time for this doneness 15 seconds longer next time, “Too hard” makes it 15 seconds shorter.\n\nThe correction is shown below the cooking time and can be reset there. With several doneness levels in one pot the app does not ask.</string>
+    <string name="help_learn_text">When you stop the alarm in the app, it asks “How was the egg?”. “Too soft” makes the time for this doneness 15 seconds longer next time, “Too hard” makes it 15 seconds shorter. Tap “Skip” if you do not want to rate it.\n\nThe correction is shown below the cooking time and can be reset there. With several doneness levels in one pot the app does not ask.</string>
 
     <string name="help_boil_title">Wait for boiling (experimental)</string>
     <string name="help_boil_text">Put the phone next to the stove and keep the app open. It listens through the microphone and rings when the water is at a rolling boil. You then start the timer yourself.\n\nDetection is not reliable: an extractor fan, the radio or conversations can interfere. If the water boils and nothing happens, just start by hand. Nothing is recorded, only the volume is measured.</string>
