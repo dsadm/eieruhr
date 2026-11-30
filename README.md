@@ -15,14 +15,14 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 ## Funktionen
 
 - **Berechnete Kochzeit** für weich, wachsweich und hart, abhängig von der Gewichtsklasse (S bis XL) oder dem selbst gewogenen Gewicht und davon, ob das Ei aus dem Kühlschrank oder aus dem Zimmer kommt.
-- **Siedepunkt per Barometer:** Hat das Gerät einen Drucksensor, rechnet die App mit dem Siedepunkt beim aktuellen Luftdruck. In der Höhe kocht Wasser kühler, und die Eier brauchen länger. Ohne Sensor gelten 100 °C.
+- **Siedepunkt per Barometer:** Hat das Gerät einen Drucksensor, rechnet die App mit dem Siedepunkt beim aktuellen Luftdruck. In der Höhe kocht Wasser kühler, und die Eier brauchen länger. Ohne Sensor lässt sich die Höhe des Orts eingeben; ohne Angabe gelten 100 °C.
 - **Mehrere Garstufen in einem Topf:** Die App staffelt die Eier so, dass alle gleichzeitig fertig sind, und meldet sich, wenn die nächsten ins Wasser müssen.
 - **Lernt dazu:** Nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war, und verschiebt die Zeit für diese Garstufe um 15 Sekunden.
 - **Profile** für wiederkehrende Kombinationen aus Garstufe, Größe und Starttemperatur.
 - **Abschreck-Timer** nach dem Alarm (30 s, 1 min oder 2 min, abschaltbar).
 - **Schnellstart** ohne die App zu öffnen: Kachel in den Schnelleinstellungen, Startbildschirm-Widget und App-Shortcuts für jede Garstufe.
 - **Countdown in der Statusleiste** über die Live Updates von Android 16.
-- **Anleitung in der App** über den Info-Knopf oben rechts.
+- **Anleitung in der App** über den Info-Knopf oben rechts, mit Tipps zum Schälen.
 - **Siede-Erkennung (experimentell):** Die App hört über das Mikrofon, wann das Wasser kocht. Siehe [Einschränkungen](#einschränkungen).
 
 ## Installieren
@@ -54,7 +54,7 @@ t = 0,451 · m^(2/3) · ln(0,76 · (T_Ei − T_Wasser) / (T_Dotter − T_Wasser)
 
 Wer das Ei wiegt, gibt statt der Größe das Gewicht ein (10 bis 120 g, also auch Wachteleier). Dann rechnet die App mit diesem Wert.
 
-Als Starttemperatur gelten 6 °C (Kühlschrank) oder 20 °C (Zimmer). Den Siedepunkt berechnet die App mit der Antoine-Gleichung aus dem gemessenen Luftdruck.
+Als Starttemperatur gelten 6 °C (Kühlschrank) oder 20 °C (Zimmer). Den Siedepunkt berechnet die App mit der Antoine-Gleichung aus dem gemessenen Luftdruck. Ohne Barometer schätzt sie den Luftdruck aus der eingegebenen Höhe (barometrische Höhenformel der Standardatmosphäre, 0 bis 5000 m).
 
 Die Rechnung steht in [EggCalculator.kt](app/src/main/java/com/dsadm/eieruhr/domain/EggCalculator.kt).
 

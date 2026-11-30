@@ -28,7 +28,12 @@
     <string name="start_temp_room">Room</string>
 
     <string name="boiling_point_measured">Boiling point here: %1$s °C (barometer)</string>
-    <string name="boiling_point_default">Boiling point: 100 °C (no barometer)</string>
+    <string name="boiling_point_enter_altitude">Boiling point: 100 °C · enter altitude</string>
+    <string name="boiling_point_altitude">Boiling point: %1$s °C at %2$d m</string>
+    <string name="altitude_dialog_title">Altitude above sea level</string>
+    <string name="altitude_dialog_label">Altitude</string>
+    <string name="altitude_unit">m</string>
+    <string name="altitude_dialog_range">%1$d to %2$d m. Without a barometer the app uses it to work out the boiling point.</string>
     <string name="hint_boiling_water">Put the eggs into the boiling water, then start.</string>
     <string name="start">Start</string>
     <string name="notifications_denied">Without notifications the egg timer won\'t ring.</string>

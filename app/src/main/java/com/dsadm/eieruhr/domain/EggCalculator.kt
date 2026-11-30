@@ -56,6 +56,18 @@ object EggCalculator {
         return 1730.63 / (8.07131 - log10(mmHg)) - 233.426
     }
 
+    /** Erlaubte Höhe in Metern über dem Meer für Geräte ohne Barometer. */
+    val ALTITUDE_RANGE_M = 0..5000
+
+    /**
+     * Siedepunkt in der gegebenen Höhe, für Geräte ohne Barometer. Der Luftdruck kommt aus der
+     * barometrischen Höhenformel der Standardatmosphäre; das Wetter bleibt dabei unberücksichtigt.
+     */
+    fun boilingPointAtAltitudeC(altitudeM: Int): Double {
+        val pressureHpa = 1013.25 * (1 - 2.25577e-5 * altitudeM).pow(5.25588)
+        return boilingPointC(pressureHpa)
+    }
+
     /**
      * Kochzeit in Sekunden nach der Formel von Charles Williams,
      * für Eier, die in bereits kochendes Wasser gegeben werden.

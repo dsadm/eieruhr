@@ -27,7 +27,12 @@
     <string name="start_temp_room">Zimmer</string>
 
     <string name="boiling_point_measured">Siedepunkt hier: %1$s °C (Barometer)</string>
-    <string name="boiling_point_default">Siedepunkt: 100 °C (kein Barometer)</string>
+    <string name="boiling_point_enter_altitude">Siedepunkt: 100 °C · Höhe eingeben</string>
+    <string name="boiling_point_altitude">Siedepunkt: %1$s °C auf %2$d m Höhe</string>
+    <string name="altitude_dialog_title">Höhe über dem Meer</string>
+    <string name="altitude_dialog_label">Höhe</string>
+    <string name="altitude_unit">m</string>
+    <string name="altitude_dialog_range">%1$d bis %2$d m. Ohne Barometer rechnet die App damit den Siedepunkt aus.</string>
     <string name="hint_boiling_water">Eier ins kochende Wasser geben, dann starten.</string>
     <string name="start">Start</string>
     <string name="notifications_denied">Ohne Benachrichtigungen klingelt die Eieruhr nicht.</string>

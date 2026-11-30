@@ -317,10 +317,18 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             it.weighedGrams == weighedGrams
     }
 
+    val hasBarometer = rememberHasBarometer()
     val measuredBoilingPoint = rememberBoilingPointC()
-    LaunchedEffect(measuredBoilingPoint) {
+    // Ohne Barometer gilt die von Hand eingegebene Höhe, sonst Meereshöhe.
+    var altitudeM by remember { mutableStateOf(EggPrefs.altitudeM(context)) }
+    var showAltitudeDialog by remember { mutableStateOf(false) }
+    val boilingPoint = measuredBoilingPoint
+        ?: altitudeM?.takeUnless { hasBarometer }?.let { EggCalculator.boilingPointAtAltitudeC(it).roundedToTenth() }
+        ?: EggCalculator.STANDARD_BOILING_POINT_C
+    LaunchedEffect(boilingPoint) {
         // Für Kachel, Widget und Shortcuts merken; die haben keinen eigenen Sensorzugriff.
-        if (measuredBoilingPoint != null) EggPrefs.setBoilingPointC(context, measuredBoilingPoint)
+        // Mit Barometer erst, wenn wirklich gemessen wurde.
+        if (measuredBoilingPoint != null || !hasBarometer) EggPrefs.setBoilingPointC(context, boilingPoint)
     }
     val plan = EggCalculator.plan(
         donenesses.associateWith {
@@ -328,7 +336,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                 doneness = it,
                 grams = eggGrams(size, weighedGrams),
                 startTemp = startTemp,
-                waterTempC = measuredBoilingPoint ?: EggCalculator.STANDARD_BOILING_POINT_C,
+                waterTempC = boilingPoint,
                 correctionSeconds = corrections.getValue(it),
             )
         },
@@ -372,7 +380,9 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             ResultHeader(
                 donenesses = donenesses,
                 plan = plan,
-                boilingPointC = measuredBoilingPoint,
+                boilingPointC = boilingPoint,
+                altitudeM = altitudeM.takeUnless { hasBarometer },
+                onEditAltitude = if (hasBarometer) null else ({ showAltitudeDialog = true }),
                 corrections = corrections,
                 onResetCorrection = { doneness ->
                     EggPrefs.resetCorrection(context, doneness)
@@ -592,9 +602,39 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
         )
     }
 
+    if (showAltitudeDialog) {
+        NumberDialog(
+            title = stringResource(R.string.altitude_dialog_title),
+            label = stringResource(R.string.altitude_dialog_label),
+            unit = stringResource(R.string.altitude_unit),
+            range = EggCalculator.ALTITUDE_RANGE_M,
+            hint = stringResource(
+                R.string.altitude_dialog_range,
+                EggCalculator.ALTITUDE_RANGE_M.first,
+                EggCalculator.ALTITUDE_RANGE_M.last,
+            ),
+            initial = altitudeM ?: 0,
+            onConfirm = { metres ->
+                altitudeM = metres
+                EggPrefs.setAltitudeM(context, metres)
+                showAltitudeDialog = false
+            },
+            onDismiss = { showAltitudeDialog = false },
+        )
+    }
+
     if (showWeightDialog) {
-        WeightDialog(
-            initialGrams = weighedGrams ?: lastWeighedGrams ?: size.grams.roundToInt(),
+        NumberDialog(
+            title = stringResource(R.string.weight_dialog_title),
+            label = stringResource(R.string.weight_dialog_label),
+            unit = stringResource(R.string.grams_unit),
+            range = EggCalculator.WEIGHED_GRAMS_RANGE,
+            hint = stringResource(
+                R.string.weight_dialog_range,
+                EggCalculator.WEIGHED_GRAMS_RANGE.first,
+                EggCalculator.WEIGHED_GRAMS_RANGE.last,
+            ),
+            initial = weighedGrams ?: lastWeighedGrams ?: size.grams.roundToInt(),
             onConfirm = { grams ->
                 weighedGrams = grams
                 lastWeighedGrams = grams
@@ -646,7 +686,9 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
 private fun ResultHeader(
     donenesses: Set<Doneness>,
     plan: CookingPlan,
-    boilingPointC: Double?,
+    boilingPointC: Double,
+    altitudeM: Int?,
+    onEditAltitude: (() -> Unit)?,
     corrections: Map<Doneness, Int>,
     onResetCorrection: (Doneness) -> Unit,
     onShowHelp: () -> Unit,
@@ -670,18 +712,26 @@ private fun ResultHeader(
                 }
             }
             Text(formatDuration(plan.totalSeconds * 1000L), style = timerNumberStyle())
-            Text(
-                if (boilingPointC != null) {
-                    stringResource(
-                        R.string.boiling_point_measured,
-                        String.format(Locale.getDefault(), "%.1f", boilingPointC),
+            val celsius = String.format(Locale.getDefault(), "%.1f", boilingPointC)
+            if (onEditAltitude == null) {
+                Text(
+                    stringResource(R.string.boiling_point_measured, celsius),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                // Kein Barometer: Die Höhe lässt sich eingeben, damit der Siedepunkt trotzdem stimmt.
+                TextButton(onClick = onEditAltitude) {
+                    Text(
+                        if (altitudeM == null) {
+                            stringResource(R.string.boiling_point_enter_altitude)
+                        } else {
+                            stringResource(R.string.boiling_point_altitude, celsius, altitudeM)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
                     )
-                } else {
-                    stringResource(R.string.boiling_point_default)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                }
+            }
             Doneness.entries.filter { it in donenesses && corrections.getValue(it) != 0 }.forEach { doneness ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -798,40 +848,49 @@ private fun ChipWithIcon(icon: Int, label: String, onClick: () -> Unit) {
     )
 }
 
-/** Eingabe für das Gewicht eines gewogenen Eis in ganzen Gramm. */
+/** Eingabe einer ganzen Zahl in [range], z. B. Gewicht in Gramm oder Höhe in Metern. */
 @Composable
-private fun WeightDialog(initialGrams: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
-    // Der Wert ist markiert, damit man gleich das neue Gewicht tippen kann.
+private fun NumberDialog(
+    title: String,
+    label: String,
+    unit: String,
+    range: IntRange,
+    hint: String,
+    initial: Int,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    // Der Wert ist markiert, damit man gleich den neuen tippen kann.
     var field by remember {
-        val text = initialGrams.toString()
+        val text = initial.toString()
         mutableStateOf(TextFieldValue(text, selection = TextRange(0, text.length)))
     }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    val range = EggCalculator.WEIGHED_GRAMS_RANGE
-    val grams = field.text.toIntOrNull()?.takeIf { it in range }
+    val maxDigits = range.last.toString().length
+    val value = field.text.toIntOrNull()?.takeIf { it in range }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.weight_dialog_title)) },
+        title = { Text(title) },
         text = {
             OutlinedTextField(
                 value = field,
-                onValueChange = { value ->
-                    val digits = value.text.filter { it.isDigit() }.take(3)
-                    field = if (digits == value.text) value else TextFieldValue(digits, TextRange(digits.length))
+                onValueChange = { input ->
+                    val digits = input.text.filter { it.isDigit() }.take(maxDigits)
+                    field = if (digits == input.text) input else TextFieldValue(digits, TextRange(digits.length))
                 },
-                label = { Text(stringResource(R.string.weight_dialog_label)) },
-                suffix = { Text(stringResource(R.string.grams_unit)) },
-                supportingText = { Text(stringResource(R.string.weight_dialog_range, range.first, range.last)) },
-                isError = field.text.isNotEmpty() && grams == null,
+                label = { Text(label) },
+                suffix = { Text(unit) },
+                supportingText = { Text(hint) },
+                isError = field.text.isNotEmpty() && value == null,
                 singleLine = true,
                 modifier = Modifier.focusRequester(focusRequester),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { grams?.let(onConfirm) }),
+                keyboardActions = KeyboardActions(onDone = { value?.let(onConfirm) }),
             )
         },
         confirmButton = {
-            TextButton(enabled = grams != null, onClick = { grams?.let(onConfirm) }) {
+            TextButton(enabled = value != null, onClick = { value?.let(onConfirm) }) {
                 Text(stringResource(R.string.ok))
             }
         },
@@ -869,6 +928,14 @@ private fun <T> Choice(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun rememberHasBarometer(): Boolean {
+    val context = LocalContext.current
+    return remember {
+        context.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_PRESSURE) != null
     }
 }
 

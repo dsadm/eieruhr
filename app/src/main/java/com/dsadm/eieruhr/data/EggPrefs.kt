@@ -149,6 +149,14 @@ object EggPrefs {
     fun savedBoilingPointC(context: Context): Double? =
         prefs(context).takeIf { it.contains("boilingPointC") }?.let { boilingPointC(context) }
 
+    /** Von Hand eingegebene Höhe in Metern für Geräte ohne Barometer; null = nicht eingegeben. */
+    fun altitudeM(context: Context): Int? =
+        prefs(context).getInt("altitudeM", -1).takeIf { it in EggCalculator.ALTITUDE_RANGE_M }
+
+    fun setAltitudeM(context: Context, value: Int) {
+        prefs(context).edit().putInt("altitudeM", value).apply()
+    }
+
     /** Ob wir schon einmal um die Benachrichtigungs-Erlaubnis gebeten haben. */
     fun notificationsAsked(context: Context): Boolean = prefs(context).getBoolean("notificationsAsked", false)
 

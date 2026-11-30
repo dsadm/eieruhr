@@ -19,6 +19,27 @@ class EggCalculatorTest {
     }
 
     @Test
+    fun boilingPointAtSeaLevelAltitudeIs100() {
+        assertEquals(100.0, EggCalculator.boilingPointAtAltitudeC(0), 0.05)
+    }
+
+    @Test
+    fun boilingPointDropsAboutOneDegreePer300Metres() {
+        assertEquals(96.7, EggCalculator.boilingPointAtAltitudeC(1000), 0.1)
+        assertEquals(93.4, EggCalculator.boilingPointAtAltitudeC(2000), 0.2)
+    }
+
+    @Test
+    fun altitudeAgreesWithMeasuredPressure() {
+        // 1500 m entsprechen in der Standardatmosphäre etwa 845 hPa.
+        assertEquals(
+            EggCalculator.boilingPointC(845.0),
+            EggCalculator.boilingPointAtAltitudeC(1500),
+            0.1,
+        )
+    }
+
+    @Test
     fun typicalTimesArePlausible() {
         val soft = EggCalculator.cookingTimeSeconds(Doneness.SOFT, EggSize.M, StartTemp.FRIDGE)
         val medium = EggCalculator.cookingTimeSeconds(Doneness.MEDIUM, EggSize.M, StartTemp.FRIDGE)
