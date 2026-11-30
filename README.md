@@ -19,10 +19,10 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 - **Mehrere Garstufen in einem Topf:** Die App staffelt die Eier so, dass alle gleichzeitig fertig sind, und meldet sich, wenn die nächsten ins Wasser müssen.
 - **Lernt dazu:** Nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war, und verschiebt die Zeit für diese Garstufe um 15 Sekunden.
 - **Profile** für wiederkehrende Kombinationen aus Garstufe, Größe und Starttemperatur.
-- **Abschreck-Timer** nach dem Alarm (30 s, 1 min oder 2 min, abschaltbar).
+- **Abschreck-Timer** direkt vom Alarm aus: 30 s, 1 min oder 2 min antippen statt „Stopp“.
 - **Schnellstart** ohne die App zu öffnen: Kachel in den Schnelleinstellungen, Startbildschirm-Widget und App-Shortcuts für jede Garstufe.
 - **Countdown in der Statusleiste** über die Live Updates von Android 16.
-- **Anleitung in der App** über den Info-Knopf oben rechts, mit Tipps zum Schälen.
+- **Anleitung in der App** über das Menü oben rechts, mit Tipps zum Schälen.
 - **Siede-Erkennung (experimentell):** Die App hört über das Mikrofon, wann das Wasser kocht. Siehe [Einschränkungen](#einschränkungen).
 
 ## Installieren

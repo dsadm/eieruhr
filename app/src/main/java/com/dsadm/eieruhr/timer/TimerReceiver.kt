@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.dsadm.eieruhr.data.EggPrefs
 
 class TimerReceiver : BroadcastReceiver() {
 
@@ -13,6 +14,7 @@ class TimerReceiver : BroadcastReceiver() {
             ACTION_FIRE -> TimerController.onAlarmFired(context)
             ACTION_CANCEL -> TimerController.cancel(context)
             ACTION_STOP -> TimerController.stopRinging(context)
+            ACTION_QUENCH -> TimerController.stopRinging(context, EggPrefs.quenchSeconds(context))
             ACTION_ADDED -> TimerController.confirmAdded(context)
             ACTION_BOIL_OK -> Notifications.cancelBoiling(context)
             ACTION_START_FAVORITE ->
@@ -24,6 +26,7 @@ class TimerReceiver : BroadcastReceiver() {
         const val ACTION_FIRE = "com.dsadm.eieruhr.action.FIRE"
         const val ACTION_CANCEL = "com.dsadm.eieruhr.action.CANCEL"
         const val ACTION_STOP = "com.dsadm.eieruhr.action.STOP"
+        const val ACTION_QUENCH = "com.dsadm.eieruhr.action.QUENCH"
         const val ACTION_ADDED = "com.dsadm.eieruhr.action.ADDED"
         const val ACTION_BOIL_OK = "com.dsadm.eieruhr.action.BOIL_OK"
         const val ACTION_START_FAVORITE = "com.dsadm.eieruhr.action.START_FAVORITE"

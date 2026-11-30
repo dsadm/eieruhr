@@ -15,9 +15,11 @@ import android.provider.Settings
 import android.text.format.DateFormat
 import com.dsadm.eieruhr.MainActivity
 import com.dsadm.eieruhr.R
+import com.dsadm.eieruhr.data.EggPrefs
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.labelRes
 import com.dsadm.eieruhr.labels
+import com.dsadm.eieruhr.quenchLabel
 import java.util.Date
 
 object Notifications {
@@ -68,9 +70,12 @@ object Notifications {
         )
 
     private fun action(context: Context, labelRes: Int, action: String): Notification.Action =
+        action(context, context.getString(labelRes), action)
+
+    private fun action(context: Context, label: String, action: String): Notification.Action =
         Notification.Action.Builder(
             null as Icon?,
-            context.getString(labelRes),
+            label,
             TimerReceiver.pendingIntent(context, action),
         ).build()
 
@@ -142,6 +147,14 @@ object Notifications {
             // Ab Android 14 lässt sich auch ein Daueralarm wegwischen: das zählt als "Stopp".
             .setDeleteIntent(TimerReceiver.pendingIntent(context, TimerReceiver.ACTION_STOP))
             .addAction(action(context, R.string.stop, TimerReceiver.ACTION_STOP))
+            // Abschrecken mit der zuletzt gewählten Dauer, ohne die App zu öffnen.
+            .addAction(
+                action(
+                    context,
+                    context.getString(R.string.quench_action, quenchLabel(context, EggPrefs.quenchSeconds(context))),
+                    TimerReceiver.ACTION_QUENCH,
+                ),
+            )
             .build()
         notification.flags = notification.flags or Notification.FLAG_INSISTENT
         manager(context).notify(ID_ALARM, notification)

@@ -27,10 +27,12 @@ fun eggGrams(size: EggSize, weighedGrams: Int?): Double = weighedGrams?.toDouble
 
 /** Gemerkte Auswahl ("Lieblingsei"), Profile, letzter Siedepunkt und gelernte Korrekturen. */
 object EggPrefs {
-    /** Wählbare Dauern für den Abschreck-Timer in Sekunden; 0 = aus. */
-    val QUENCH_OPTIONS_SECONDS = listOf(0, 30, 60, 120)
+    /** Wählbare Dauern für den Abschreck-Timer in Sekunden, angeboten beim Alarm. */
+    val QUENCH_OPTIONS_SECONDS = listOf(30, 60, 120)
 
-    fun quenchSeconds(context: Context): Int = prefs(context).getInt("quenchSeconds", 0)
+    /** Zuletzt gewählte Abschreck-Dauer; die Alarm-Benachrichtigung bietet sie direkt an. */
+    fun quenchSeconds(context: Context): Int =
+        prefs(context).getInt("quenchSeconds", 60).takeIf { it in QUENCH_OPTIONS_SECONDS } ?: 60
 
     fun setQuenchSeconds(context: Context, value: Int) {
         prefs(context).edit().putInt("quenchSeconds", value).apply()

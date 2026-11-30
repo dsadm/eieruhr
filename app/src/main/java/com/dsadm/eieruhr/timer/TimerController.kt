@@ -157,13 +157,14 @@ object TimerController {
         }
     }
 
-    fun stopRinging(context: Context) {
+    /** Stoppt den Alarm; mit [quenchSeconds] > 0 läuft danach der Abschreck-Timer. */
+    fun stopRinging(context: Context, quenchSeconds: Int = 0) {
         val app = context.applicationContext
         ensureLoaded(app)
         Notifications.cancelAlarm(app)
-        val quenchMillis = EggPrefs.quenchSeconds(app) * 1000L
+        val quenchMillis = quenchSeconds * 1000L
         if (_state.value == TimerState.Ringing && quenchMillis > 0) {
-            // Nach dem Kochen läuft auf Wunsch der Abschreck-Timer an.
+            EggPrefs.setQuenchSeconds(app, quenchSeconds)
             val end = SystemClock.elapsedRealtime() + quenchMillis
             applyRunning(app, TimerState.Running(end, quenchMillis, phase = Phase.QUENCH))
         } else {

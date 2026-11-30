@@ -34,8 +34,8 @@
     <string name="altitude_dialog_label">Altitude</string>
     <string name="altitude_unit">m</string>
     <string name="altitude_dialog_range">%1$d to %2$d m. Without a barometer the app uses it to work out the boiling point.</string>
-    <string name="hint_boiling_water">Put the eggs into the boiling water, then start.</string>
     <string name="start">Start</string>
+    <string name="menu_open">Menu</string>
     <string name="notifications_denied">Without notifications the egg timer won\'t ring.</string>
     <string name="open_settings">Open settings</string>
     <string name="egg_preview">Preview: egg, %1$s</string>
@@ -66,8 +66,8 @@
     <string name="profile_delete_title">Delete profile “%1$s”?</string>
     <string name="delete">Delete</string>
 
-    <string name="section_quench">Cooling after the alarm</string>
-    <string name="quench_off">Off</string>
+    <string name="quench_choose">Or cool them right away:</string>
+    <string name="quench_action">Cool (%1$s)</string>
     <string name="quench_seconds">%1$d s</string>
     <string name="quench_minutes">%1$d min</string>
     <string name="quench_title">Cooling</string>
@@ -87,8 +87,10 @@
     <string name="boil_start">Eggs are in – start</string>
     <string name="ok">OK</string>
 
-    <string name="correction_info">Your correction for “%1$s”: %2$s s</string>
-    <string name="correction_reset">Reset</string>
+    <string name="correction_learned">Learned: %1$s</string>
+    <string name="correction_value">%1$s s</string>
+    <string name="correction_value_for">%1$s %2$s s</string>
+    <string name="correction_reset_menu">Reset learned time</string>
 
     <string name="feedback_title">How was the egg?</string>
     <string name="feedback_too_soft">Too soft</string>

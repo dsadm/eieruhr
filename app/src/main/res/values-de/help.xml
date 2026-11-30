@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Texte der Bedienungsanleitung (ui/HelpScreen.kt). -->
 <resources>
-    <string name="help_open">Anleitung öffnen</string>
     <string name="help_title">Anleitung</string>
     <string name="help_close">Schließen</string>
 
     <string name="help_quick_title">So geht es</string>
-    <string name="help_quick_text">1. Garstufe, Größe oder Gewicht und Starttemperatur wählen.\n2. Wasser zum Kochen bringen.\n3. Eier ins kochende Wasser geben und „Start“ drücken.\n4. Beim Alarm „Stopp“ drücken und die Eier abschrecken.</string>
+    <string name="help_quick_text">1. Garstufe, Größe oder Gewicht und Starttemperatur wählen.\n2. Wasser zum Kochen bringen.\n3. Eier ins kochende Wasser geben und „Start“ drücken.\n4. Beim Alarm „Stopp“ drücken oder gleich eine Abschreck-Dauer wählen.\n\nAnleitung, Profile und die Siede-Erkennung stecken im Menü oben rechts (⋮).</string>
 
     <string name="help_time_title">Die Kochzeit</string>
     <string name="help_time_text">Die App berechnet die Zeit aus Garstufe, Gewicht, Starttemperatur und dem Siedepunkt an deinem Standort. Den Siedepunkt misst sie über das Barometer des Handys: In der Höhe kocht Wasser kühler, und die Eier brauchen länger. Hat das Handy kein Barometer, tippst du unter der Kochzeit auf „Höhe eingeben“ und trägst die Höhe deines Orts in Metern ein. Ohne Angabe rechnet die App mit 100 °C.\n\nWeich: Der Dotter bleibt flüssig.\nWachsweich: Der Dotter ist außen fest, innen cremig.\nHart: Der Dotter ist durchgehend fest.\n\nS bis XL stehen für ein typisches Gewicht der Gewichtsklasse. Wer das Ei wiegt, tippt auf das letzte Feld neben XL und gibt das Gewicht in Gramm ein. Dann passt die Zeit genau zu diesem Ei. Auch Wachteleier ab 10 g gehen.\n\nDie Zeit gilt für Eier, die in bereits kochendes Wasser kommen, nicht für den Start in kaltem Wasser.</string>
@@ -15,16 +14,16 @@
     <string name="help_multi_text">Tippe bei „Garstufe“ mehrere an. Die Eier mit der längsten Zeit kommen zuerst ins Wasser; unter jedem Ei steht, wann es dran ist.\n\nWährend der Timer läuft, klingelt die App, sobald die nächsten Eier dazukommen. Gib sie ins Wasser und bestätige mit „Ist drin“. Am Ende sind alle gleichzeitig fertig.\n\nGröße oder Gewicht und Starttemperatur gelten für alle Eier.</string>
 
     <string name="help_profiles_title">Profile</string>
-    <string name="help_profiles_text">Mit „Profil speichern“ merkst du dir die aktuelle Kombination unter einem Namen, zum Beispiel für jedes Familienmitglied. Ein Tipp auf das Profil stellt sie wieder ein. Ist ein Profil aktiv, steht daneben „Löschen“.</string>
+    <string name="help_profiles_text">Über „Profil speichern“ im Menü oben rechts merkst du dir die aktuelle Kombination unter einem Namen, zum Beispiel für jedes Familienmitglied. Gespeicherte Profile stehen unter der Kochzeit; ein Tipp stellt sie wieder ein. Ist ein Profil aktiv, steht daneben „Löschen“.</string>
 
     <string name="help_quench_title">Abschrecken nach dem Alarm</string>
-    <string name="help_quench_text">Wählst du hier eine Dauer, läuft nach „Stopp“ ein kurzer Countdown fürs Abschrecken. Am Ende kommt ein einmaliger Hinweis, kein Daueralarm.</string>
+    <string name="help_quench_text">Wenn der Alarm klingelt, tippst du statt „Stopp“ auf 30 s, 1 min oder 2 min. Dann läuft ein kurzer Countdown fürs Abschrecken, am Ende kommt ein einmaliger Hinweis, kein Daueralarm. In der Benachrichtigung steht die zuletzt gewählte Dauer zum direkten Antippen.</string>
 
     <string name="help_learn_title">Die App lernt dazu</string>
-    <string name="help_learn_text">Wenn du den Alarm in der App stoppst, fragt sie „Wie war das Ei?“. „Zu weich“ verlängert die Zeit dieser Garstufe beim nächsten Mal um 15 Sekunden, „Zu hart“ verkürzt sie um 15 Sekunden. Wer nicht bewerten will, tippt auf „Überspringen“.\n\nDie Korrektur steht unter der Kochzeit und lässt sich dort zurücksetzen. Bei mehreren Garstufen in einem Topf kommt keine Rückfrage.</string>
+    <string name="help_learn_text">Wenn du den Alarm in der App stoppst, fragt sie „Wie war das Ei?“. „Zu weich“ verlängert die Zeit dieser Garstufe beim nächsten Mal um 15 Sekunden, „Zu hart“ verkürzt sie um 15 Sekunden. Wer nicht bewerten will, tippt auf „Überspringen“.\n\nDie Korrektur steht unter der Kochzeit („Gelernt: +15 s“) und lässt sich im Menü oben rechts zurücksetzen. Bei mehreren Garstufen in einem Topf kommt keine Rückfrage.</string>
 
     <string name="help_boil_title">Auf Kochen warten (experimentell)</string>
-    <string name="help_boil_text">Lege das Handy neben den Herd und lass die App offen. Sie hört über das Mikrofon zu und klingelt, wenn das Wasser sprudelnd kocht. Den Timer startest du danach selbst.\n\nDie Erkennung ist nicht zuverlässig: Dunstabzug, Radio oder Gespräche können sie stören. Kocht das Wasser und nichts passiert, starte einfach von Hand. Es wird nichts aufgezeichnet, nur die Lautstärke gemessen.</string>
+    <string name="help_boil_text">Starte sie im Menü oben rechts, lege das Handy neben den Herd und lass die App offen. Sie hört über das Mikrofon zu und klingelt, wenn das Wasser sprudelnd kocht. Den Timer startest du danach selbst.\n\nDie Erkennung ist nicht zuverlässig: Dunstabzug, Radio oder Gespräche können sie stören. Kocht das Wasser und nichts passiert, starte einfach von Hand. Es wird nichts aufgezeichnet, nur die Lautstärke gemessen.</string>
 
     <string name="help_shortcuts_title">Schnellstart ohne die App</string>
     <string name="help_shortcuts_text">Kachel: In den Schnelleinstellungen auf den Stift tippen und „Eieruhr“ hinzufügen.\nWidget: Lange auf den Startbildschirm drücken und unter „Widgets“ die Eieruhr wählen.\nApp-Symbol: Lange darauf drücken und eine Garstufe direkt starten.\n\nKachel und Widget starten die zuletzt gewählte Kombination und rechnen mit dem Siedepunkt, den die App zuletzt gemessen hat.</string>

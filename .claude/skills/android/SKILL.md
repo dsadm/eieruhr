@@ -60,8 +60,9 @@ Also nicht raten, sondern vorher `texts` aufrufen.
 Bildschirme und wie man hinkommt (deutsche Beschriftung):
 
 - **Einstellen** – Startbildschirm. Garstufe (mehrere möglich), Größe,
-  Starttemperatur, Abschrecken; unten `Start`.
-- **Anleitung** – `tap "Anleitung öffnen"`, zurück mit `tap "Schließen"`.
+  Starttemperatur; unten `Start`. Anleitung, Profil speichern und Siede-Erkennung
+  stecken im Menü oben rechts (`tap "Menü"`).
+- **Anleitung** – `tap "Menü"`, dann `tap "Anleitung"`; zurück mit `tap "Schließen"`.
 - **Laufender Timer** – `tap "Start"`. Beenden: `tap "Abbrechen"`, dann im
   Dialog `tap "Timer abbrechen"`.
 - **Schnellstart** – `launch soft|medium|hard` startet den Timer dieser
@@ -106,7 +107,7 @@ Stand installieren.
 
 | Datei | Zustand |
 |---|---|
-| `einstellen.png` | Einstellbildschirm: nur Wachsweich, M, Kühlschrank, Abschrecken aus |
+| `einstellen.png` | Einstellbildschirm: nur Wachsweich, M, Kühlschrank |
 | `mehrere-garstufen.png` | wie oben, aber Weich, Wachsweich und Hart gewählt |
 | `timer.png` | aus diesem Zustand `Start` tippen, zwei bis drei Sekunden später aufnehmen, sodass der Hinweis „… dazugeben in …“ zu sehen ist; danach abbrechen |
 

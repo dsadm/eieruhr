@@ -30,14 +30,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -63,7 +69,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -257,10 +262,10 @@ private fun EieruhrApp() {
                     }
                 }
                 Screen.DONE -> DoneScreen(
-                    onStop = {
+                    onStop = { quenchSeconds ->
                         // Bei mehreren Garstufen wäre unklar, welche gemeint ist: dann keine Rückfrage.
                         askFeedback = EggPrefs.lastRunDoneness(context) != null
-                        TimerController.stopRinging(context)
+                        TimerController.stopRinging(context, quenchSeconds)
                     },
                     modifier = modifier,
                 )
@@ -309,7 +314,6 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     }
     var showMicDenied by remember { mutableStateOf(false) }
     var deleteCandidate by remember { mutableStateOf<Profile?>(null) }
-    var quenchSeconds by remember { mutableIntStateOf(EggPrefs.quenchSeconds(context)) }
     var profiles by remember { mutableStateOf(EggPrefs.profiles(context)) }
     var showSaveProfile by remember { mutableStateOf(false) }
     val activeProfile = profiles.firstOrNull {
@@ -367,57 +371,69 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
         // Nach dauerhaftem Ablehnen zeigt Android keinen Dialog mehr: dann den Weg erklären.
         if (BoilListener.hasPermission(context)) onWaitForBoil() else showMicDenied = true
     }
+    fun waitForBoil() {
+        if (BoilListener.hasPermission(context) && (Notifications.areEnabled(context) || notificationsAsked)) {
+            onWaitForBoil()
+        } else {
+            boilPermissionLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS))
+        }
+    }
+    val learned = Doneness.entries.filter { it in donenesses && corrections.getValue(it) != 0 }
 
     val haptics = LocalHapticFeedback.current
     Column(modifier = modifier) {
         // Oberer Teil scrollt, falls er nicht passt; der Start-Knopf bleibt immer sichtbar.
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            ResultHeader(
-                donenesses = donenesses,
-                plan = plan,
-                boilingPointC = boilingPoint,
-                altitudeM = altitudeM.takeUnless { hasBarometer },
-                onEditAltitude = if (hasBarometer) null else ({ showAltitudeDialog = true }),
-                corrections = corrections,
-                onResetCorrection = { doneness ->
-                    EggPrefs.resetCorrection(context, doneness)
-                    correctionVersion++
-                },
-                onShowHelp = onShowHelp,
-            )
-
-            ProfileRow(
-                profiles = profiles,
-                activeProfile = activeProfile,
-                onApply = { profile ->
-                    donenesses = profile.donenesses
-                    size = profile.size
-                    weighedGrams = profile.weighedGrams
-                    startTemp = profile.startTemp
-                    EggPrefs.setDonenesses(context, profile.donenesses)
-                    EggPrefs.setSize(context, profile.size)
-                    EggPrefs.setWeighedGrams(context, profile.weighedGrams)
-                    if (profile.weighedGrams != null) lastWeighedGrams = profile.weighedGrams
-                    EggPrefs.setStartTemp(context, profile.startTemp)
-                },
-                onSave = { showSaveProfile = true },
-                onDelete = { deleteCandidate = it },
-            )
-
-            // ── Einstellungen ──
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(28.dp),
-                modifier = Modifier.fillMaxWidth(),
+        // Ist Platz übrig, steht die Auswahl mittig zwischen Kochzeit und Start-Knopf.
+        BoxWithConstraints(Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    ResultHeader(
+                        donenesses = donenesses,
+                        plan = plan,
+                        boilingPointC = boilingPoint,
+                        altitudeM = altitudeM.takeUnless { hasBarometer },
+                        onEditAltitude = if (hasBarometer) null else ({ showAltitudeDialog = true }),
+                        corrections = corrections.filterKeys { it in learned },
+                        menu = {
+                            SetupMenu(
+                                onShowHelp = onShowHelp,
+                                onSaveProfile = if (activeProfile == null) ({ showSaveProfile = true }) else null,
+                                onWaitForBoil = ::waitForBoil,
+                                onResetCorrections = if (learned.isEmpty()) null else ({
+                                    learned.forEach { EggPrefs.resetCorrection(context, it) }
+                                    correctionVersion++
+                                }),
+                            )
+                        },
+                    )
+
+                    ProfileRow(
+                        profiles = profiles,
+                        activeProfile = activeProfile,
+                        onApply = { profile ->
+                            donenesses = profile.donenesses
+                            size = profile.size
+                            weighedGrams = profile.weighedGrams
+                            startTemp = profile.startTemp
+                            EggPrefs.setDonenesses(context, profile.donenesses)
+                            EggPrefs.setSize(context, profile.size)
+                            EggPrefs.setWeighedGrams(context, profile.weighedGrams)
+                            if (profile.weighedGrams != null) lastWeighedGrams = profile.weighedGrams
+                            EggPrefs.setStartTemp(context, profile.startTemp)
+                        },
+                        onDelete = { deleteCandidate = it },
+                    )
+                }
+
+                // ── Einstellungen ──
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.padding(vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -480,20 +496,8 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         label = { stringResource(it.labelRes) },
                         onSelect = { startTemp = it; EggPrefs.setStartTemp(context, it) },
                     )
-                    Choice(
-                        title = stringResource(R.string.section_quench),
-                        options = EggPrefs.QUENCH_OPTIONS_SECONDS,
-                        selected = quenchSeconds,
-                        label = {
-                            when {
-                                it == 0 -> stringResource(R.string.quench_off)
-                                it % 60 == 0 -> stringResource(R.string.quench_minutes, it / 60)
-                                else -> stringResource(R.string.quench_seconds, it)
-                            }
-                        },
-                        onSelect = { quenchSeconds = it; EggPrefs.setQuenchSeconds(context, it) },
-                    )
                 }
+                Spacer(Modifier.height(0.dp))
             }
         }
 
@@ -513,18 +517,13 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             ) {
                 Text(stringResource(R.string.open_settings))
             }
-        } else {
+        } else if (laterSteps.isNotEmpty()) {
+            // Nur bei mehreren Garstufen nötig: Welche Eier kommen zuerst ins Wasser?
             Text(
-                if (laterSteps.isEmpty()) {
-                    stringResource(R.string.hint_boiling_water)
-                } else {
-                    stringResource(R.string.hint_first_eggs, firstEggs.labels(context))
-                },
+                stringResource(R.string.hint_first_eggs, firstEggs.labels(context)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                // Immer zwei Zeilen hoch, damit der Bereich darüber nicht verrutscht.
-                minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
@@ -542,22 +541,6 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                 .height(64.dp),
         ) {
             Text(stringResource(R.string.start), style = MaterialTheme.typography.titleLarge)
-        }
-        TextButton(
-            onClick = {
-                if (BoilListener.hasPermission(context) &&
-                    (Notifications.areEnabled(context) || notificationsAsked)
-                ) {
-                    onWaitForBoil()
-                } else {
-                    boilPermissionLauncher.launch(
-                        arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS),
-                    )
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.boil_wait))
         }
     }
 
@@ -689,9 +672,9 @@ private fun ResultHeader(
     boilingPointC: Double,
     altitudeM: Int?,
     onEditAltitude: (() -> Unit)?,
+    /** Nur die gewählten Garstufen mit einer gelernten Korrektur ungleich 0. */
     corrections: Map<Doneness, Int>,
-    onResetCorrection: (Doneness) -> Unit,
-    onShowHelp: () -> Unit,
+    menu: @Composable () -> Unit,
 ) {
     Box(Modifier.fillMaxWidth()) {
         Column(
@@ -721,42 +704,38 @@ private fun ResultHeader(
                 )
             } else {
                 // Kein Barometer: Die Höhe lässt sich eingeben, damit der Siedepunkt trotzdem stimmt.
-                TextButton(onClick = onEditAltitude) {
-                    Text(
-                        if (altitudeM == null) {
-                            stringResource(R.string.boiling_point_enter_altitude)
-                        } else {
-                            stringResource(R.string.boiling_point_altitude, celsius, altitudeM)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                // Nur Text, damit die Zeile so hoch bleibt wie mit Barometer.
+                Text(
+                    if (altitudeM == null) {
+                        stringResource(R.string.boiling_point_enter_altitude)
+                    } else {
+                        stringResource(R.string.boiling_point_altitude, celsius, altitudeM)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onEditAltitude)
+                        .padding(horizontal = 8.dp),
+                )
             }
-            Doneness.entries.filter { it in donenesses && corrections.getValue(it) != 0 }.forEach { doneness ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(
-                            R.string.correction_info,
-                            stringResource(doneness.labelRes),
-                            String.format(Locale.getDefault(), "%+d", corrections.getValue(doneness)),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    TextButton(onClick = { onResetCorrection(doneness) }) {
-                        Text(stringResource(R.string.correction_reset))
+            if (corrections.isNotEmpty()) {
+                val values = corrections.map { (doneness, seconds) ->
+                    val value = String.format(Locale.getDefault(), "%+d", seconds)
+                    if (donenesses.size == 1) {
+                        stringResource(R.string.correction_value, value)
+                    } else {
+                        stringResource(R.string.correction_value_for, stringResource(doneness.labelRes), value)
                     }
                 }
+                Text(
+                    stringResource(R.string.correction_learned, values.joinToString(" · ")),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-        // Info-Knopf oben rechts: öffnet die Anleitung.
-        IconButton(onClick = onShowHelp, modifier = Modifier.align(Alignment.TopEnd)) {
-            Icon(
-                painter = painterResource(R.drawable.ic_info),
-                contentDescription = stringResource(R.string.help_open),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Box(Modifier.align(Alignment.TopEnd)) { menu() }
     }
 }
 
@@ -799,17 +778,17 @@ private fun PlanPreview(plan: CookingPlan) {
 }
 
 /**
- * Gespeicherte Profile als Chips. Passt die Auswahl zu keinem Profil, lässt sie sich speichern;
- * ist ein Profil aktiv, steht der Löschen-Chip in derselben Zeile.
+ * Gespeicherte Profile als Chips; ohne Profile bleibt die Zeile weg. Gespeichert wird über das Menü.
+ * Ist ein Profil aktiv, steht der Löschen-Chip in derselben Zeile.
  */
 @Composable
 private fun ProfileRow(
     profiles: List<Profile>,
     activeProfile: Profile?,
     onApply: (Profile) -> Unit,
-    onSave: () -> Unit,
     onDelete: (Profile) -> Unit,
 ) {
+    if (profiles.isEmpty()) return
     val haptics = LocalHapticFeedback.current
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -825,22 +804,52 @@ private fun ProfileRow(
                 label = { Text(profile.name) },
             )
         }
-        if (activeProfile == null) {
-            ChipWithIcon(R.drawable.ic_add, stringResource(R.string.profile_add), onClick = onSave)
-        } else {
-            ChipWithIcon(R.drawable.ic_delete, stringResource(R.string.delete), onClick = { onDelete(activeProfile) })
+        if (activeProfile != null) {
+            DeleteChip(onClick = { onDelete(activeProfile) })
         }
     }
 }
 
+/** Menü oben rechts für alles, was man selten braucht. Null blendet einen Eintrag aus. */
 @Composable
-private fun ChipWithIcon(icon: Int, label: String, onClick: () -> Unit) {
+private fun SetupMenu(
+    onShowHelp: () -> Unit,
+    onSaveProfile: (() -> Unit)?,
+    onWaitForBoil: () -> Unit,
+    onResetCorrections: (() -> Unit)?,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    IconButton(onClick = { expanded = true }) {
+        Icon(
+            painter = painterResource(R.drawable.ic_more_vert),
+            contentDescription = stringResource(R.string.menu_open),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        @Composable
+        fun item(labelRes: Int, onClick: () -> Unit) = DropdownMenuItem(
+            text = { Text(stringResource(labelRes)) },
+            onClick = {
+                expanded = false
+                onClick()
+            },
+        )
+        item(R.string.help_title, onShowHelp)
+        onSaveProfile?.let { item(R.string.profile_add, it) }
+        onResetCorrections?.let { item(R.string.correction_reset_menu, it) }
+        item(R.string.boil_wait, onWaitForBoil)
+    }
+}
+
+@Composable
+private fun DeleteChip(onClick: () -> Unit) {
     AssistChip(
         onClick = onClick,
-        label = { Text(label) },
+        label = { Text(stringResource(R.string.delete)) },
         leadingIcon = {
             Icon(
-                painter = painterResource(icon),
+                painter = painterResource(R.drawable.ic_delete),
                 contentDescription = null,
                 modifier = Modifier.size(AssistChipDefaults.IconSize),
             )
@@ -1125,8 +1134,9 @@ private fun RunningScreen(
 
 // ───────────────────────── Fertig ─────────────────────────
 
+/** [onStop] bekommt die Dauer des Abschreck-Timers in Sekunden, 0 = keiner. */
 @Composable
-private fun DoneScreen(onStop: () -> Unit, modifier: Modifier = Modifier) {
+private fun DoneScreen(onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
     KeepScreenOn()
     Column(
         modifier = modifier,
@@ -1150,12 +1160,32 @@ private fun DoneScreen(onStop: () -> Unit, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(48.dp))
         Button(
             colors = alarmButtonColors(),
-            onClick = onStop,
+            onClick = { onStop(0) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(72.dp),
         ) {
             Text(stringResource(R.string.stop), style = MaterialTheme.typography.headlineSmall)
+        }
+        Spacer(Modifier.height(24.dp))
+        // Statt einer Voreinstellung: Wer abschrecken will, entscheidet das hier.
+        Text(
+            stringResource(R.string.quench_choose),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            EggPrefs.QUENCH_OPTIONS_SECONDS.forEach { seconds ->
+                OutlinedButton(
+                    onClick = { onStop(seconds) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                ) {
+                    Text(quenchLabel(LocalContext.current, seconds), style = MaterialTheme.typography.titleMedium)
+                }
+            }
         }
     }
 }
