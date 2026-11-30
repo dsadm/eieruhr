@@ -1,6 +1,6 @@
 ---
 name: android
-description: Eieruhr bauen, auf dem Android-Gerät installieren, starten, bedienen und Screenshots aufnehmen. Immer verwenden, wenn die App gebaut, installiert, gestartet oder auf dem Handy ausprobiert werden soll, wenn Gradle, adb, Emulator oder Gerät im Spiel sind, wenn eine Änderung "in der echten App" geprüft werden soll, wenn Unit-Tests laufen sollen oder wenn die README-Screenshots neu aufgenommen werden müssen – auch wenn nur "probier das mal aus", "lass laufen", "run the app", "take a screenshot" oder "geht das auf dem Pixel?" gesagt wird.
+description: Gradle und adb für die Eieruhr. Verwenden zum Bauen und Installieren, für Unit-Tests, um eine Änderung in der echten App auf dem Handy zu prüfen und um README- oder Store-Screenshots aufzunehmen.
 ---
 
 # Eieruhr auf dem Gerät
@@ -95,7 +95,9 @@ zum Eierkochen benutzt.
   Profile und die gelernten Korrekturen.
 - Der Bildschirm muss an und entsperrt sein; entsperren kann nur der Nutzer.
 
-## README-Screenshots
+## Screenshots
+
+### README
 
 Drei Bilder in `docs/screenshots/`, alle auf einem deutsch eingestellten Gerät,
 im hellen Design und ohne Statusleiste (`shot` schneidet sie ab; die
@@ -118,6 +120,14 @@ sie müssen also gleich groß sein. Die Höhe der Statusleiste hängt von Gerät
 Android-Version ab; weicht die Größe eines neuen Bildes von den vorhandenen ab,
 alle drei neu aufnehmen. Ändert sich ein Motiv, auch den Alt-Text in der README
 anpassen (dort steht z. B. die angezeigte Kochzeit).
+
+### Play Store
+
+`docs/store/<locale>/screenshot-1..4.png` entstehen aus rohen `shot`-Bildern
+mit `python docs/store/screenshots.py <ordner>`; Benennung und Reihenfolge der
+vier Motive stehen oben im Skript. Die Motive 1 bis 3 sind die README-Motive,
+dazu kommt die Anleitung. Für die englischen Bilder muss die App Englisch
+sprechen: die Sprache nur nach Rückfrage umstellen und danach zurücksetzen.
 
 ## Git Bash
 

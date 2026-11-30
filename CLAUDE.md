@@ -1,24 +1,19 @@
 # Eieruhr
 
 Android-App (Kotlin, Jetpack Compose, Material 3), ein Modul `app`.
-Überblick, Formel und Paketaufbau: @README.md
+`README.md` beschreibt Funktionen, Formel, Berechtigungen und Paketaufbau:
+lesen, bevor du eine Funktion, die Rechnung oder eine Berechtigung änderst.
 
-## Befehle (Windows)
+## Bauen, Testen, Gerät
 
-Weder `adb` noch Java liegen im PATH, `gradlew.bat` allein bricht deshalb ab.
-Das Hilfsskript des Skills `android` findet beides selbst:
-
-- Bauen und installieren: `python .claude/skills/android/scripts/dev.py gradle installDebug`
-- Unit-Tests: `python .claude/skills/android/scripts/dev.py gradle testDebugUnitTest`
-- Starten: `python .claude/skills/android/scripts/dev.py launch`
-- Bedienen und Screenshots: siehe Skill `android`.
-- Es gibt nur JVM-Tests (JUnit 4) unter `app/src/test`, keine instrumentierten Tests.
+Gradle und adb laufen über den Skill `android`: auf diesem Rechner fehlen
+`adb` und Java im PATH, `gradlew.bat` direkt bricht ab.
+Tests sind reine JVM-Tests (JUnit 4) unter `app/src/test`.
 
 ## Rahmen
 
-- minSdk 33, targetSdk 36, compileSdk 36.1; Gradle läuft mit JDK 21.
-- Abhängigkeiten nur über `gradle/libs.versions.toml`.
-- Kein Internetzugriff: keine INTERNET-Berechtigung, keine Netzwerk-Bibliotheken.
+- Abhängigkeiten kommen über `gradle/libs.versions.toml`.
+- Die App läuft offline: keine INTERNET-Berechtigung, keine Netzwerk-Bibliotheken.
 - Die App ist auf Hochformat festgelegt.
 
 ## Konventionen
@@ -27,8 +22,8 @@ Das Hilfsskript des Skills `android` findet beides selbst:
   (Imperativ, eine Zeile).
 - Die Oberfläche ist zweisprachig: Englisch in `res/values` (Rückfall für alle
   anderen Sprachen), Deutsch in `res/values-de`. Jeder Text gehört in beide.
-- Keine Texte im Kotlin-Code: UI-Texte stehen in `strings.xml`, die Anleitung
-  in `help.xml`. Zahlen mit `Locale.getDefault()` formatieren.
+- UI-Texte stehen in `strings.xml`, die Anleitung in `help.xml`; der
+  Kotlin-Code holt sie über Ressourcen. Zahlen mit `Locale.getDefault()` formatieren.
 - Neue Sprache: Ordner `res/values-xx` anlegen und in
   `res/xml/locales_config.xml` eintragen.
 - Feste warme Farbpalette in `ui/Theme.kt`, kein Dynamic Color. Widget und
@@ -38,11 +33,11 @@ Das Hilfsskript des Skills `android` findet beides selbst:
 
 ## Mitziehen bei Änderungen
 
-- Neue Funktion: Funktionsliste in der README und Anleitung in `help.xml`
-  (beide Sprachen).
+- Neue Funktion: Funktionsliste in der README, Anleitung in `help.xml` und
+  Store-Beschreibung `docs/store/*/full_description.txt` (beide Sprachen).
 - Neue Berechtigung: Tabelle „Berechtigungen" in der README.
-- Sichtbare UI-Änderung: Screenshots in `docs/screenshots/` neu aufnehmen
-  (Statusleiste abgeschnitten; Motive: `einstellen`, `mehrere-garstufen`, `timer`).
+- Sichtbare UI-Änderung: README- und Store-Screenshots neu aufnehmen (Skill
+  `android`, Abschnitt „Screenshots").
 - Neues App-Icon: `docs/icon.png` aktualisieren und Store-Icon und
-  Feature-Grafik für den Play Store neu erzeugen: `python docs/store/icon.py`
-  und `python docs/store/feature_graphic.py`.
+  Feature-Grafik neu erzeugen: `python docs/store/icon.py` und
+  `python docs/store/feature_graphic.py`.
