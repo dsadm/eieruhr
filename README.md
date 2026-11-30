@@ -89,6 +89,14 @@ Unter Windows `gradlew.bat` statt `./gradlew` verwenden.
 ./gradlew bundleRelease   # signiertes Bundle unter app/build/outputs/bundle/release/
 ```
 
+Hochladen geht direkt aus Gradle mit dem Plugin [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher). Dafür braucht es einmalig ein Dienstkonto mit Zugriff auf die Google Play Developer API: in der Google Cloud Console anlegen, den JSON-Schlüssel als `play-service-account.json` in den Projektordner legen (gehört nicht ins Repository) und dem Konto in der Play Console unter „Nutzer und Berechtigungen“ Release-Rechte geben. Dann:
+
+```
+./gradlew publishReleaseBundle   # lädt das Bundle als Entwurf in den internen Test
+```
+
+Veröffentlicht wird danach in der Play Console. Ein anderer Track geht mit `--track production`, sofort veröffentlichen mit `--release-status completed`. Die Versionshinweise stehen in `app/src/main/play/release-notes/<Sprache>/default.txt` (höchstens 500 Zeichen) und gehören zu jeder neuen Version angepasst. Das allererste Bundle einer App muss von Hand in der Play Console hochgeladen werden.
+
 Die Texte für den Store-Eintrag liegen in [docs/store](docs/store).
 
 ## Berechtigungen

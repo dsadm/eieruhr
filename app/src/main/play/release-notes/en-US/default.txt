@@ -1,0 +1,6 @@
+• Weight instead of size: enter the weighed egg in grams, quail eggs too
+• No barometer? Enter your altitude and the app works out the boiling point
+• Cool the eggs right from the alarm: tap 30 s, 1 min or 2 min, also in the notification
+• Peeling tips in the manual
+• "How was the egg?" can now be skipped
+• Tidier screen: manual, profiles and boil detection are in the menu at the top right

@@ -1,8 +1,10 @@
+import com.github.triplet.gradle.androidpublisher.ReleaseStatus
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.play.publisher)
 }
 
 // Upload key for Google Play. Path and passwords live in keystore.properties,
@@ -55,6 +57,19 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+// Upload to Google Play with `./gradlew publishReleaseBundle`. The service account key lives in
+// play-service-account.json (not in git); without it the plugin reads the environment variable
+// ANDROID_PUBLISHER_CREDENTIALS. Release notes: src/main/play/release-notes/<locale>/default.txt.
+// Uploads go to the internal track as a draft, so nothing goes live without a click in the console;
+// override with e.g. --track production --release-status completed.
+play {
+    val credentials = rootProject.file("play-service-account.json")
+    if (credentials.exists()) serviceAccountCredentials.set(credentials)
+    track.set("internal")
+    releaseStatus.set(ReleaseStatus.DRAFT)
+    defaultToAppBundles.set(true)
 }
 
 // APK file name: Eieruhr-<versionName>-<buildType>.apk
