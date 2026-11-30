@@ -72,6 +72,39 @@ play {
     defaultToAppBundles.set(true)
 }
 
+// Store listing for `./gradlew publishReleaseListing`. docs/store stays the only source (the
+// scripts there build the images); this copies it into the layout the plugin expects. The target
+// folder is generated and ignored by git.
+val storeLocales = listOf("de-DE", "en-US")
+val syncPlayListings = tasks.register<Sync>("syncPlayListings") {
+    description = "Copies texts and graphics from docs/store into src/main/play/listings."
+    val store = layout.projectDirectory.dir("../docs/store")
+    into(layout.projectDirectory.dir("src/main/play/listings"))
+    storeLocales.forEach { locale ->
+        from(store.dir(locale)) {
+            include("title.txt", "short_description.txt", "full_description.txt")
+            rename { it.replace('_', '-') }
+            into(locale)
+        }
+        from(store.dir(locale)) {
+            include("screenshot-*.png")
+            rename { it.removePrefix("screenshot-") }
+            into("$locale/graphics/phone-screenshots")
+        }
+        from(store.dir(locale)) {
+            include("feature_graphic.png")
+            into("$locale/graphics/feature-graphic")
+        }
+        from(store) {
+            include("icon.png")
+            into("$locale/graphics/icon")
+        }
+    }
+}
+tasks.matching { it.name.startsWith("generate") && it.name.endsWith("PlayResources") }.configureEach {
+    dependsOn(syncPlayListings)
+}
+
 // APK file name: Eieruhr-<versionName>-<buildType>.apk
 base {
     archivesName = "Eieruhr-${android.defaultConfig.versionName}"

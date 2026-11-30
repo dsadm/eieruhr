@@ -97,7 +97,13 @@ Hochladen geht direkt aus Gradle mit dem Plugin [Gradle Play Publisher](https://
 
 Veröffentlicht wird danach in der Play Console. Ein anderer Track geht mit `--track production`, sofort veröffentlichen mit `--release-status completed`. Die Versionshinweise stehen in `app/src/main/play/release-notes/<Sprache>/default.txt` (höchstens 500 Zeichen) und gehören zu jeder neuen Version angepasst. Das allererste Bundle einer App muss von Hand in der Play Console hochgeladen werden.
 
-Die Texte für den Store-Eintrag liegen in [docs/store](docs/store).
+Die Texte und Grafiken für den Store-Eintrag liegen in [docs/store](docs/store). Hochladen geht mit
+
+```
+./gradlew publishReleaseListing   # Titel, Beschreibungen, Screenshots, Feature-Grafik und Symbol
+```
+
+Vorher kopiert Gradle die Dateien in den Aufbau, den das Plugin erwartet (`app/src/main/play/listings/`, wird erzeugt und liegt nicht im Repository). Der Upload ersetzt die Bilder im Store-Eintrag vollständig und ist sofort sichtbar, es gibt keinen Entwurf.
 
 ## Berechtigungen
 

@@ -12,5 +12,6 @@ captures/
 *.jks
 keystore.properties
 play-service-account.json
+app/src/main/play/listings/
 *.keystore
 __pycache__/
