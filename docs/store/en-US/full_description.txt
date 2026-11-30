@@ -1,10 +1,10 @@
-Egg Timer calculates the boiling time instead of guessing it. Pick the doneness, the size and whether the egg comes from the fridge. The app works out the time, starts the countdown and rings when the egg is done.
+Egg Timer calculates the boiling time instead of guessing it. Pick the doneness, the size or weight and whether the egg comes from the fridge. The app works out the time, starts the countdown and rings when the egg is done.
 
 HOW THE TIME IS CALCULATED
 • Doneness: soft, medium or hard
-• Size: S, M, L or XL
+• Size: S, M, L or XL, or the weighed weight in grams (quail eggs too)
 • Start temperature: fridge or room
-• Boiling point: if your device has a barometer, the app uses the boiling point at the current air pressure. Water boils cooler at altitude, so eggs take longer.
+• Boiling point: if your device has a barometer, the app uses the boiling point at the current air pressure. Water boils cooler at altitude, so eggs take longer. Without a barometer, just enter the altitude of your location.
 
 The time applies to eggs placed in water that is already boiling.
 
@@ -22,8 +22,8 @@ QUICK TO START
 • Countdown in the status bar (Android 16)
 
 ALSO INCLUDED
-• Cooling timer after the alarm: 30 seconds, 1 minute or 2 minutes
-• Built-in manual
+• Cooling timer right from the alarm: tap 30 seconds, 1 minute or 2 minutes, also in the notification
+• Built-in manual with peeling tips
 • English and German
 • Experimental: the app listens through the microphone for the water to boil. The detection has not been calibrated on real pots and can miss; you can always start the timer by hand.
 

@@ -1,10 +1,10 @@
-Die Eieruhr berechnet die Kochzeit, statt sie zu schätzen. Du wählst Garstufe, Größe und ob das Ei aus dem Kühlschrank kommt. Die App rechnet daraus die Zeit aus, startet den Countdown und klingelt, wenn das Ei fertig ist.
+Die Eieruhr berechnet die Kochzeit, statt sie zu schätzen. Du wählst Garstufe, Größe oder Gewicht und ob das Ei aus dem Kühlschrank kommt. Die App rechnet daraus die Zeit aus, startet den Countdown und klingelt, wenn das Ei fertig ist.
 
 SO WIRD GERECHNET
 • Garstufe: weich, wachsweich oder hart
-• Größe: S, M, L oder XL
+• Größe: S, M, L oder XL, oder das gewogene Gewicht in Gramm (auch Wachteleier)
 • Starttemperatur: Kühlschrank oder Zimmer
-• Siedepunkt: Hat dein Gerät ein Barometer, rechnet die App mit dem Siedepunkt beim aktuellen Luftdruck. In der Höhe kocht Wasser kühler, und die Eier brauchen länger.
+• Siedepunkt: Hat dein Gerät ein Barometer, rechnet die App mit dem Siedepunkt beim aktuellen Luftdruck. In der Höhe kocht Wasser kühler, und die Eier brauchen länger. Ohne Barometer gibst du einfach die Höhe deines Orts ein.
 
 Die Zeit gilt für Eier, die in bereits kochendes Wasser kommen.
 
@@ -22,8 +22,8 @@ SCHNELL GESTARTET
 • Countdown in der Statusleiste (Android 16)
 
 AUSSERDEM
-• Abschreck-Timer nach dem Alarm: 30 Sekunden, 1 Minute oder 2 Minuten
-• Anleitung in der App
+• Abschreck-Timer direkt beim Alarm: 30 Sekunden, 1 Minute oder 2 Minuten antippen, auch in der Benachrichtigung
+• Anleitung in der App, mit Tipps zum Schälen
 • Deutsch und Englisch
 • Experimentell: Die App hört über das Mikrofon, wann das Wasser kocht. Die Erkennung ist nicht an echten Töpfen kalibriert und kann danebenliegen; der Timer lässt sich immer von Hand starten.
 
