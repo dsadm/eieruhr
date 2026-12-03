@@ -2,30 +2,11 @@ package com.dsadm.eieruhr.data
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.dsadm.eieruhr.domain.CookingPlan
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.domain.EggCalculator
-import com.dsadm.eieruhr.domain.EggSize
-import com.dsadm.eieruhr.domain.StartTemp
 import com.dsadm.eieruhr.widget.EggWidgetProvider
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 
-/** Gespeicherte Kombination, z. B. "David: wachsweich, L, Kühlschrank". */
-data class Profile(
-    val name: String,
-    val donenesses: Set<Doneness>,
-    val size: EggSize,
-    val startTemp: StartTemp,
-    /** Selbst gewogenes Gewicht; null, wenn die Gewichtsklasse [size] gilt. */
-    val weighedGrams: Int? = null,
-)
-
-/** Gewicht, mit dem gerechnet wird: das gewogene, sonst das der Gewichtsklasse. */
-fun eggGrams(size: EggSize, weighedGrams: Int?): Double = weighedGrams?.toDouble() ?: size.grams
-
-/** Gemerkte Auswahl ("Lieblingsei"), Profile, letzter Siedepunkt und gelernte Korrekturen. */
+/** Einstellungen neben dem [FavoriteEgg]: Siedepunkt, Höhe, gelernte Korrekturen und Merker rund um den Timer. */
 object EggPrefs {
     /** Wählbare Dauern für den Abschreck-Timer in Sekunden, angeboten beim Alarm. */
     val QUENCH_OPTIONS_SECONDS = listOf(30, 60, 120)
@@ -38,110 +19,14 @@ object EggPrefs {
         prefs(context).edit().putInt("quenchSeconds", value).apply()
     }
 
-    fun profiles(context: Context): List<Profile> {
-        val json = prefs(context).getString("profiles", null) ?: return emptyList()
-        return try {
-            val array = JSONArray(json)
-            (0 until array.length()).mapNotNull { index ->
-                val item = array.getJSONObject(index)
-                val names = item.getString("donenesses").split(',')
-                Profile(
-                    name = item.getString("name"),
-                    donenesses = Doneness.entries.filter { it.name in names }.toSet()
-                        .ifEmpty { return@mapNotNull null },
-                    size = EggSize.entries.firstOrNull { it.name == item.getString("size") }
-                        ?: return@mapNotNull null,
-                    startTemp = StartTemp.entries.firstOrNull { it.name == item.getString("startTemp") }
-                        ?: return@mapNotNull null,
-                    weighedGrams = item.optInt("weighedGrams", 0)
-                        .takeIf { it in EggCalculator.WEIGHED_GRAMS_RANGE },
-                )
-            }
-        } catch (e: JSONException) {
-            emptyList()
-        }
-    }
-
-    /** Speichert ein Profil; ein vorhandenes mit gleichem Namen wird ersetzt. */
-    fun saveProfile(context: Context, profile: Profile): List<Profile> {
-        val existing = profiles(context)
-        val updated = if (existing.any { it.name == profile.name }) {
-            existing.map { if (it.name == profile.name) profile else it }
-        } else {
-            existing + profile
-        }
-        return storeProfiles(context, updated)
-    }
-
-    fun deleteProfile(context: Context, name: String): List<Profile> =
-        storeProfiles(context, profiles(context).filterNot { it.name == name })
-
-    private fun storeProfiles(context: Context, profiles: List<Profile>): List<Profile> {
-        val array = JSONArray()
-        profiles.forEach {
-            array.put(
-                JSONObject()
-                    .put("name", it.name)
-                    .put("donenesses", it.donenesses.joinToString(",") { d -> d.name })
-                    .put("size", it.size.name)
-                    .put("startTemp", it.startTemp.name)
-                    .apply { it.weighedGrams?.let { grams -> put("weighedGrams", grams) } },
-            )
-        }
-        prefs(context).edit().putString("profiles", array.toString()).apply()
-        return profiles
-    }
-
     const val CORRECTION_STEP_SECONDS = 15
     private const val CORRECTION_LIMIT_SECONDS = 180
 
-    private fun prefs(context: Context): SharedPreferences =
+    internal fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     private inline fun <reified T : Enum<T>> SharedPreferences.enum(key: String, default: T): T =
         getString(key, null)?.let { name -> enumValues<T>().firstOrNull { it.name == name } } ?: default
-
-    /** Gewählte Garstufen; mehrere bedeuten gestaffeltes Kochen. Nie leer. */
-    fun donenesses(context: Context): Set<Doneness> {
-        val p = prefs(context)
-        val names = p.getString("donenesses", null)?.split(',')
-            ?: return setOf(p.enum("doneness", Doneness.MEDIUM)) // Auswahl aus älteren Versionen
-        return Doneness.entries.filter { it.name in names }.toSet().ifEmpty { setOf(Doneness.MEDIUM) }
-    }
-
-    fun setDonenesses(context: Context, value: Set<Doneness>) =
-        putString(context, "donenesses", value.joinToString(",") { it.name })
-
-    fun size(context: Context): EggSize = prefs(context).enum("size", EggSize.M)
-    fun startTemp(context: Context): StartTemp = prefs(context).enum("startTemp", StartTemp.FRIDGE)
-
-    fun setSize(context: Context, value: EggSize) = putString(context, "size", value.name)
-
-    /** Selbst gewogenes Gewicht in Gramm; null, wenn die Gewichtsklasse gilt. */
-    fun weighedGrams(context: Context): Int? = prefs(context).getInt("weighedGrams", 0)
-        .takeIf { it in EggCalculator.WEIGHED_GRAMS_RANGE }
-
-    /** Zuletzt eingegebenes Gewicht, auch wenn gerade eine Gewichtsklasse gewählt ist. */
-    fun lastWeighedGrams(context: Context): Int? = prefs(context).getInt("lastWeighedGrams", 0)
-        .takeIf { it in EggCalculator.WEIGHED_GRAMS_RANGE }
-
-    fun setWeighedGrams(context: Context, value: Int?) {
-        prefs(context).edit().apply {
-            if (value == null) {
-                remove("weighedGrams")
-            } else {
-                putInt("weighedGrams", value)
-                putInt("lastWeighedGrams", value)
-            }
-        }.apply()
-        EggWidgetProvider.updateAll(context)
-    }
-    fun setStartTemp(context: Context, value: StartTemp) = putString(context, "startTemp", value.name)
-
-    private fun putString(context: Context, key: String, value: String) {
-        prefs(context).edit().putString(key, value).apply()
-        EggWidgetProvider.updateAll(context)
-    }
 
     /** Zuletzt in der App gemessener Siedepunkt; Kachel und Widget haben keinen eigenen Sensorzugriff. */
     fun boilingPointC(context: Context): Double =
@@ -181,6 +66,10 @@ object EggPrefs {
         setCorrection(context, doneness, value)
     }
 
+    /** Gelernte Korrekturen aller Garstufen. */
+    fun corrections(context: Context): Map<Doneness, Int> =
+        Doneness.entries.associateWith { correctionSeconds(context, it) }
+
     fun resetCorrection(context: Context, doneness: Doneness) = setCorrection(context, doneness, 0)
 
     private fun setCorrection(context: Context, doneness: Doneness, value: Int) {
@@ -205,17 +94,5 @@ object EggPrefs {
 
     fun setLastTarget(context: Context, value: Doneness) {
         prefs(context).edit().putString("lastTarget", value.name).apply()
-    }
-
-    /** Ablauf für das Lieblingsei, optional mit abweichenden Garstufen. */
-    fun plan(context: Context, donenesses: Set<Doneness> = donenesses(context)): CookingPlan {
-        val grams = eggGrams(size(context), weighedGrams(context))
-        val startTemp = startTemp(context)
-        val water = boilingPointC(context)
-        return EggCalculator.plan(
-            donenesses.associateWith {
-                EggCalculator.cookingTimeSeconds(it, grams, startTemp, water, correctionSeconds(context, it))
-            },
-        )
     }
 }

@@ -104,12 +104,14 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dsadm.eieruhr.boil.BoilListener
 import com.dsadm.eieruhr.data.EggPrefs
+import com.dsadm.eieruhr.data.FavoriteEgg
 import com.dsadm.eieruhr.data.Profile
-import com.dsadm.eieruhr.data.eggGrams
 import com.dsadm.eieruhr.domain.CookingPlan
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.domain.EggCalculator
+import com.dsadm.eieruhr.domain.EggChoice
 import com.dsadm.eieruhr.domain.EggSize
+import com.dsadm.eieruhr.domain.EggWeight
 import com.dsadm.eieruhr.domain.StartTemp
 import com.dsadm.eieruhr.timer.Notifications
 import com.dsadm.eieruhr.timer.Phase
@@ -293,17 +295,18 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var donenesses by remember { mutableStateOf(EggPrefs.donenesses(context)) }
-    var size by remember { mutableStateOf(EggPrefs.size(context)) }
-    var weighedGrams by remember { mutableStateOf(EggPrefs.weighedGrams(context)) }
-    var lastWeighedGrams by remember { mutableStateOf(EggPrefs.lastWeighedGrams(context)) }
+    var choice by remember { mutableStateOf(FavoriteEgg.load(context)) }
+    var lastWeighedGrams by remember { mutableStateOf(FavoriteEgg.lastWeighedGrams(context)) }
+    // Jede Änderung wird gleich das neue Lieblingsei.
+    fun update(updated: EggChoice) {
+        choice = updated
+        FavoriteEgg.save(context, updated)
+        (updated.weight as? EggWeight.Weighed)?.let { lastWeighedGrams = it.value }
+    }
     var showWeightDialog by remember { mutableStateOf(false) }
-    var startTemp by remember { mutableStateOf(EggPrefs.startTemp(context)) }
     // Hochzählen liest die gelernten Korrekturen neu ein (nach "Zurücksetzen").
     var correctionVersion by remember { mutableIntStateOf(0) }
-    val corrections = remember(correctionVersion) {
-        Doneness.entries.associateWith { EggPrefs.correctionSeconds(context, it) }
-    }
+    val corrections = remember(correctionVersion) { EggPrefs.corrections(context) }
     var notificationsEnabled by remember { mutableStateOf(Notifications.areEnabled(context)) }
     // Erst warnen, nachdem wir einmal gefragt haben; vorher fragt der Start-Knopf selbst.
     var notificationsAsked by remember { mutableStateOf(EggPrefs.notificationsAsked(context)) }
@@ -314,12 +317,9 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     }
     var showMicDenied by remember { mutableStateOf(false) }
     var deleteCandidate by remember { mutableStateOf<Profile?>(null) }
-    var profiles by remember { mutableStateOf(EggPrefs.profiles(context)) }
+    var profiles by remember { mutableStateOf(FavoriteEgg.profiles(context)) }
     var showSaveProfile by remember { mutableStateOf(false) }
-    val activeProfile = profiles.firstOrNull {
-        it.donenesses == donenesses && it.size == size && it.startTemp == startTemp &&
-            it.weighedGrams == weighedGrams
-    }
+    val activeProfile = profiles.firstOrNull { it.choice == choice }
 
     val hasBarometer = rememberHasBarometer()
     val measuredBoilingPoint = rememberBoilingPointC()
@@ -334,22 +334,12 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
         // Mit Barometer erst, wenn wirklich gemessen wurde.
         if (measuredBoilingPoint != null || !hasBarometer) EggPrefs.setBoilingPointC(context, boilingPoint)
     }
-    val plan = EggCalculator.plan(
-        donenesses.associateWith {
-            EggCalculator.cookingTimeSeconds(
-                doneness = it,
-                grams = eggGrams(size, weighedGrams),
-                startTemp = startTemp,
-                waterTempC = boilingPoint,
-                correctionSeconds = corrections.getValue(it),
-            )
-        },
-    )
+    val plan = EggCalculator.plan(choice, boilingPoint, corrections)
     val firstEggs = plan.steps.filter { it.delaySeconds == 0 }.map { it.doneness }
     val laterSteps = plan.steps.filter { it.delaySeconds > 0 }
 
     fun start() {
-        EggPrefs.setLastRunDoneness(context, donenesses.singleOrNull())
+        EggPrefs.setLastRunDoneness(context, choice.donenesses.singleOrNull())
         TimerController.start(context, plan)
     }
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -378,7 +368,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             boilPermissionLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS))
         }
     }
-    val learned = Doneness.entries.filter { it in donenesses && corrections.getValue(it) != 0 }
+    val learned = Doneness.entries.filter { it in choice.donenesses && corrections.getValue(it) != 0 }
 
     val haptics = LocalHapticFeedback.current
     Column(modifier = modifier) {
@@ -393,7 +383,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     ResultHeader(
-                        donenesses = donenesses,
+                        donenesses = choice.donenesses,
                         plan = plan,
                         boilingPointC = boilingPoint,
                         altitudeM = altitudeM.takeUnless { hasBarometer },
@@ -415,17 +405,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                     ProfileRow(
                         profiles = profiles,
                         activeProfile = activeProfile,
-                        onApply = { profile ->
-                            donenesses = profile.donenesses
-                            size = profile.size
-                            weighedGrams = profile.weighedGrams
-                            startTemp = profile.startTemp
-                            EggPrefs.setDonenesses(context, profile.donenesses)
-                            EggPrefs.setSize(context, profile.size)
-                            EggPrefs.setWeighedGrams(context, profile.weighedGrams)
-                            if (profile.weighedGrams != null) lastWeighedGrams = profile.weighedGrams
-                            EggPrefs.setStartTemp(context, profile.startTemp)
-                        },
+                        onApply = { update(it.choice) },
                         onDelete = { deleteCandidate = it },
                     )
                 }
@@ -447,14 +427,14 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         MultiChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                             Doneness.entries.forEachIndexed { index, option ->
                                 SegmentedButton(
-                                    checked = option in donenesses,
+                                    checked = option in choice.donenesses,
                                     onCheckedChange = { checked ->
+                                        val donenesses = choice.donenesses
                                         val updated = if (checked) donenesses + option else donenesses - option
                                         // Mindestens eine Garstufe bleibt gewählt.
                                         if (updated.isNotEmpty()) {
                                             haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                            donenesses = updated
-                                            EggPrefs.setDonenesses(context, updated)
+                                            update(choice.copy(donenesses = updated))
                                         }
                                     },
                                     shape = SegmentedButtonDefaults.itemShape(index, Doneness.entries.size),
@@ -469,7 +449,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                     Choice(
                         title = stringResource(R.string.section_size),
                         options = EggSize.entries + null,
-                        selected = if (weighedGrams != null) null else size,
+                        selected = (choice.weight as? EggWeight.SizeClass)?.size,
                         label = { option ->
                             val grams = lastWeighedGrams
                             when {
@@ -482,19 +462,16 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                             if (option == null) {
                                 showWeightDialog = true
                             } else {
-                                size = option
-                                weighedGrams = null
-                                EggPrefs.setSize(context, option)
-                                EggPrefs.setWeighedGrams(context, null)
+                                update(choice.copy(weight = EggWeight.SizeClass(option)))
                             }
                         },
                     )
                     Choice(
                         title = stringResource(R.string.section_start_temp),
                         options = StartTemp.entries,
-                        selected = startTemp,
+                        selected = choice.startTemp,
                         label = { stringResource(it.labelRes) },
-                        onSelect = { startTemp = it; EggPrefs.setStartTemp(context, it) },
+                        onSelect = { update(choice.copy(startTemp = it)) },
                     )
                 }
                 Spacer(Modifier.height(0.dp))
@@ -550,7 +527,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             title = { Text(stringResource(R.string.profile_delete_title, candidate.name)) },
             confirmButton = {
                 TextButton(onClick = {
-                    profiles = EggPrefs.deleteProfile(context, candidate.name)
+                    profiles = FavoriteEgg.deleteProfile(context, candidate.name)
                     deleteCandidate = null
                 }) {
                     Text(stringResource(R.string.delete))
@@ -617,11 +594,11 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                 EggCalculator.WEIGHED_GRAMS_RANGE.first,
                 EggCalculator.WEIGHED_GRAMS_RANGE.last,
             ),
-            initial = weighedGrams ?: lastWeighedGrams ?: size.grams.roundToInt(),
+            initial = (choice.weight as? EggWeight.Weighed)?.value
+                ?: lastWeighedGrams
+                ?: choice.weight.grams.roundToInt(),
             onConfirm = { grams ->
-                weighedGrams = grams
-                lastWeighedGrams = grams
-                EggPrefs.setWeighedGrams(context, grams)
+                update(choice.copy(weight = EggWeight.Weighed(grams)))
                 showWeightDialog = false
             },
             onDismiss = { showWeightDialog = false },
@@ -645,10 +622,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                 TextButton(
                     enabled = name.isNotBlank(),
                     onClick = {
-                        profiles = EggPrefs.saveProfile(
-                            context,
-                            Profile(name.trim(), donenesses, size, startTemp, weighedGrams),
-                        )
+                        profiles = FavoriteEgg.saveProfile(context, Profile(name.trim(), choice))
                         showSaveProfile = false
                     },
                 ) {

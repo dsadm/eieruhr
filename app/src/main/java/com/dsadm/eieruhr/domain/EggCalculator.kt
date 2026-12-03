@@ -50,6 +50,20 @@ object EggCalculator {
         return CookingPlan(total, steps)
     }
 
+    /**
+     * Ablauf für eine Auswahl beim gegebenen Siedepunkt. [corrections] sind die gelernten
+     * Abweichungen je Garstufe in Sekunden; fehlt eine Garstufe, gilt 0.
+     */
+    fun plan(
+        choice: EggChoice,
+        boilingPointC: Double = STANDARD_BOILING_POINT_C,
+        corrections: Map<Doneness, Int> = emptyMap(),
+    ): CookingPlan = plan(
+        choice.donenesses.associateWith {
+            cookingTimeSeconds(it, choice.weight.grams, choice.startTemp, boilingPointC, corrections[it] ?: 0)
+        },
+    )
+
     /** Siedepunkt von Wasser beim gegebenen Luftdruck (Antoine-Gleichung). */
     fun boilingPointC(pressureHpa: Double): Double {
         val mmHg = pressureHpa * 0.750062
@@ -74,15 +88,6 @@ object EggCalculator {
      * Das Ergebnis ist auf 5 Sekunden gerundet; [correctionSeconds] ist die
      * persönliche, gelernte Abweichung und wird danach addiert.
      */
-    fun cookingTimeSeconds(
-        doneness: Doneness,
-        size: EggSize,
-        startTemp: StartTemp,
-        waterTempC: Double = STANDARD_BOILING_POINT_C,
-        correctionSeconds: Int = 0,
-    ): Int = cookingTimeSeconds(doneness, size.grams, startTemp, waterTempC, correctionSeconds)
-
-    /** Wie oben, aber mit dem Gewicht des Eis in Gramm statt einer Gewichtsklasse. */
     fun cookingTimeSeconds(
         doneness: Doneness,
         grams: Double,

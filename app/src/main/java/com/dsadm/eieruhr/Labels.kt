@@ -1,9 +1,9 @@
 package com.dsadm.eieruhr
 
 import android.content.Context
-import com.dsadm.eieruhr.data.EggPrefs
+import com.dsadm.eieruhr.data.FavoriteEgg
 import com.dsadm.eieruhr.domain.Doneness
-import com.dsadm.eieruhr.domain.EggSize
+import com.dsadm.eieruhr.domain.EggWeight
 import com.dsadm.eieruhr.domain.StartTemp
 import java.util.Locale
 
@@ -38,13 +38,18 @@ fun quenchLabel(context: Context, seconds: Int): String =
     }
 
 /** Gewichtsklasse oder gewogenes Gewicht, z. B. "M" oder "62 g". */
-fun weightLabel(context: Context, size: EggSize, weighedGrams: Int?): String =
-    weighedGrams?.let { context.getString(R.string.grams_value, it) } ?: size.name
+fun weightLabel(context: Context, weight: EggWeight): String = when (weight) {
+    is EggWeight.SizeClass -> weight.size.name
+    is EggWeight.Weighed -> context.getString(R.string.grams_value, weight.value)
+}
 
 /** Kurzbeschreibung des Lieblingseis für Kachel und Widget, z. B. "Wachsweich · M · 6:35". */
-fun favoriteSummary(context: Context): String = context.getString(
-    R.string.favorite_summary,
-    EggPrefs.donenesses(context).labels(context),
-    weightLabel(context, EggPrefs.size(context), EggPrefs.weighedGrams(context)),
-    formatDuration(EggPrefs.plan(context).totalSeconds * 1000L),
-)
+fun favoriteSummary(context: Context): String {
+    val choice = FavoriteEgg.load(context)
+    return context.getString(
+        R.string.favorite_summary,
+        choice.donenesses.labels(context),
+        weightLabel(context, choice.weight),
+        formatDuration(FavoriteEgg.plan(context, choice).totalSeconds * 1000L),
+    )
+}
