@@ -28,8 +28,8 @@ Tests sind reine JVM-Tests (JUnit 4) unter `app/src/test`.
   `res/xml/locales_config.xml` eintragen.
 - Feste warme Farbpalette in `ui/Theme.kt`, kein Dynamic Color. Widget und
   Icons nehmen ihre Farben aus `res/values/colors.xml` und `values-night`.
-- Rechenlogik (`domain/EggCalculator`, `boil/BoilDetector`) bleibt frei von
-  Android-Klassen und bekommt Unit-Tests.
+- Rechenlogik (`domain/EggCalculator`, `boil/BoilDetector`,
+  `timer/TimerMachine`) bleibt frei von Android-Klassen und bekommt Unit-Tests.
 
 ## Mitziehen bei Änderungen
 

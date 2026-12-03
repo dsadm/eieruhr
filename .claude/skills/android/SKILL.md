@@ -43,7 +43,7 @@ Wenn etwas nicht gefunden wird, zeigt `env`, was fehlt.
    die App steht und was ausgewählt ist; für Aussehen, Farben und Abstände
    braucht es das Bild.
 
-Nur Rechenlogik geändert (`domain`, `boil/BoilDetector`)? Dann genügt
+Nur Rechenlogik geändert (`domain`, `boil/BoilDetector`, `timer/TimerMachine`)? Dann genügt
 `gradle testDebugUnitTest`, das Gerät wird nicht gebraucht.
 
 Absturz nach dem Start: `adb logcat -d -t 300 AndroidRuntime:E *:S` zeigt den
