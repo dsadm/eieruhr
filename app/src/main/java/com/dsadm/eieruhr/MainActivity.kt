@@ -62,8 +62,6 @@ import androidx.compose.material3.MultiChoiceSegmentedButtonRow
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -118,6 +116,7 @@ import com.dsadm.eieruhr.timer.TimerController
 import com.dsadm.eieruhr.timer.TimerState
 import com.dsadm.eieruhr.ui.BoilWatchScreen
 import com.dsadm.eieruhr.ui.CookingEgg
+import com.dsadm.eieruhr.ui.EggSegment
 import com.dsadm.eieruhr.ui.EieruhrTheme
 import com.dsadm.eieruhr.ui.HelpScreen
 import com.dsadm.eieruhr.ui.alarmButtonColors
@@ -412,8 +411,11 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         }
                         MultiChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                             Doneness.entries.forEachIndexed { index, option ->
-                                SegmentedButton(
+                                EggSegment(
+                                    label = stringResource(option.labelRes),
                                     checked = option in choice.donenesses,
+                                    index = index,
+                                    count = Doneness.entries.size,
                                     onCheckedChange = { checked ->
                                         val donenesses = choice.donenesses
                                         val updated = if (checked) donenesses + option else donenesses - option
@@ -423,11 +425,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                                             update(choice.copy(donenesses = updated))
                                         }
                                     },
-                                    shape = SegmentedButtonDefaults.itemShape(index, Doneness.entries.size),
-                                    icon = {},
-                                ) {
-                                    Text(stringResource(option.labelRes), maxLines = 1)
-                                }
+                                )
                             }
                         }
                     }
@@ -884,17 +882,16 @@ private fun <T> Choice(
         SectionLabel(title)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             options.forEachIndexed { index, option ->
-                SegmentedButton(
+                EggSegment(
+                    label = label(option),
                     selected = option == selected,
+                    index = index,
+                    count = options.size,
                     onClick = {
                         if (option != selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                         onSelect(option)
                     },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    icon = {},
-                ) {
-                    Text(label(option), maxLines = 1)
-                }
+                )
             }
         }
     }
