@@ -1,6 +1,3 @@
-• Gewicht statt Größe: gewogenes Ei in Gramm eingeben, auch Wachteleier
-• Ohne Barometer: Höhe des Orts eingeben, die App rechnet den Siedepunkt
-• Abschrecken direkt beim Alarm: 30 s, 1 min oder 2 min antippen, auch in der Benachrichtigung
-• Tipps zum Schälen in der Anleitung
-• „Wie war das Ei?“ lässt sich überspringen
-• Aufgeräumt: Anleitung, Profile und Siede-Erkennung stecken im Menü oben rechts
+• Nach einem Neustart des Handys bleibt kein Timer mehr hängen, der nie klingelt
+• Widget startet keinen stummen Timer mehr, wenn Benachrichtigungen aus sind
+• Interne Aufräumarbeiten für mehr Zuverlässigkeit
