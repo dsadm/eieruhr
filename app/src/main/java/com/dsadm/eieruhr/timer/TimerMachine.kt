@@ -77,6 +77,8 @@ data class StoredTimer(
     val additions: String? = null,
     val prompt: String? = null,
     val phase: String? = null,
+    /** Wie oft das Gerät bis zum Start gebootet hatte; null, wenn unbekannt. */
+    val bootCount: Int? = null,
 )
 
 /**
@@ -162,7 +164,8 @@ object TimerMachine {
         )
     }
 
-    fun encode(state: TimerState): StoredTimer = when (state) {
+    /** [bootCount] ist der aktuelle Boot-Zähler des Geräts, null, wenn unbekannt. */
+    fun encode(state: TimerState, bootCount: Int? = null): StoredTimer = when (state) {
         TimerState.Idle -> StoredTimer()
         is TimerState.Running -> StoredTimer(
             status = STATUS_RUNNING,
@@ -171,20 +174,29 @@ object TimerMachine {
             additions = state.additions.joinToString(";") { "${it.atElapsedMillis}:${it.doneness.name}" },
             prompt = state.prompt.joinToString(",") { it.name },
             phase = state.phase.name,
+            bootCount = bootCount,
         )
         TimerState.Ringing -> StoredTimer(status = STATUS_RINGING)
     }
 
     /**
-     * Zustand nach dem Start des App-Prozesses. Ein laufender Timer zählt nur, solange seine Restzeit
-     * plausibel ist; ein klingelnder nur, solange die Alarm-Benachrichtigung noch zu sehen ist.
+     * Zustand nach dem Start des App-Prozesses. Ein laufender Timer zählt nur, solange das Gerät seitdem
+     * nicht neu gestartet wurde und seine Restzeit plausibel ist; ein klingelnder nur, solange die
+     * Alarm-Benachrichtigung noch zu sehen ist.
      */
-    fun restore(stored: StoredTimer, nowMillis: Long, alarmShowing: Boolean): TimerState = when (stored.status) {
+    fun restore(
+        stored: StoredTimer,
+        nowMillis: Long,
+        alarmShowing: Boolean,
+        bootCount: Int? = null,
+    ): TimerState = when (stored.status) {
         STATUS_RUNNING -> {
             val end = stored.endElapsedMillis ?: 0
             val total = stored.totalMillis ?: 0
-            // Nach einem Neustart beginnt die Uhr bei 0 und der Alarm ist weg.
-            if (end - nowMillis in -GRACE_MILLIS..total) {
+            // Nach einem Neustart ist der Alarm weg. Ohne Boot-Zähler bleibt nur die Restzeit als Hinweis:
+            // Die Uhr beginnt wieder bei 0, die Restzeit wird meist größer als die ganze Kochzeit.
+            val sameBoot = stored.bootCount == null || bootCount == null || stored.bootCount == bootCount
+            if (sameBoot && end - nowMillis in -GRACE_MILLIS..total) {
                 TimerState.Running(
                     endElapsedMillis = end,
                     totalMillis = total,

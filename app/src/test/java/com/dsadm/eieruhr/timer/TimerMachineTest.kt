@@ -218,6 +218,37 @@ class TimerMachineTest {
     }
 
     @Test
+    fun restoreDropsTimerFromBeforeARestart() {
+        // Nach dem Neustart passt die Restzeit zufällig noch, aber der Alarm ist mit dem Neustart verloren.
+        val stored = TimerMachine.encode(runningStaggered(), bootCount = 7)
+        assertEquals(TimerState.Idle, TimerMachine.restore(stored, now + 1_000, alarmShowing = false, bootCount = 8))
+    }
+
+    @Test
+    fun restoreKeepsTimerFromTheSameBoot() {
+        val stored = TimerMachine.encode(runningStaggered(), bootCount = 7)
+        assertEquals(
+            runningStaggered(),
+            TimerMachine.restore(stored, now + 1_000, alarmShowing = false, bootCount = 7),
+        )
+    }
+
+    @Test
+    fun restoreWithUnknownBootCountFallsBackToRemainingTime() {
+        // Ältere Versionen haben keinen Zähler gespeichert; manche Geräte liefern keinen.
+        val withoutCount = TimerMachine.encode(runningStaggered())
+        assertEquals(
+            runningStaggered(),
+            TimerMachine.restore(withoutCount, now + 1_000, alarmShowing = false, bootCount = 8),
+        )
+        val withCount = TimerMachine.encode(runningStaggered(), bootCount = 7)
+        assertEquals(
+            runningStaggered(),
+            TimerMachine.restore(withCount, now + 1_000, alarmShowing = false, bootCount = null),
+        )
+    }
+
+    @Test
     fun restoreRingingOnlyWhileAlarmIsShowing() {
         val stored = TimerMachine.encode(TimerState.Ringing)
         assertEquals(TimerState.Ringing, TimerMachine.restore(stored, now, alarmShowing = true))

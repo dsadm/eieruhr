@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
+import android.provider.Settings
 import com.dsadm.eieruhr.data.EggPrefs
 import com.dsadm.eieruhr.domain.CookingPlan
 import com.dsadm.eieruhr.widget.EggWidgetProvider
@@ -25,6 +26,7 @@ object TimerController {
     private const val KEY_ADDITIONS = "additions"
     private const val KEY_PROMPT = "prompt"
     private const val KEY_PHASE = "phase"
+    private const val KEY_BOOT_COUNT = "bootCount"
 
     private val _state = MutableStateFlow<TimerState>(TimerState.Idle)
     val state: StateFlow<TimerState> = _state.asStateFlow()
@@ -44,8 +46,14 @@ object TimerController {
             additions = prefs.getString(KEY_ADDITIONS, null),
             prompt = prefs.getString(KEY_PROMPT, null),
             phase = prefs.getString(KEY_PHASE, null),
+            bootCount = prefs.getInt(KEY_BOOT_COUNT, -1).takeIf { it >= 0 },
         )
-        _state.value = TimerMachine.restore(stored, SystemClock.elapsedRealtime(), Notifications.isAlarmShowing(app))
+        _state.value = TimerMachine.restore(
+            stored,
+            SystemClock.elapsedRealtime(),
+            Notifications.isAlarmShowing(app),
+            bootCount(app),
+        )
     }
 
     fun start(context: Context, plan: CookingPlan) = handle(context, TimerEvent.Start(plan))
@@ -94,7 +102,7 @@ object TimerController {
     }
 
     private fun save(app: Context, state: TimerState) {
-        val stored = TimerMachine.encode(state)
+        val stored = TimerMachine.encode(state, bootCount(app))
         prefs(app).edit().clear().apply {
             stored.status?.let { putString(KEY_STATUS, it) }
             stored.endElapsedMillis?.let { putLong(KEY_END, it) }
@@ -102,10 +110,15 @@ object TimerController {
             stored.additions?.let { putString(KEY_ADDITIONS, it) }
             stored.prompt?.let { putString(KEY_PROMPT, it) }
             stored.phase?.let { putString(KEY_PHASE, it) }
+            stored.bootCount?.let { putInt(KEY_BOOT_COUNT, it) }
         }.apply()
         _state.value = state
         EggWidgetProvider.updateAll(app)
     }
+
+    /** Wie oft das Gerät schon gebootet hat; null, wenn das System es nicht verrät. */
+    private fun bootCount(app: Context): Int? =
+        Settings.Global.getInt(app.contentResolver, Settings.Global.BOOT_COUNT, -1).takeIf { it >= 0 }
 
     private fun prefs(app: Context): SharedPreferences = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }
