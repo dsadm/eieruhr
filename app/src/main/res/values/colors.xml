@@ -6,7 +6,7 @@
     <color name="app_background">#FFF8E7</color>
     <!-- Widget in der warmen Palette der App statt in Systemfarben. -->
     <color name="widget_background">#FFF8E7</color>
-    <color name="widget_text">#3E2723</color>
+    <color name="widget_text">#2A211B</color>
     <color name="widget_text_secondary">#6D5B4F</color>
     <color name="widget_accent">#8A5A00</color>
 </resources>

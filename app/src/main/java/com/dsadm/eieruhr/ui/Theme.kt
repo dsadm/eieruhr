@@ -9,10 +9,14 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Eigene warme Palette, abgeleitet vom App-Symbol: Dottergelb, Eierschale, das Braun der
-// Umrisse und das Rot vom Kamm. Bewusst keine Systemfarben aus dem Hintergrundbild,
-// weil Symbol und Ei-Illustration feste Farben haben.
-private val Brown = Color(0xFF3E2723)
+// Eigene warme Palette, abgeleitet vom App-Symbol, einem Holzschnitt in Tusche:
+// Papier als Grund, fast schwarze warme Tusche für Text und Umrisse, Zinnober von der
+// Sonnenscheibe (zugleich Zifferblatt) und Dottergelb für den Hauptknopf. Bewusst keine
+// Systemfarben aus dem Hintergrundbild, weil Symbol und Ei-Illustration feste Farben haben.
+// Kontraste: Tusche auf Papier 14,9:1; Weiß auf Zinnober hell 4,8:1; im Dunkeln Zinnober
+// auf Hintergrund 5,8:1 und Tusche darauf 5,3:1.
+private val Ink = Color(0xFF2A211B)
+internal val Paper = Color(0xFFFFF8E7)
 private val Yolk = Color(0xFFFFB300)
 private val YolkBright = Color(0xFFFFC233)
 
@@ -22,26 +26,26 @@ private val LightColors = lightColorScheme(
     primary = Color(0xFF8A5A00),
     onPrimary = Color.White,
     primaryContainer = Yolk,
-    onPrimaryContainer = Brown,
+    onPrimaryContainer = Ink,
     inversePrimary = YolkBright,
     secondary = Color(0xFF7A5C00),
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFFFE08A),
-    onSecondaryContainer = Brown,
-    // Kammrot: nur für Momente, in denen gehandelt werden muss.
-    tertiary = Color(0xFFE53935),
+    onSecondaryContainer = Ink,
+    // Zinnober der Sonnenscheibe: für die laufende Uhr und Momente, in denen gehandelt werden muss.
+    tertiary = Color(0xFFD23B2A),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFDAD6),
-    onTertiaryContainer = Color(0xFF410002),
-    background = Color(0xFFFFF8E7),
-    onBackground = Brown,
-    surface = Color(0xFFFFF8E7),
-    onSurface = Brown,
+    tertiaryContainer = Color(0xFFFFDAD3),
+    onTertiaryContainer = Color(0xFF5C130B),
+    background = Paper,
+    onBackground = Ink,
+    surface = Paper,
+    onSurface = Ink,
     surfaceVariant = Color(0xFFF0E3C8),
     onSurfaceVariant = Color(0xFF6D5B4F),
     surfaceTint = Color(0xFF8A5A00),
-    inverseSurface = Brown,
-    inverseOnSurface = Color(0xFFFFF8E7),
+    inverseSurface = Ink,
+    inverseOnSurface = Paper,
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = Color(0xFFFBF1DC),
     surfaceContainer = Color(0xFFF6EBD3),
@@ -57,18 +61,19 @@ private val LightColors = lightColorScheme(
 
 private val DarkColors = darkColorScheme(
     primary = YolkBright,
-    onPrimary = Brown,
+    onPrimary = Ink,
     primaryContainer = YolkBright,
-    onPrimaryContainer = Brown,
+    onPrimaryContainer = Ink,
     inversePrimary = Color(0xFF8A5A00),
     secondary = Color(0xFFE6C36A),
-    onSecondary = Brown,
+    onSecondary = Ink,
     secondaryContainer = Color(0xFF5C4A1F),
     onSecondaryContainer = Color(0xFFFFE9B0),
-    tertiary = Color(0xFFFF6659),
-    onTertiary = Brown,
-    tertiaryContainer = Color(0xFF7A1C17),
-    onTertiaryContainer = Color(0xFFFFDAD6),
+    // Aufgehellter Zinnober, damit große Alarmknöpfe auf dem dunklen Grund leuchten.
+    tertiary = Color(0xFFF26B5A),
+    onTertiary = Ink,
+    tertiaryContainer = Color(0xFF7A1F14),
+    onTertiaryContainer = Color(0xFFFFDAD3),
     background = Color(0xFF1F1A14),
     onBackground = Color(0xFFF5EBDD),
     surface = Color(0xFF1F1A14),
@@ -77,7 +82,7 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = Color(0xFFC9B8A6),
     surfaceTint = YolkBright,
     inverseSurface = Color(0xFFF5EBDD),
-    inverseOnSurface = Brown,
+    inverseOnSurface = Ink,
     surfaceContainerLowest = Color(0xFF17130E),
     surfaceContainerLow = Color(0xFF251F18),
     surfaceContainer = Color(0xFF2B241C),

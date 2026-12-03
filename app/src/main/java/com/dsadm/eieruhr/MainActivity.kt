@@ -51,7 +51,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -120,6 +119,7 @@ import com.dsadm.eieruhr.ui.BoilWatchScreen
 import com.dsadm.eieruhr.ui.CookingEgg
 import com.dsadm.eieruhr.ui.EieruhrTheme
 import com.dsadm.eieruhr.ui.HelpScreen
+import com.dsadm.eieruhr.ui.SunClock
 import com.dsadm.eieruhr.ui.alarmButtonColors
 import com.dsadm.eieruhr.ui.rememberBoilingPoint
 import com.dsadm.eieruhr.ui.targetCookedness
@@ -955,14 +955,7 @@ private fun RunningScreen(
         }
         val progress = 1f - remaining.toFloat() / state.totalMillis.coerceAtLeast(1)
         val target = remember { EggPrefs.lastTarget(context) }.targetCookedness
-        Box(contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-                progress = { progress },
-                modifier = Modifier.size(260.dp),
-                strokeWidth = 14.dp,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            )
+        SunClock(progress = progress, phase = state.phase, modifier = Modifier.size(260.dp)) {
             CookingEgg(
                 // Beim Abschrecken ist das Ei schon fertig gegart.
                 cookedness = if (state.phase == Phase.QUENCH) target else progress * target,
