@@ -116,6 +116,7 @@ import com.dsadm.eieruhr.domain.StartTemp
 import com.dsadm.eieruhr.timer.Notifications
 import com.dsadm.eieruhr.timer.Phase
 import com.dsadm.eieruhr.timer.QuickStart
+import com.dsadm.eieruhr.timer.QuickStartResult
 import com.dsadm.eieruhr.timer.TimerController
 import com.dsadm.eieruhr.timer.TimerState
 import com.dsadm.eieruhr.ui.BoilWatchScreen
@@ -163,13 +164,12 @@ class MainActivity : ComponentActivity() {
         }
         // Aus "Letzte Apps" kommt derselbe Intent noch einmal: dann nicht erneut starten.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        when {
-            TimerController.state.value != TimerState.Idle ->
-                Toast.makeText(this, R.string.shortcut_busy, Toast.LENGTH_LONG).show()
-            !Notifications.areEnabled(this) ->
-                Toast.makeText(this, R.string.shortcut_needs_notifications, Toast.LENGTH_LONG).show()
-            else -> QuickStart.start(this, setOf(doneness))
+        val message = when (QuickStart.start(this, setOf(doneness))) {
+            QuickStartResult.Started -> return
+            QuickStartResult.Busy -> R.string.shortcut_busy
+            QuickStartResult.NeedsNotifications -> R.string.shortcut_needs_notifications
         }
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private companion object {
@@ -247,7 +247,8 @@ private fun EieruhrApp() {
                 Screen.BOIL_WATCH -> BoilWatchScreen(
                     onStart = {
                         boilWatch = false
-                        QuickStart.start(context)
+                        // Die Erlaubnisse hat der Weg zur Siede-Erkennung schon erfragt.
+                        TimerController.start(context, FavoriteEgg.plan(context))
                     },
                     onCancel = { boilWatch = false },
                     modifier = modifier,
@@ -339,7 +340,6 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     val laterSteps = plan.steps.filter { it.delaySeconds > 0 }
 
     fun start() {
-        EggPrefs.setLastRunDoneness(context, choice.donenesses.singleOrNull())
         TimerController.start(context, plan)
     }
     val permissionLauncher = rememberLauncherForActivityResult(

@@ -8,7 +8,7 @@ import com.dsadm.eieruhr.timer.TimerEffect.HideAddPrompt
 import com.dsadm.eieruhr.timer.TimerEffect.HideCountdown
 import com.dsadm.eieruhr.timer.TimerEffect.HideQuenchDone
 import com.dsadm.eieruhr.timer.TimerEffect.RememberQuench
-import com.dsadm.eieruhr.timer.TimerEffect.RememberTarget
+import com.dsadm.eieruhr.timer.TimerEffect.RememberRun
 import com.dsadm.eieruhr.timer.TimerEffect.Ring
 import com.dsadm.eieruhr.timer.TimerEffect.ScheduleAlarm
 import com.dsadm.eieruhr.timer.TimerEffect.ShowAddPrompt
@@ -53,7 +53,7 @@ class TimerMachineTest {
         assertEquals(expected, result.state)
         assertEquals(
             listOf(
-                StopRing, HideAddPrompt, HideQuenchDone, RememberTarget(Doneness.MEDIUM),
+                StopRing, HideAddPrompt, HideQuenchDone, RememberRun(Doneness.MEDIUM, single = Doneness.MEDIUM),
                 ScheduleAlarm(now + 385_000), ShowCountdown(expected),
             ),
             result.effects,
@@ -64,8 +64,16 @@ class TimerMachineTest {
     fun startStaggeredSchedulesFirstAdditionAndRemembersHardestEgg() {
         val result = next(TimerState.Idle, TimerEvent.Start(staggered))
         assertEquals(runningStaggered(), result.state)
-        assertEquals(RememberTarget(Doneness.HARD), result.effects[3])
+        // Ziel-Ei ist das härteste; bei mehreren Garstufen gibt es keine Rückfrage.
+        assertEquals(RememberRun(Doneness.HARD, single = null), result.effects[3])
         assertEquals(ScheduleAlarm(now + 200_000), result.effects[4])
+    }
+
+    @Test
+    fun startDoesNotTouchARunningOrRingingTimer() {
+        for (state in listOf(runningStaggered(), TimerState.Ringing)) {
+            assertEquals(Transition(state), next(state, TimerEvent.Start(staggered), now + 50_000))
+        }
     }
 
     // ── Zugaben ──

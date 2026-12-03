@@ -56,27 +56,38 @@ object TimerController {
         )
     }
 
-    fun start(context: Context, plan: CookingPlan) = handle(context, TimerEvent.Start(plan))
+    /** Startet nur, wenn kein Timer läuft oder klingelt; true, wenn gestartet wurde. */
+    fun start(context: Context, plan: CookingPlan): Boolean = handle(context, TimerEvent.Start(plan))
 
-    fun cancel(context: Context) = handle(context, TimerEvent.Cancel)
+    fun cancel(context: Context) {
+        handle(context, TimerEvent.Cancel)
+    }
 
-    fun onAlarmFired(context: Context) = handle(context, TimerEvent.AlarmFired)
+    fun onAlarmFired(context: Context) {
+        handle(context, TimerEvent.AlarmFired)
+    }
 
     /** Der Nutzer hat das nächste Ei ins Wasser gegeben; das Klingeln dafür hört auf. */
-    fun confirmAdded(context: Context) = handle(context, TimerEvent.ConfirmAdded)
+    fun confirmAdded(context: Context) {
+        handle(context, TimerEvent.ConfirmAdded)
+    }
 
     /** Stoppt den Alarm; mit [quenchSeconds] > 0 läuft danach der Abschreck-Timer. */
-    fun stopRinging(context: Context, quenchSeconds: Int = 0) =
+    fun stopRinging(context: Context, quenchSeconds: Int = 0) {
         handle(context, TimerEvent.StopRinging(quenchSeconds))
+    }
 
+    /** Führt [event] aus; true, wenn sich der Zustand geändert hat. */
     @Synchronized
-    private fun handle(context: Context, event: TimerEvent) {
+    private fun handle(context: Context, event: TimerEvent): Boolean {
         val app = context.applicationContext
         ensureLoaded(app)
         val before = _state.value
         val transition = TimerMachine.next(before, event, SystemClock.elapsedRealtime())
         transition.effects.forEach { run(app, it) }
-        if (transition.state != before) save(app, transition.state)
+        if (transition.state == before) return false
+        save(app, transition.state)
+        return true
     }
 
     private fun run(app: Context, effect: TimerEffect) {
@@ -97,7 +108,10 @@ object TimerController {
             TimerEffect.ShowQuenchDone -> Notifications.showQuenchDone(app)
             TimerEffect.HideQuenchDone -> Notifications.cancelQuenchDone(app)
             is TimerEffect.RememberQuench -> EggPrefs.setQuenchSeconds(app, effect.seconds)
-            is TimerEffect.RememberTarget -> EggPrefs.setLastTarget(app, effect.doneness)
+            is TimerEffect.RememberRun -> {
+                EggPrefs.setLastTarget(app, effect.target)
+                EggPrefs.setLastRunDoneness(app, effect.single)
+            }
         }
     }
 

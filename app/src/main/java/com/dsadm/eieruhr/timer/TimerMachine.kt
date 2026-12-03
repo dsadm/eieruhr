@@ -30,6 +30,7 @@ sealed interface TimerState {
 
 /** Was von außen mit dem Timer passiert. */
 sealed interface TimerEvent {
+    /** Startet nur aus [TimerState.Idle]; ein laufender oder klingelnder Timer bleibt unberührt. */
     data class Start(val plan: CookingPlan) : TimerEvent
 
     /** Der eingeplante Alarm ist gekommen: nächste Zugabe oder Ende. */
@@ -63,8 +64,11 @@ sealed interface TimerEffect {
     /** Gewählte Abschreck-Dauer für das nächste Mal merken. */
     data class RememberQuench(val seconds: Int) : TimerEffect
 
-    /** Härteste Garstufe des Laufs merken; bestimmt, wie das animierte Ei am Ende aussieht. */
-    data class RememberTarget(val doneness: Doneness) : TimerEffect
+    /**
+     * Den gestarteten Lauf merken: [target] ist die härteste Garstufe und bestimmt, wie das animierte Ei
+     * am Ende aussieht; [single] ist die Garstufe für die Rückfrage nach dem Kochen, null bei mehreren.
+     */
+    data class RememberRun(val target: Doneness, val single: Doneness?) : TimerEffect
 }
 
 data class Transition(val state: TimerState, val effects: List<TimerEffect> = emptyList())
@@ -96,7 +100,7 @@ object TimerMachine {
     private const val STATUS_RINGING = "ringing"
 
     fun next(state: TimerState, event: TimerEvent, nowMillis: Long): Transition = when (event) {
-        is TimerEvent.Start -> start(event.plan, nowMillis)
+        is TimerEvent.Start -> if (state == TimerState.Idle) start(event.plan, nowMillis) else Transition(state)
         TimerEvent.AlarmFired -> alarmFired(state, nowMillis)
         TimerEvent.ConfirmAdded -> Transition(
             if (state is TimerState.Running && state.prompt.isNotEmpty()) state.copy(prompt = emptyList()) else state,
@@ -119,7 +123,9 @@ object TimerMachine {
             add(TimerEffect.HideAddPrompt)
             add(TimerEffect.HideQuenchDone)
             // Die Schritte beginnen mit der am längsten kochenden Garstufe.
-            plan.steps.firstOrNull()?.let { add(TimerEffect.RememberTarget(it.doneness)) }
+            plan.steps.firstOrNull()?.let {
+                add(TimerEffect.RememberRun(it.doneness, plan.steps.singleOrNull()?.doneness))
+            }
         }
         return running(TimerState.Running(now + total, total, additions), effects)
     }

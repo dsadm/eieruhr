@@ -17,8 +17,8 @@ class TimerReceiver : BroadcastReceiver() {
             ACTION_QUENCH -> TimerController.stopRinging(context, EggPrefs.quenchSeconds(context))
             ACTION_ADDED -> TimerController.confirmAdded(context)
             ACTION_BOIL_OK -> Notifications.cancelBoiling(context)
-            ACTION_START_FAVORITE ->
-                if (TimerController.state.value == TimerState.Idle) QuickStart.start(context)
+            // Läuft schon einer oder fehlen Benachrichtigungen, bleibt der Tipp ohne Wirkung.
+            ACTION_START_FAVORITE -> QuickStart.start(context)
         }
     }
 

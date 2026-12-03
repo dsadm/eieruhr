@@ -10,8 +10,8 @@ import android.text.format.DateFormat
 import com.dsadm.eieruhr.MainActivity
 import com.dsadm.eieruhr.R
 import com.dsadm.eieruhr.favoriteSummary
-import com.dsadm.eieruhr.timer.Notifications
 import com.dsadm.eieruhr.timer.QuickStart
+import com.dsadm.eieruhr.timer.QuickStartResult
 import com.dsadm.eieruhr.timer.TimerController
 import com.dsadm.eieruhr.timer.TimerState
 import java.util.Date
@@ -29,7 +29,7 @@ class EggTileService : TileService() {
         when (TimerController.state.value) {
             TimerState.Idle ->
                 // Ohne Benachrichtigungen würde der Timer stumm ablaufen: erst in der App erlauben.
-                if (Notifications.areEnabled(this)) QuickStart.start(this) else openApp()
+                if (QuickStart.start(this) == QuickStartResult.NeedsNotifications) openApp()
             is TimerState.Running -> openApp()
             TimerState.Ringing -> TimerController.stopRinging(this)
         }
