@@ -5,10 +5,6 @@ package com.dsadm.eieruhr
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
@@ -106,6 +102,7 @@ import com.dsadm.eieruhr.boil.BoilListener
 import com.dsadm.eieruhr.data.EggPrefs
 import com.dsadm.eieruhr.data.FavoriteEgg
 import com.dsadm.eieruhr.data.Profile
+import com.dsadm.eieruhr.domain.BoilingPoint
 import com.dsadm.eieruhr.domain.CookingPlan
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.domain.EggCalculator
@@ -124,6 +121,7 @@ import com.dsadm.eieruhr.ui.CookingEgg
 import com.dsadm.eieruhr.ui.EieruhrTheme
 import com.dsadm.eieruhr.ui.HelpScreen
 import com.dsadm.eieruhr.ui.alarmButtonColors
+import com.dsadm.eieruhr.ui.rememberBoilingPoint
 import com.dsadm.eieruhr.ui.targetCookedness
 import com.dsadm.eieruhr.ui.yolkButtonColors
 import com.dsadm.eieruhr.widget.EggWidgetProvider
@@ -322,20 +320,9 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     var showSaveProfile by remember { mutableStateOf(false) }
     val activeProfile = profiles.firstOrNull { it.choice == choice }
 
-    val hasBarometer = rememberHasBarometer()
-    val measuredBoilingPoint = rememberBoilingPointC()
-    // Ohne Barometer gilt die von Hand eingegebene Höhe, sonst Meereshöhe.
-    var altitudeM by remember { mutableStateOf(EggPrefs.altitudeM(context)) }
+    val boilingPoint = rememberBoilingPoint()
     var showAltitudeDialog by remember { mutableStateOf(false) }
-    val boilingPoint = measuredBoilingPoint
-        ?: altitudeM?.takeUnless { hasBarometer }?.let { EggCalculator.boilingPointAtAltitudeC(it).roundedToTenth() }
-        ?: EggCalculator.STANDARD_BOILING_POINT_C
-    LaunchedEffect(boilingPoint) {
-        // Für Kachel, Widget und Shortcuts merken; die haben keinen eigenen Sensorzugriff.
-        // Mit Barometer erst, wenn wirklich gemessen wurde.
-        if (measuredBoilingPoint != null || !hasBarometer) EggPrefs.setBoilingPointC(context, boilingPoint)
-    }
-    val plan = EggCalculator.plan(choice, boilingPoint, corrections)
+    val plan = EggCalculator.plan(choice, boilingPoint.current.celsius, corrections)
     val firstEggs = plan.steps.filter { it.delaySeconds == 0 }.map { it.doneness }
     val laterSteps = plan.steps.filter { it.delaySeconds > 0 }
 
@@ -385,9 +372,8 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                     ResultHeader(
                         donenesses = choice.donenesses,
                         plan = plan,
-                        boilingPointC = boilingPoint,
-                        altitudeM = altitudeM.takeUnless { hasBarometer },
-                        onEditAltitude = if (hasBarometer) null else ({ showAltitudeDialog = true }),
+                        boilingPoint = boilingPoint.current,
+                        onEditAltitude = { showAltitudeDialog = true },
                         corrections = corrections.filterKeys { it in learned },
                         menu = {
                             SetupMenu(
@@ -573,10 +559,9 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                 EggCalculator.ALTITUDE_RANGE_M.first,
                 EggCalculator.ALTITUDE_RANGE_M.last,
             ),
-            initial = altitudeM ?: 0,
+            initial = (boilingPoint.current.source as? BoilingPoint.Source.Altitude)?.metres ?: 0,
             onConfirm = { metres ->
-                altitudeM = metres
-                EggPrefs.setAltitudeM(context, metres)
+                boilingPoint.setAltitude(metres)
                 showAltitudeDialog = false
             },
             onDismiss = { showAltitudeDialog = false },
@@ -643,9 +628,9 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
 private fun ResultHeader(
     donenesses: Set<Doneness>,
     plan: CookingPlan,
-    boilingPointC: Double,
-    altitudeM: Int?,
-    onEditAltitude: (() -> Unit)?,
+    boilingPoint: BoilingPoint,
+    /** Nur ohne Barometer erreichbar, siehe [BoilingPoint.altitudeEditable]. */
+    onEditAltitude: () -> Unit,
     /** Nur die gewählten Garstufen mit einer gelernten Korrektur ungleich 0. */
     corrections: Map<Doneness, Int>,
     menu: @Composable () -> Unit,
@@ -669,8 +654,9 @@ private fun ResultHeader(
                 }
             }
             Text(formatDuration(plan.totalSeconds * 1000L), style = timerNumberStyle())
-            val celsius = String.format(Locale.getDefault(), "%.1f", boilingPointC)
-            if (onEditAltitude == null) {
+            val celsius = String.format(Locale.getDefault(), "%.1f", boilingPoint.celsius)
+            val source = boilingPoint.source
+            if (!boilingPoint.altitudeEditable) {
                 Text(
                     stringResource(R.string.boiling_point_measured, celsius),
                     style = MaterialTheme.typography.bodyMedium,
@@ -680,10 +666,10 @@ private fun ResultHeader(
                 // Kein Barometer: Die Höhe lässt sich eingeben, damit der Siedepunkt trotzdem stimmt.
                 // Nur Text, damit die Zeile so hoch bleibt wie mit Barometer.
                 Text(
-                    if (altitudeM == null) {
-                        stringResource(R.string.boiling_point_enter_altitude)
+                    if (source is BoilingPoint.Source.Altitude) {
+                        stringResource(R.string.boiling_point_altitude, celsius, source.metres)
                     } else {
-                        stringResource(R.string.boiling_point_altitude, celsius, altitudeM)
+                        stringResource(R.string.boiling_point_enter_altitude)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
@@ -913,49 +899,6 @@ private fun <T> Choice(
         }
     }
 }
-
-@Composable
-private fun rememberHasBarometer(): Boolean {
-    val context = LocalContext.current
-    return remember {
-        context.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_PRESSURE) != null
-    }
-}
-
-/** Aktueller Siedepunkt aus dem Barometer, oder null, wenn das Gerät keines hat. */
-@Composable
-private fun rememberBoilingPointC(): Double? {
-    val context = LocalContext.current
-    val sensorManager = remember { context.getSystemService(SensorManager::class.java) }
-    val sensor = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_PRESSURE) }
-    // Bis der erste Messwert da ist, gilt der zuletzt gemessene; so springt die Zeit beim Öffnen nicht.
-    var boilingPoint by remember {
-        mutableStateOf(if (sensor != null) EggPrefs.savedBoilingPointC(context)?.roundedToTenth() else null)
-    }
-    DisposableEffect(Unit) {
-        val listener = object : SensorEventListener {
-            override fun onSensorChanged(event: SensorEvent) {
-                val pressureHpa = event.values[0]
-                // Ausreißer des Sensors ignorieren: so ein Luftdruck kommt auf der Erde nicht vor.
-                if (pressureHpa in MIN_PRESSURE_HPA..MAX_PRESSURE_HPA) {
-                    boilingPoint = EggCalculator.boilingPointC(pressureHpa.toDouble()).roundedToTenth()
-                }
-            }
-
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
-        }
-        if (sensor != null) {
-            sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
-        }
-        onDispose { sensorManager?.unregisterListener(listener) }
-    }
-    return boilingPoint
-}
-
-private const val MIN_PRESSURE_HPA = 300f
-private const val MAX_PRESSURE_HPA = 1100f
-
-private fun Double.roundedToTenth(): Double = (this * 10).roundToInt() / 10.0
 
 /** Öffnet die Benachrichtigungs-Einstellungen dieser App. */
 private fun openNotificationSettings(context: Context) {

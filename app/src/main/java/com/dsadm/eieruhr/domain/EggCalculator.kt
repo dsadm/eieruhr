@@ -70,6 +70,30 @@ object EggCalculator {
         return 1730.63 / (8.07131 - log10(mmHg)) - 233.426
     }
 
+    /** Luftdruck, der auf der Erde vorkommen kann; alles außerhalb ist ein Ausreißer des Sensors. */
+    val PLAUSIBLE_PRESSURE_HPA = 300.0..1100.0
+
+    /** Siedepunkt aus einem Messwert des Barometers, auf 0,1 °C gerundet; null bei einem Ausreißer. */
+    fun boilingPointFromPressure(pressureHpa: Double): Double? =
+        pressureHpa.takeIf { it in PLAUSIBLE_PRESSURE_HPA }?.let { boilingPointC(it).roundedToTenth() }
+
+    /**
+     * Welcher Siedepunkt gilt: gemessen, sonst ohne Barometer aus der eingegebenen Höhe, sonst 100 °C.
+     * [measuredC] ist der letzte Messwert des Barometers (auch ein gespeicherter), null, solange keiner da ist.
+     * Eine eingegebene Höhe zählt nur ohne Barometer.
+     */
+    fun boilingPoint(measuredC: Double?, hasBarometer: Boolean, altitudeM: Int?): BoilingPoint = when {
+        measuredC != null -> BoilingPoint(measuredC.roundedToTenth(), BoilingPoint.Source.Measured)
+        hasBarometer -> BoilingPoint(STANDARD_BOILING_POINT_C, BoilingPoint.Source.AwaitingBarometer)
+        altitudeM != null -> BoilingPoint(
+            boilingPointAtAltitudeC(altitudeM).roundedToTenth(),
+            BoilingPoint.Source.Altitude(altitudeM),
+        )
+        else -> BoilingPoint(STANDARD_BOILING_POINT_C, BoilingPoint.Source.Standard)
+    }
+
+    private fun Double.roundedToTenth(): Double = (this * 10).roundToInt() / 10.0
+
     /** Erlaubte Höhe in Metern über dem Meer für Geräte ohne Barometer. */
     val ALTITUDE_RANGE_M = 0..5000
 

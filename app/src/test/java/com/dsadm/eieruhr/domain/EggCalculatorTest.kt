@@ -1,10 +1,70 @@
 package com.dsadm.eieruhr.domain
 
+import com.dsadm.eieruhr.domain.BoilingPoint.Source
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EggCalculatorTest {
+
+    // ── Welcher Siedepunkt gilt ──
+
+    @Test
+    fun measuredValueWins() {
+        assertEquals(
+            BoilingPoint(97.3, Source.Measured),
+            EggCalculator.boilingPoint(measuredC = 97.3, hasBarometer = true, altitudeM = 1500),
+        )
+    }
+
+    @Test
+    fun barometerWithoutReadingWaitsWithStandardAndIgnoresAltitude() {
+        val point = EggCalculator.boilingPoint(measuredC = null, hasBarometer = true, altitudeM = 1500)
+        assertEquals(BoilingPoint(100.0, Source.AwaitingBarometer), point)
+        assertFalse(point.shouldStore)
+        assertFalse(point.altitudeEditable)
+    }
+
+    @Test
+    fun withoutBarometerAltitudeCounts() {
+        val point = EggCalculator.boilingPoint(measuredC = null, hasBarometer = false, altitudeM = 1000)
+        assertEquals(BoilingPoint(96.7, Source.Altitude(1000)), point)
+        assertTrue(point.shouldStore)
+        assertTrue(point.altitudeEditable)
+    }
+
+    @Test
+    fun withoutBarometerOrAltitudeStandardIsStoredAndEditable() {
+        val point = EggCalculator.boilingPoint(measuredC = null, hasBarometer = false, altitudeM = null)
+        assertEquals(BoilingPoint(100.0, Source.Standard), point)
+        assertTrue(point.shouldStore)
+        assertTrue(point.altitudeEditable)
+    }
+
+    @Test
+    fun measuredIsStoredButNotEditable() {
+        val point = EggCalculator.boilingPoint(measuredC = 98.0, hasBarometer = true, altitudeM = null)
+        assertTrue(point.shouldStore)
+        assertFalse(point.altitudeEditable)
+    }
+
+    @Test
+    fun boilingPointIsRoundedToTenth() {
+        assertEquals(97.3, EggCalculator.boilingPoint(97.26, hasBarometer = true, altitudeM = null).celsius, 0.0)
+        val fromSensor = EggCalculator.boilingPointFromPressure(900.0)!!
+        assertEquals(Math.round(fromSensor * 10) / 10.0, fromSensor, 0.0)
+    }
+
+    @Test
+    fun pressureOutliersAreIgnored() {
+        assertNull(EggCalculator.boilingPointFromPressure(299.9))
+        assertNull(EggCalculator.boilingPointFromPressure(1100.1))
+        assertEquals(100.0, EggCalculator.boilingPointFromPressure(1013.25)!!, 0.0)
+        assertTrue(EggCalculator.boilingPointFromPressure(300.0) != null)
+        assertTrue(EggCalculator.boilingPointFromPressure(1100.0) != null)
+    }
 
     @Test
     fun boilingPointAtSeaLevelIs100() {

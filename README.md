@@ -127,7 +127,7 @@ Der Code liegt unter [app/src/main/java/com/dsadm/eieruhr](app/src/main/java/com
 | `timer`  | Timer-Zustand, Alarme und Benachrichtigungen                  |
 | `boil`   | Siede-Erkennung über das Mikrofon                             |
 | `data`   | Lieblingsei, Profile, gespeicherte Einstellungen und gelernte Korrekturen |
-| `ui`     | Wartebildschirm der Siede-Erkennung und das animierte Ei      |
+| `ui`     | Wartebildschirm der Siede-Erkennung, das animierte Ei und der Siedepunkt aus Barometer oder Höhe |
 | `tile`   | Kachel für die Schnelleinstellungen                           |
 | `widget` | Startbildschirm-Widget                                        |
 
