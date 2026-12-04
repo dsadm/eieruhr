@@ -32,6 +32,13 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.dsadm.eieruhr.ui.Paper
+import com.dsadm.eieruhr.ui.Vermilion
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -816,7 +823,29 @@ private fun SetupMenu(
     }
 }
 
-/** Name, Version und wer die App gemacht hat. */
+/** Roter Namensstempel, wie ihn Holzschnitte tragen und wie das kleine rote Quadrat im App-Symbol. */
+@Composable
+private fun Seal(name: String) {
+    val shape = RoundedCornerShape(4.dp)
+    Box(
+        modifier = Modifier
+            .rotate(-4f)
+            .background(Vermilion, shape)
+            .padding(3.dp)
+            .border(1.5.dp, Paper, RoundedCornerShape(2.dp))
+            .padding(horizontal = 12.dp, vertical = 2.dp),
+    ) {
+        Text(
+            name,
+            color = Paper,
+            fontFamily = FontFamily.Serif,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+/** Name, Version, wer die App gemacht hat, und die eigene Eier-Bilanz. */
 @Composable
 private fun AboutDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -825,6 +854,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
     var stage by remember { mutableIntStateOf(Doneness.MEDIUM.ordinal) }
     val doneness = Doneness.entries[stage]
     val cooked by animateFloatAsState(doneness.targetCookedness, tween(600), label = "osterei")
+    val tally = remember { EggPrefs.tally(context) }
     val version = remember { context.packageManager
             .getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
             .versionName.orEmpty() }
@@ -860,13 +890,33 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Text(
+                        stringResource(R.string.about_promise),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                 }
-                Text(
-                    stringResource(R.string.about_credit),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        if (tally.runs == 0) {
+                            stringResource(R.string.about_tally_none)
+                        } else {
+                            pluralStringResource(R.plurals.about_tally, tally.runs, tally.runs)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                    )
+                    tally.favorite?.let {
+                        Text(
+                            stringResource(R.string.about_favorite, stringResource(it.labelRes)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                Seal("dsadm")
                 Crossfade(targetState = doneness == Doneness.HARD, label = "zwinkern") { hard ->
                     Text(
                         stringResource(if (hard) R.string.about_egg_hard else R.string.about_wink),

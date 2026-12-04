@@ -90,8 +90,14 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_developer">Made by dsadm</string>
     <string name="about_license">MIT License</string>
-    <!-- Signatur des Entwicklers, bewusst in jeder Sprache gleich. -->
-    <string name="about_credit">brought to you by\nthe one and only eggshaker</string>
+    <string name="about_promise">No ads. No tracking. No internet.</string>
+    <!-- Eier-Bilanz: nur Läufe, die bis zum Klingeln liefen. -->
+    <plurals name="about_tally">
+        <item quantity="one">Eggs boiled once so far.</item>
+        <item quantity="other">Eggs boiled %d times so far.</item>
+    </plurals>
+    <string name="about_tally_none">No eggs boiled yet. Time for the first!</string>
+    <string name="about_favorite">Favorite: %1$s</string>
     <string name="about_wink">No chickens were rushed in the making of this app.</string>
     <!-- Osterei im Info-Dialog: Antippen des Eis kocht es weiter. -->
     <string name="about_egg_hard">Now it’s hard-boiled. Happy?</string>

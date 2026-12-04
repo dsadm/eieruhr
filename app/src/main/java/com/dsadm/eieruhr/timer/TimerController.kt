@@ -111,7 +111,9 @@ object TimerController {
             is TimerEffect.RememberRun -> {
                 EggPrefs.setLastTarget(app, effect.target)
                 EggPrefs.setLastRunDoneness(app, effect.single)
+                EggPrefs.setLastRunDonenesses(app, effect.donenesses)
             }
+            TimerEffect.CountCooked -> EggPrefs.countCooked(app)
         }
     }
 

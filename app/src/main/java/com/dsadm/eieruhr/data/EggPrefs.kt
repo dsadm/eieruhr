@@ -2,6 +2,7 @@ package com.dsadm.eieruhr.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.dsadm.eieruhr.domain.CookingTally
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.domain.EggCalculator
 import com.dsadm.eieruhr.widget.EggWidgetProvider
@@ -94,5 +95,33 @@ object EggPrefs {
 
     fun setLastTarget(context: Context, value: Doneness) {
         prefs(context).edit().putString("lastTarget", value.name).apply()
+    }
+
+    /** Alle Garstufen des zuletzt gestarteten Laufs; kommen in die Bilanz, sobald er fertig ist. */
+    fun setLastRunDonenesses(context: Context, value: List<Doneness>) {
+        prefs(context).edit().putString("lastRunDonenesses", value.joinToString(",") { it.name }).apply()
+    }
+
+    private fun lastRunDonenesses(context: Context): List<Doneness> =
+        prefs(context).getString("lastRunDonenesses", null).orEmpty().split(",")
+            .mapNotNull { name -> Doneness.entries.firstOrNull { it.name == name } }
+
+    /** Bilanz der fertig gekochten Läufe für die Info-Seite. */
+    fun tally(context: Context): CookingTally {
+        val prefs = prefs(context)
+        return CookingTally(
+            runs = prefs.getInt("tallyRuns", 0),
+            byDoneness = Doneness.entries.associateWith { prefs.getInt("tally_${it.name}", 0) },
+        )
+    }
+
+    /** Zählt den zuletzt gestarteten Lauf in die Bilanz, genau einmal. */
+    fun countCooked(context: Context) {
+        val updated = tally(context).plus(lastRunDonenesses(context))
+        prefs(context).edit().apply {
+            putInt("tallyRuns", updated.runs)
+            updated.byDoneness.forEach { (doneness, count) -> putInt("tally_${doneness.name}", count) }
+            remove("lastRunDonenesses")
+        }.apply()
     }
 }

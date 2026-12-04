@@ -66,9 +66,13 @@ sealed interface TimerEffect {
 
     /**
      * Den gestarteten Lauf merken: [target] ist die härteste Garstufe und bestimmt, wie das animierte Ei
-     * am Ende aussieht; [single] ist die Garstufe für die Rückfrage nach dem Kochen, null bei mehreren.
+     * am Ende aussieht; [single] ist die Garstufe für die Rückfrage nach dem Kochen, null bei mehreren;
+     * [donenesses] sind alle Garstufen des Laufs, für die Bilanz, sobald er fertig ist.
      */
-    data class RememberRun(val target: Doneness, val single: Doneness?) : TimerEffect
+    data class RememberRun(val target: Doneness, val single: Doneness?, val donenesses: List<Doneness>) : TimerEffect
+
+    /** Der gemerkte Lauf ist bis zum Ende gekocht: in die Bilanz zählen. */
+    data object CountCooked : TimerEffect
 }
 
 data class Transition(val state: TimerState, val effects: List<TimerEffect> = emptyList())
@@ -124,7 +128,13 @@ object TimerMachine {
             add(TimerEffect.HideQuenchDone)
             // Die Schritte beginnen mit der am längsten kochenden Garstufe.
             plan.steps.firstOrNull()?.let {
-                add(TimerEffect.RememberRun(it.doneness, plan.steps.singleOrNull()?.doneness))
+                add(
+                    TimerEffect.RememberRun(
+                        it.doneness,
+                        plan.steps.singleOrNull()?.doneness,
+                        plan.steps.map { step -> step.doneness },
+                    ),
+                )
             }
         }
         return running(TimerState.Running(now + total, total, additions), effects)
@@ -146,7 +156,9 @@ object TimerMachine {
         return if (state is TimerState.Running && state.phase == Phase.QUENCH) {
             Transition(TimerState.Idle, hide + TimerEffect.ShowQuenchDone)
         } else {
-            Transition(TimerState.Ringing, hide + TimerEffect.Ring)
+            // Nur ein laufender Kochvorgang kommt in die Bilanz, kein verirrter Alarm.
+            val count = if (state is TimerState.Running) listOf(TimerEffect.CountCooked) else emptyList()
+            Transition(TimerState.Ringing, hide + TimerEffect.Ring + count)
         }
     }
 

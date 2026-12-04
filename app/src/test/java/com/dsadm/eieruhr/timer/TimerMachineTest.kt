@@ -5,6 +5,7 @@ import com.dsadm.eieruhr.domain.CookingStep
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.timer.TimerEffect.CancelScheduledAlarm
 import com.dsadm.eieruhr.timer.TimerEffect.HideAddPrompt
+import com.dsadm.eieruhr.timer.TimerEffect.CountCooked
 import com.dsadm.eieruhr.timer.TimerEffect.HideCountdown
 import com.dsadm.eieruhr.timer.TimerEffect.HideQuenchDone
 import com.dsadm.eieruhr.timer.TimerEffect.RememberQuench
@@ -53,7 +54,7 @@ class TimerMachineTest {
         assertEquals(expected, result.state)
         assertEquals(
             listOf(
-                StopRing, HideAddPrompt, HideQuenchDone, RememberRun(Doneness.MEDIUM, single = Doneness.MEDIUM),
+                StopRing, HideAddPrompt, HideQuenchDone, RememberRun(Doneness.MEDIUM, single = Doneness.MEDIUM, donenesses = listOf(Doneness.MEDIUM)),
                 ScheduleAlarm(now + 385_000), ShowCountdown(expected),
             ),
             result.effects,
@@ -65,7 +66,10 @@ class TimerMachineTest {
         val result = next(TimerState.Idle, TimerEvent.Start(staggered))
         assertEquals(runningStaggered(), result.state)
         // Ziel-Ei ist das härteste; bei mehreren Garstufen gibt es keine Rückfrage.
-        assertEquals(RememberRun(Doneness.HARD, single = null), result.effects[3])
+        assertEquals(
+            RememberRun(Doneness.HARD, single = null, donenesses = staggered.steps.map { it.doneness }),
+            result.effects[3],
+        )
         assertEquals(ScheduleAlarm(now + 200_000), result.effects[4])
     }
 
@@ -142,7 +146,7 @@ class TimerMachineTest {
         )
         val result = next(state, TimerEvent.AlarmFired, now + 599_500)
         assertEquals(TimerState.Ringing, result.state)
-        assertEquals(listOf(HideCountdown, HideAddPrompt, Ring), result.effects)
+        assertEquals(listOf(HideCountdown, HideAddPrompt, Ring, CountCooked), result.effects)
     }
 
     // ── Ende, Klingeln, Abschrecken ──
@@ -150,6 +154,12 @@ class TimerMachineTest {
     @Test
     fun alarmAtTheEndRings() {
         val result = next(runningStaggered().copy(additions = emptyList()), TimerEvent.AlarmFired, now + 600_000)
+        assertEquals(Transition(TimerState.Ringing, listOf(HideCountdown, HideAddPrompt, Ring, CountCooked)), result)
+    }
+
+    @Test
+    fun aStrayAlarmWithoutRunningTimerRingsButCountsNothing() {
+        val result = next(TimerState.Idle, TimerEvent.AlarmFired, now)
         assertEquals(Transition(TimerState.Ringing, listOf(HideCountdown, HideAddPrompt, Ring)), result)
     }
 
