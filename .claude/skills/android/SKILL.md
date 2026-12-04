@@ -1,6 +1,6 @@
 ---
 name: android
-description: Gradle und adb für die Eieruhr. Verwenden zum Bauen und Installieren, für Unit-Tests, um eine Änderung in der echten App auf dem Handy zu prüfen und um README- oder Store-Screenshots aufzunehmen.
+description: Gradle und adb für die Eieruhr. Verwenden zum Bauen und Installieren, für Unit-Tests, um eine Änderung in der echten App auf dem Handy zu prüfen, um README- oder Store-Screenshots aufzunehmen und um in Google Play oder auf GitHub zu veröffentlichen.
 ---
 
 # Eieruhr auf dem Gerät
@@ -129,6 +129,37 @@ mit `python docs/store/screenshots.py <ordner>`; Benennung und Reihenfolge der
 vier Motive stehen oben im Skript. Die Motive 1 bis 3 sind die README-Motive,
 dazu kommt die Anleitung. Für die englischen Bilder muss die App Englisch
 sprechen: die Sprache nur nach Rückfrage umstellen und danach zurücksetzen.
+
+## Veröffentlichen
+
+Zugang zu Google Play: `play-service-account.json` im Projektordner (von Git
+ignoriert) oder die Umgebungsvariable `ANDROID_PUBLISHER_CREDENTIALS` mit dem
+JSON selbst. Die Datei nur weiterreichen, nie lesen oder ausgeben.
+
+- `gradle publishReleaseBundle` lädt das Bundle als Entwurf in den internen Test
+  und nimmt die Release-Notes aus `app/src/main/play/release-notes`.
+- `gradle promoteReleaseArtifact --from-track internal --promote-track alpha`
+  schiebt es als Entwurf in den geschlossenen Test.
+- `gradle publishReleaseListing` lädt Texte und Bilder aus `docs/store` hoch;
+  das geht nach Googles Prüfung live, ist also kein Entwurf.
+
+Einen Entwurf freigeben kann nur der Mensch in der Play Console.
+
+**GitHub-Release:** Die APK dafür ist die von Play signierte Universal-APK,
+nicht der eigene Release-Build; nur sie lässt sich über die Play-Version
+installieren und umgekehrt.
+
+```
+python .claude/skills/android/scripts/play_apk.py
+```
+
+lädt sie für die versionCode aus `app/build.gradle.kts` nach
+`app/build/outputs/play-apk/Eieruhr-<versionName>.apk` (Optionen: `--version-code`,
+`--key`, `--out`). Google baut sie erst einige Minuten nach dem Bundle-Upload.
+Das Skript braucht das Python-Paket `cryptography`. Dann
+`git tag -a v<versionName> <commit>`, Tag pushen und
+`gh release create v<versionName> <apk> --verify-tag`; Text auf Deutsch wie bei
+den bisherigen Releases (Installieren, Neu bzw. Behoben).
 
 ## Git Bash
 
