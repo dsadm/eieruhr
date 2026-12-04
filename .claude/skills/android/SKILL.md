@@ -132,6 +132,24 @@ sprechen: die Sprache nur nach Rückfrage umstellen und danach zurücksetzen.
 
 ## Veröffentlichen
 
+| Console | API/Gradle | Wer | Prüfung durch Google |
+|---|---|---|---|
+| Interner Test | `internal` | bis 100 eigene Tester | keine, nach Minuten da |
+| Geschlossener Test („Alpha“) | `alpha` | eingeladene Tester | ja, Stunden bis Tage |
+| Offener Test | `beta` | jeder per „Tester werden“ | ja |
+| Produktion | `production` | alle | ja |
+
+Ablauf: neue Version in `internal`, dort auf dem Handy prüfen, dann dieselbe
+versionCode nach `alpha` übertragen (nicht neu hochladen), später `production`.
+versionCode steigt bei jedem Upload; versionName ist frei (0.x bis zum Start in
+die Produktion).
+
+Bei privaten Entwicklerkonten ab November 2023 schaltet Google die Produktion
+erst frei, wenn mindestens 12 Tester 14 Tage am Stück im geschlossenen Test
+angemeldet waren (Opt-in-Link angenommen); dann im Dashboard den Zugang
+beantragen. Neue Versionen setzen die Frist nicht zurück. Was das Dashboard
+anzeigt, gilt vor dieser Beschreibung.
+
 Zugang zu Google Play: `play-service-account.json` im Projektordner (von Git
 ignoriert) oder die Umgebungsvariable `ANDROID_PUBLISHER_CREDENTIALS` mit dem
 JSON selbst. Die Datei nur weiterreichen, nie lesen oder ausgeben.
