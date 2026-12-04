@@ -1,3 +1,3 @@
 • The eggs are now drawn in a manga style: ink outlines, screentone and a glossy yolk
 • Egg and cooking time sit centred, and the choices no longer jump when you pick several levels
-• The menu has rounded corners and a new “About” entry with version and developer
+• New in the menu: “About” with version, license and your own egg tally
