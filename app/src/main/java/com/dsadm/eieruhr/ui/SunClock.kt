@@ -39,7 +39,7 @@ fun SunClock(
     val colors = MaterialTheme.colorScheme
     val dial = colors.surfaceContainerHighest
     val tick = colors.onSurfaceVariant.copy(alpha = 0.6f)
-    val sector = if (phase == Phase.QUENCH) colors.outline.copy(alpha = 0.45f) else colors.tertiary
+    val sector = if (phase == Phase.QUENCH) colors.outline.copy(alpha = 0.45f) else Vermilion
     // Papierfarbe auch im dunklen Schema, damit die Striche wie im Symbol hell auf Rot stehen.
     val tickOnSector = if (phase == Phase.QUENCH) colors.surface else Paper
 
@@ -64,8 +64,8 @@ fun SunClock(
             val outer = radius * 0.92f
             val inner = radius * 0.80f
             val width = 3.dp.toPx()
-            fun ticks(color: Color) {
-                for (i in 0 until 12) {
+            fun ticks(color: Color, indices: IntRange = 0 until 12) {
+                for (i in indices) {
                     val angle = Math.toRadians((i * 30.0) - 90.0)
                     val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
                     drawLine(
@@ -77,9 +77,16 @@ fun SunClock(
                     )
                 }
             }
-            ticks(tick)
-            // Auf dem Sektor dieselben Striche in Papierfarbe, genau an seiner Kante abgeschnitten.
-            if (sweep > 0f) clipPath(sectorPath) { ticks(tickOnSector) }
+            // Der Strich bei zwölf Uhr läge genau auf der Startkante des Sektors und wäre längs
+            // geteilt: Sobald die Uhr läuft, steht er ganz in Papierfarbe.
+            if (sweep > 0f) {
+                ticks(tick, 1 until 12)
+                ticks(tickOnSector, 0..0)
+                // Auf dem Sektor dieselben Striche in Papierfarbe, genau an seiner Kante abgeschnitten.
+                clipPath(sectorPath) { ticks(tickOnSector, 1 until 12) }
+            } else {
+                ticks(tick)
+            }
         }
         content()
     }

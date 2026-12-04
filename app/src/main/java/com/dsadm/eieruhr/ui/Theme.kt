@@ -16,6 +16,13 @@ import androidx.compose.ui.graphics.Color
 // Kontraste: Tusche auf Papier 14,9:1; Weiß auf Zinnober hell 4,8:1; im Dunkeln Zinnober
 // auf Hintergrund 5,8:1 und Tusche darauf 5,3:1.
 private val Ink = Color(0xFF2A211B)
+
+/**
+ * Zinnober der Sonnenscheibe aus dem App-Symbol. Die laufende Uhr nutzt ihn in beiden Schemata
+ * unverändert, wie das Symbol selbst; Knöpfe und Text nehmen [MaterialTheme]s `tertiary`, das im
+ * dunklen Schema für die Lesbarkeit aufgehellt ist.
+ */
+internal val Vermilion = Color(0xFFD23B2A)
 internal val Paper = Color(0xFFFFF8E7)
 private val Yolk = Color(0xFFFFB300)
 private val YolkBright = Color(0xFFFFC233)
@@ -33,7 +40,7 @@ private val LightColors = lightColorScheme(
     secondaryContainer = Color(0xFFFFE08A),
     onSecondaryContainer = Ink,
     // Zinnober der Sonnenscheibe: für die laufende Uhr und Momente, in denen gehandelt werden muss.
-    tertiary = Color(0xFFD23B2A),
+    tertiary = Vermilion,
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFFFDAD3),
     onTertiaryContainer = Color(0xFF5C130B),

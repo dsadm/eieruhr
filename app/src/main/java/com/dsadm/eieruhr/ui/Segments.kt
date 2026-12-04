@@ -15,10 +15,10 @@ import androidx.compose.ui.unit.dp
 /*
  * Einheitliches Aussehen aller Segment-Reihen der Einstellungen.
  *
- * Gewählt: Dottergelb gefüllt, Text fett und ein 2 dp breiter Rand in Tintenfarbe.
- * Die Füllung allein hebt sich im hellen Design kaum vom Creme-Hintergrund ab
- * (etwa 1,7:1); erst der dunkle Rand (etwa 15:1 zum Hintergrund) erfüllt die
- * geforderten 3:1 für die Zustandsanzeige. Nicht gewählt bleibt beim dünnen
+ * Gewählt: helles Dottergelb gefüllt, Text fett und ein 2 dp breiter Rand in Tintenfarbe.
+ * Die Füllung allein hebt sich kaum vom Creme-Hintergrund ab; der dunkle Rand (etwa 15:1
+ * zum Hintergrund) erfüllt die geforderten 3:1 für die Zustandsanzeige. Das kräftige
+ * Dottergelb bleibt dem Start-Knopf vorbehalten, damit er die lauteste Fläche bleibt. Nicht gewählt bleibt beim dünnen
  * Material-Rand in `outline` und normaler Schriftstärke.
  *
  * Das Häkchen bleibt bewusst aus (`icon = {}`): es würde den Text verschieben und
@@ -35,8 +35,8 @@ private val SelectedBorderWidth = 2.dp
 private fun segmentColors(): SegmentedButtonColors {
     val scheme = MaterialTheme.colorScheme
     return SegmentedButtonDefaults.colors(
-        activeContainerColor = scheme.primaryContainer,
-        activeContentColor = scheme.onPrimaryContainer,
+        activeContainerColor = scheme.secondaryContainer,
+        activeContentColor = scheme.onSecondaryContainer,
         activeBorderColor = scheme.onSurface,
     )
 }

@@ -973,34 +973,45 @@ private fun RunningScreen(
         )
         Spacer(Modifier.height(24.dp))
         val nextAddition = state.additions.firstOrNull()
-        if (state.prompt.isNotEmpty()) {
-            Text(
-                stringResource(R.string.add_now, state.prompt.labels(context)),
-                color = MaterialTheme.colorScheme.tertiary,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(12.dp))
-            Button(
-                colors = alarmButtonColors(),
-                onClick = onAdded,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp),
-            ) {
-                Text(stringResource(R.string.added), style = MaterialTheme.typography.titleLarge)
+        // Bei gestaffeltem Kochen hat der Bereich für Zugaben eine feste Mindesthöhe, damit Uhr und
+        // Zeit nicht nach oben springen, wenn „Ist drin“ erscheint. Gilt für den ganzen Lauf.
+        val staggered = remember(state.endElapsedMillis) {
+            state.additions.isNotEmpty() || state.prompt.isNotEmpty()
+        }
+        Column(
+            modifier = if (staggered) Modifier.fillMaxWidth().heightIn(min = ADDITION_AREA_HEIGHT) else Modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            if (state.prompt.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.add_now, state.prompt.labels(context)),
+                    color = MaterialTheme.colorScheme.tertiary,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    colors = alarmButtonColors(),
+                    onClick = onAdded,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                ) {
+                    Text(stringResource(R.string.added), style = MaterialTheme.typography.titleLarge)
+                }
+            } else if (nextAddition != null) {
+                Text(
+                    stringResource(
+                        R.string.next_addition_in,
+                        stringResource(nextAddition.doneness.labelRes),
+                        formatDuration((nextAddition.atElapsedMillis - now).coerceAtLeast(0) + 999),
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
             }
-        } else if (nextAddition != null) {
-            Text(
-                stringResource(
-                    R.string.next_addition_in,
-                    stringResource(nextAddition.doneness.labelRes),
-                    formatDuration((nextAddition.atElapsedMillis - now).coerceAtLeast(0) + 999),
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
         }
         Spacer(Modifier.height(24.dp))
         OutlinedButton(
@@ -1038,6 +1049,9 @@ private fun RunningScreen(
         )
     }
 }
+
+/** Platz für die Aufforderung zum Dazugeben: zwei Zeilen Text, Abstand und der Knopf „Ist drin“. */
+private val ADDITION_AREA_HEIGHT = 140.dp
 
 // ───────────────────────── Fertig ─────────────────────────
 
