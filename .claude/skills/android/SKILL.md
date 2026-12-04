@@ -150,6 +150,13 @@ angemeldet waren (Opt-in-Link angenommen); dann im Dashboard den Zugang
 beantragen. Neue Versionen setzen die Frist nicht zurück. Was das Dashboard
 anzeigt, gilt vor dieser Beschreibung.
 
+Die Hürde gilt für jede App einzeln. Tester-Listen (E-Mail-Listen oder eine
+Google-Gruppe) gehören zum Konto und lassen sich in jeder App auswählen; den
+Opt-in-Link muss aber jeder Tester für jede App annehmen, erst ab dann laufen
+dort seine 14 Tage. Bei mehreren Apps die Links gleichzeitig verschicken. Google
+fragt im Antrag nach echtem Testen und Feedback; Tester, die die App nie
+öffnen, reichen womöglich nicht.
+
 Zugang zu Google Play: `play-service-account.json` im Projektordner (von Git
 ignoriert) oder die Umgebungsvariable `ANDROID_PUBLISHER_CREDENTIALS` mit dem
 JSON selbst. Die Datei nur weiterreichen, nie lesen oder ausgeben.
