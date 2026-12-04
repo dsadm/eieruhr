@@ -109,7 +109,7 @@ Stand installieren.
 |---|---|
 | `einstellen.png` | Einstellbildschirm: nur Wachsweich, M, Kühlschrank |
 | `mehrere-garstufen.png` | wie oben, aber Weich, Wachsweich und Hart gewählt |
-| `timer.png` | aus diesem Zustand `Start` tippen, zwei bis drei Sekunden später aufnehmen, sodass der Hinweis „… dazugeben in …“ zu sehen ist; danach abbrechen |
+| `timer.png` | aus diesem Zustand `Start` tippen und etwa 75 Sekunden später aufnehmen: Der rote Sektor der Sonnenuhr ist dann deutlich zu sehen (nach wenigen Sekunden nur ein Strich) und der Hinweis „… dazugeben in …“ steht noch da; danach abbrechen |
 
 Die Garstufen sind Umschalter: Ein Tipp auf eine gewählte Stufe wählt sie
 wieder ab. Deshalb nach jedem Tipp mit `texts` kontrollieren statt blind zu

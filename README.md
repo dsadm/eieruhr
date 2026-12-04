@@ -10,7 +10,7 @@ Die Oberfl채che gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 
 | Einstellen | Mehrere Garstufen | Laufender Timer |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/einstellen.png" width="250" alt="Einstellbildschirm mit berechneter Kochzeit von 6:25 f체r ein wachsweiches Ei"> | <img src="docs/screenshots/mehrere-garstufen.png" width="250" alt="Gestaffelter Ablauf f체r harte, wachsweiche und weiche Eier in einem Topf"> | <img src="docs/screenshots/timer.png" width="250" alt="Laufender Countdown mit animiertem Ei und Hinweis auf die n채chste Zugabe"> |
+| <img src="docs/screenshots/einstellen.png" width="250" alt="Einstellbildschirm mit berechneter Kochzeit von 6:20 f체r ein wachsweiches Ei"> | <img src="docs/screenshots/mehrere-garstufen.png" width="250" alt="Gestaffelter Ablauf f체r harte, wachsweiche und weiche Eier in einem Topf"> | <img src="docs/screenshots/timer.png" width="250" alt="Laufender Countdown als rote Sonnenuhr mit animiertem Ei und Hinweis auf die n채chste Zugabe"> |
 
 ## Funktionen
 
