@@ -27,7 +27,6 @@ object FavoriteEgg {
     private const val KEY_LEGACY_DONENESS = "doneness"
     private const val KEY_SIZE = "size"
     private const val KEY_WEIGHED_GRAMS = "weighedGrams"
-    private const val KEY_LAST_WEIGHED_GRAMS = "lastWeighedGrams"
     private const val KEY_START_TEMP = "startTemp"
     private const val KEY_PROFILES = "profiles"
 
@@ -54,17 +53,11 @@ object FavoriteEgg {
                     putString(KEY_SIZE, weight.size.name)
                     remove(KEY_WEIGHED_GRAMS)
                 }
-                is EggWeight.Weighed -> {
-                    putInt(KEY_WEIGHED_GRAMS, weight.value)
-                    putInt(KEY_LAST_WEIGHED_GRAMS, weight.value)
-                }
+                is EggWeight.Weighed -> putInt(KEY_WEIGHED_GRAMS, weight.value)
             }
         }.apply()
         EggWidgetProvider.updateAll(context)
     }
-
-    /** Zuletzt eingegebenes Gewicht in Gramm, auch wenn gerade eine Gewichtsklasse gewählt ist. */
-    fun lastWeighedGrams(context: Context): Int? = validGrams(prefs(context).getInt(KEY_LAST_WEIGHED_GRAMS, 0))
 
     /** Ablauf für [choice], mit den gelernten Korrekturen und dem zuletzt gemessenen Siedepunkt. */
     fun plan(

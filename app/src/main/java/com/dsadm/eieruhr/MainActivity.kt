@@ -304,12 +304,10 @@ private fun SectionLabel(text: String) {
 private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var choice by remember { mutableStateOf(FavoriteEgg.load(context)) }
-    var lastWeighedGrams by remember { mutableStateOf(FavoriteEgg.lastWeighedGrams(context)) }
     // Jede Änderung wird gleich das neue Lieblingsei.
     fun update(updated: EggChoice) {
         choice = updated
         FavoriteEgg.save(context, updated)
-        (updated.weight as? EggWeight.Weighed)?.let { lastWeighedGrams = it.value }
     }
     var showWeightDialog by remember { mutableStateOf(false) }
     // Hochzählen liest die gelernten Korrekturen neu ein (nach "Zurücksetzen").
@@ -437,7 +435,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         options = EggSize.entries + null,
                         selected = (choice.weight as? EggWeight.SizeClass)?.size,
                         label = { option ->
-                            val grams = lastWeighedGrams
+                            val grams = (choice.weight as? EggWeight.Weighed)?.value
                             when {
                                 option != null -> option.name
                                 grams != null -> stringResource(R.string.grams_value, grams)
@@ -596,7 +594,6 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                 EggCalculator.WEIGHED_GRAMS_RANGE.last,
             ),
             initial = (choice.weight as? EggWeight.Weighed)?.value
-                ?: lastWeighedGrams
                 ?: choice.weight.grams.roundToInt(),
             onConfirm = { grams ->
                 update(choice.copy(weight = EggWeight.Weighed(grams)))
