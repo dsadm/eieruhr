@@ -32,6 +32,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -818,12 +820,31 @@ private fun SetupMenu(
 @Composable
 private fun AboutDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    // Osterei: Antippen kocht das Ei eine Stufe weiter; nach "hart" geht es wieder bei "weich" los.
+    var stage by remember { mutableIntStateOf(Doneness.MEDIUM.ordinal) }
+    val doneness = Doneness.entries[stage]
+    val cooked by animateFloatAsState(doneness.targetCookedness, tween(600), label = "osterei")
     val version = remember { context.packageManager
             .getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
             .versionName.orEmpty() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { CookingEgg(Doneness.MEDIUM.targetCookedness, Modifier.size(56.dp)) },
+        icon = {
+            CookingEgg(
+                cookedness = cooked,
+                modifier = Modifier
+                    .size(56.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClickLabel = stringResource(R.string.about_egg_cook),
+                    ) {
+                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                        stage = (stage + 1) % Doneness.entries.size
+                    },
+            )
+        },
         title = { Text(stringResource(R.string.app_name)) },
         text = {
             Column(
@@ -831,13 +852,31 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodyLarge)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.about_developer), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.about_license),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
                     stringResource(R.string.about_credit),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+                Crossfade(targetState = doneness == Doneness.HARD, label = "zwinkern") { hard ->
+                    Text(
+                        stringResource(if (hard) R.string.about_egg_hard else R.string.about_wink),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontStyle = FontStyle.Italic,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         },
         confirmButton = {

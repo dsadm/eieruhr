@@ -87,8 +87,14 @@
     <string name="ok">OK</string>
     <string name="about_menu">Info</string>
     <string name="about_version">Version %1$s</string>
+    <string name="about_developer">Entwickelt von dsadm</string>
+    <string name="about_license">MIT-Lizenz</string>
     <!-- Signatur des Entwicklers, bewusst in jeder Sprache gleich. -->
     <string name="about_credit">brought to you by\nthe one and only eggshaker</string>
+    <string name="about_wink">Bei der Entwicklung wurde kein Huhn gehetzt.</string>
+    <!-- Osterei im Info-Dialog: Antippen des Eis kocht es weiter. -->
+    <string name="about_egg_hard">Jetzt ist es hart. Zufrieden?</string>
+    <string name="about_egg_cook">Ei weiterkochen</string>
 
     <string name="correction_learned">Gelernt: %1$s</string>
     <string name="correction_value">%1$s s</string>
