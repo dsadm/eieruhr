@@ -23,7 +23,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 - **Schnellstart** ohne die App zu öffnen: Kachel in den Schnelleinstellungen, Startbildschirm-Widget und App-Shortcuts für jede Garstufe.
 - **Countdown in der Statusleiste** über die Live Updates von Android 16.
 - **Anleitung in der App** über das Menü oben rechts, mit Tipps zum Schälen.
-- **Info** im selben Menü: Version, Lizenz und die eigene Eier-Bilanz, also wie oft die Eieruhr bis zum Ende lief und welche Garstufe am häufigsten.
+- **Info** im selben Menü: Version, Lizenz, Link zum Quellcode auf GitHub und die eigene Eier-Bilanz, also wie oft die Eieruhr bis zum Ende lief und welche Garstufe am häufigsten.
 - **Siede-Erkennung (experimentell):** Die App hört über das Mikrofon, wann das Wasser kocht. Siehe [Einschränkungen](#einschränkungen).
 
 ## Installieren

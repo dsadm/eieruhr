@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -61,8 +60,6 @@ fun HelpScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
             Text(
                 stringResource(R.string.help_title),
                 style = MaterialTheme.typography.headlineMedium,
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Bold,
             )
             TextButton(onClick = onClose) {
                 Text(stringResource(R.string.help_close), style = MaterialTheme.typography.titleMedium)
@@ -96,7 +93,7 @@ fun HelpScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
                         Text(
                             stringResource(title),
                             style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp, lineHeight = 25.sp),
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = Voice,
                             fontWeight = FontWeight.Bold,
                         )
                         HelpBody(stringResource(text))
@@ -159,7 +156,7 @@ private fun Step(step: HelpLine.Step, style: TextStyle) {
             Text(
                 step.number.toString(),
                 color = Paper,
-                fontFamily = FontFamily.Serif,
+                fontFamily = Voice,
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
                 lineHeight = 13.sp,

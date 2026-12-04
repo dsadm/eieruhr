@@ -90,6 +90,8 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_developer">Made by dsadm</string>
     <string name="about_license">MIT License</string>
+    <string name="about_source">Source code on GitHub</string>
+    <string name="about_source_url" translatable="false">https://github.com/dsadm/eieruhr</string>
     <string name="about_promise">No ads. No tracking. No internet.</string>
     <!-- Eier-Bilanz: nur Läufe, die bis zum Klingeln liefen. -->
     <plurals name="about_tally">

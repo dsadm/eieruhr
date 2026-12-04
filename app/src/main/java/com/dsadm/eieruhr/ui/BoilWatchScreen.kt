@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -84,7 +83,6 @@ fun BoilWatchScreen(onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifie
             stringResource(if (boiling) R.string.boil_detected else R.string.boil_title),
             color = if (boiling) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
         )
         if (micFailed) {

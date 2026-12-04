@@ -89,6 +89,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_developer">Entwickelt von dsadm</string>
     <string name="about_license">MIT-Lizenz</string>
+    <string name="about_source">Quellcode auf GitHub</string>
     <string name="about_promise">Keine Werbung. Kein Tracking. Kein Internet.</string>
     <!-- Eier-Bilanz: nur Läufe, die bis zum Klingeln liefen. -->
     <plurals name="about_tally">

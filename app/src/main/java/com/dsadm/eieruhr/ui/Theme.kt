@@ -4,10 +4,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 
 // Eigene warme Palette, abgeleitet vom App-Symbol, einem Holzschnitt in Tusche:
 // Papier als Grund, fast schwarze warme Tusche für Text und Umrisse, Zinnober von der
@@ -103,10 +107,31 @@ private val DarkColors = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6),
 )
 
+/**
+ * Zwei Stimmen: Was die App ansagt (Titel, Kochzeit, „Fertig!“, Dialogtitel), steht in
+ * Serif fett wie der Stempel auf der Info-Seite; was man bedient und liest, in der
+ * Systemschrift. Display und Headline sind deshalb Serif, Title, Body und Label nicht.
+ */
+internal val Voice = FontFamily.Serif
+
+private fun TextStyle.voice() = copy(fontFamily = Voice, fontWeight = FontWeight.Bold)
+
+private val EieruhrTypography = Typography().run {
+    copy(
+        displayLarge = displayLarge.voice(),
+        displayMedium = displayMedium.voice(),
+        displaySmall = displaySmall.voice(),
+        headlineLarge = headlineLarge.voice(),
+        headlineMedium = headlineMedium.voice(),
+        headlineSmall = headlineSmall.voice(),
+    )
+}
+
 @Composable
 fun EieruhrTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        typography = EieruhrTypography,
         content = content,
     )
 }

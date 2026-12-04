@@ -35,7 +35,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import com.dsadm.eieruhr.ui.Paper
 import com.dsadm.eieruhr.ui.Vermilion
-import androidx.compose.ui.text.font.FontFamily
+import com.dsadm.eieruhr.ui.Voice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.rotate
@@ -92,6 +92,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -104,6 +105,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dsadm.eieruhr.boil.BoilListener
@@ -290,7 +292,6 @@ private enum class Screen { SETUP, HELP, FEEDBACK, BOIL_WATCH, RUNNING, DONE }
 /** Große Zeitanzeige mit gleich breiten Ziffern, damit beim Herunterzählen nichts springt. */
 @Composable
 private fun timerNumberStyle(): TextStyle = MaterialTheme.typography.displayLarge.copy(
-    fontWeight = FontWeight.SemiBold,
     fontFeatureSettings = "tnum",
 )
 
@@ -836,7 +837,7 @@ private fun Seal(name: String) {
         Text(
             name,
             color = Paper,
-            fontFamily = FontFamily.Serif,
+            fontFamily = Voice,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.titleMedium,
         )
@@ -888,6 +889,12 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    // Öffnet den Browser; die App selbst geht dafür nicht ins Netz.
+                    val uriHandler = LocalUriHandler.current
+                    val sourceUrl = stringResource(R.string.about_source_url)
+                    TextButton(onClick = { uriHandler.openUri(sourceUrl) }) {
+                        Text(stringResource(R.string.about_source), style = MaterialTheme.typography.labelLarge)
+                    }
                     Text(
                         stringResource(R.string.about_promise),
                         style = MaterialTheme.typography.bodySmall,
@@ -1079,7 +1086,6 @@ private fun RunningScreen(
             Text(
                 stringResource(R.string.quench_title),
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(24.dp))
         }
@@ -1121,7 +1127,6 @@ private fun RunningScreen(
                     stringResource(R.string.add_now, state.prompt.labels(context)),
                     color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -1208,7 +1213,6 @@ private fun DoneScreen(onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
             stringResource(R.string.done_title),
             color = MaterialTheme.colorScheme.tertiary,
             style = MaterialTheme.typography.displayLarge,
-            fontWeight = FontWeight.SemiBold,
         )
         Text(stringResource(R.string.done_text), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(48.dp))
@@ -1219,7 +1223,7 @@ private fun DoneScreen(onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .height(72.dp),
         ) {
-            Text(stringResource(R.string.stop), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.stop), style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp))
         }
         Spacer(Modifier.height(24.dp))
         // Statt einer Voreinstellung: Wer abschrecken will, entscheidet das hier.
@@ -1259,7 +1263,6 @@ private fun FeedbackScreen(doneness: Doneness, onAnswer: (Int) -> Unit, modifier
         Text(
             stringResource(R.string.feedback_title),
             style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(8.dp))
         val buttonModifier = Modifier
