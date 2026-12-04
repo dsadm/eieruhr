@@ -5,6 +5,7 @@ package com.dsadm.eieruhr
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
@@ -317,6 +318,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     var deleteCandidate by remember { mutableStateOf<Profile?>(null) }
     var profiles by remember { mutableStateOf(FavoriteEgg.profiles(context)) }
     var showSaveProfile by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
     val activeProfile = profiles.firstOrNull { it.choice == choice }
 
     val boilingPoint = rememberBoilingPoint()
@@ -359,7 +361,8 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     val haptics = LocalHapticFeedback.current
     Column(modifier = modifier) {
         // Oberer Teil scrollt, falls er nicht passt; der Start-Knopf bleibt immer sichtbar.
-        // Ist Platz übrig, steht die Auswahl mittig zwischen Kochzeit und Start-Knopf.
+        // Die Auswahl steht unten über dem Start-Knopf, Ei und Kochzeit mittig im Platz darüber.
+        // Das Menü hängt fest in der Ecke und wandert nicht mit.
         BoxWithConstraints(Modifier.weight(1f)) {
             Column(
                 modifier = Modifier
@@ -367,6 +370,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                     .heightIn(min = maxHeight),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
+                Spacer(Modifier.height(0.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     ResultHeader(
                         donenesses = choice.donenesses,
@@ -374,17 +378,6 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         boilingPoint = boilingPoint.current,
                         onEditAltitude = { showAltitudeDialog = true },
                         corrections = corrections.filterKeys { it in learned },
-                        menu = {
-                            SetupMenu(
-                                onShowHelp = onShowHelp,
-                                onSaveProfile = if (activeProfile == null) ({ showSaveProfile = true }) else null,
-                                onWaitForBoil = ::waitForBoil,
-                                onResetCorrections = if (learned.isEmpty()) null else ({
-                                    learned.forEach { EggPrefs.resetCorrection(context, it) }
-                                    correctionVersion++
-                                }),
-                            )
-                        },
                     )
 
                     ProfileRow(
@@ -458,7 +451,18 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         onSelect = { update(choice.copy(startTemp = it)) },
                     )
                 }
-                Spacer(Modifier.height(0.dp))
+            }
+            Box(Modifier.align(Alignment.TopEnd)) {
+                SetupMenu(
+                    onShowHelp = onShowHelp,
+                    onSaveProfile = if (activeProfile == null) ({ showSaveProfile = true }) else null,
+                    onWaitForBoil = ::waitForBoil,
+                    onResetCorrections = if (learned.isEmpty()) null else ({
+                        learned.forEach { EggPrefs.resetCorrection(context, it) }
+                        correctionVersion++
+                    }),
+                    onShowAbout = { showAbout = true },
+                )
             }
         }
 
@@ -478,15 +482,20 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             ) {
                 Text(stringResource(R.string.open_settings))
             }
-        } else if (laterSteps.isNotEmpty()) {
-            // Nur bei mehreren Garstufen nötig: Welche Eier kommen zuerst ins Wasser?
-            Text(
-                stringResource(R.string.hint_first_eggs, firstEggs.labels(context)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
+        } else {
+            // Nur bei mehreren Garstufen nötig: Welche Eier kommen zuerst ins Wasser? Der Platz
+            // für zwei Zeilen bleibt immer frei, damit die Auswahl darüber beim Umschalten nicht springt.
+            val hint = if (laterSteps.isEmpty()) null else stringResource(R.string.hint_first_eggs, firstEggs.labels(context))
+            Crossfade(targetState = hint, label = "hinweis") { text ->
+                Text(
+                    text.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             Spacer(Modifier.height(8.dp))
         }
         Button(
@@ -588,6 +597,8 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
         )
     }
 
+    if (showAbout) AboutDialog(onDismiss = { showAbout = false })
+
     if (showSaveProfile) {
         var name by remember { mutableStateOf("") }
         AlertDialog(
@@ -631,13 +642,10 @@ private fun ResultHeader(
     onEditAltitude: () -> Unit,
     /** Nur die gewählten Garstufen mit einer gelernten Korrektur ungleich 0. */
     corrections: Map<Doneness, Int>,
-    menu: @Composable () -> Unit,
 ) {
     Box(Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Feste Höhe, damit beim Wechsel zwischen einem und mehreren Eiern nichts springt.
@@ -693,7 +701,6 @@ private fun ResultHeader(
                 )
             }
         }
-        Box(Modifier.align(Alignment.TopEnd)) { menu() }
     }
 }
 
@@ -775,6 +782,7 @@ private fun SetupMenu(
     onSaveProfile: (() -> Unit)?,
     onWaitForBoil: () -> Unit,
     onResetCorrections: (() -> Unit)?,
+    onShowAbout: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     IconButton(onClick = { expanded = true }) {
@@ -784,7 +792,12 @@ private fun SetupMenu(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = { expanded = false },
+        shape = MaterialTheme.shapes.large,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
         @Composable
         fun item(labelRes: Int, onClick: () -> Unit) = DropdownMenuItem(
             text = { Text(stringResource(labelRes)) },
@@ -797,7 +810,40 @@ private fun SetupMenu(
         onSaveProfile?.let { item(R.string.profile_add, it) }
         onResetCorrections?.let { item(R.string.correction_reset_menu, it) }
         item(R.string.boil_wait, onWaitForBoil)
+        item(R.string.about_menu, onShowAbout)
     }
+}
+
+/** Name, Version und wer die App gemacht hat. */
+@Composable
+private fun AboutDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val version = remember { context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+            .versionName.orEmpty() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { CookingEgg(Doneness.MEDIUM.targetCookedness, Modifier.size(56.dp)) },
+        title = { Text(stringResource(R.string.app_name)) },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.about_credit),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
+        },
+    )
 }
 
 @Composable

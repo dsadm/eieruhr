@@ -85,6 +85,10 @@
     <string name="boil_mic_failed">Das Mikrofon ist nicht verfügbar.</string>
     <string name="boil_start">Eier sind drin – Start</string>
     <string name="ok">OK</string>
+    <string name="about_menu">Info</string>
+    <string name="about_version">Version %1$s</string>
+    <!-- Signatur des Entwicklers, bewusst in jeder Sprache gleich. -->
+    <string name="about_credit">brought to you by\nthe one and only eggshaker</string>
 
     <string name="correction_learned">Gelernt: %1$s</string>
     <string name="correction_value">%1$s s</string>
