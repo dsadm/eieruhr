@@ -1,3 +1,4 @@
-• After restarting the phone, a timer no longer gets stuck without ringing
-• The widget no longer starts a silent timer when notifications are off
-• Internal clean-up for more reliability
+• New look: the running timer is now a sun clock like the app icon, with a red sector growing over time
+• The selected doneness, size and starting temperature stand out at a glance
+• The timer no longer jumps when the prompt to add the next egg appears
+• Colours match the app icon, in dark mode too

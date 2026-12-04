@@ -1,3 +1,4 @@
-• Nach einem Neustart des Handys bleibt kein Timer mehr hängen, der nie klingelt
-• Widget startet keinen stummen Timer mehr, wenn Benachrichtigungen aus sind
-• Interne Aufräumarbeiten für mehr Zuverlässigkeit
+• Neues Aussehen: Der laufende Timer ist jetzt eine Sonnenuhr wie im App-Symbol, ein roter Sektor wächst mit der Zeit
+• Die gewählte Garstufe, Größe und Starttemperatur sind auf einen Blick zu erkennen
+• Der Timer springt nicht mehr, wenn der Hinweis zum Dazugeben erscheint
+• Farben passend zum App-Symbol, auch im dunklen Modus
