@@ -98,7 +98,6 @@
     </plurals>
     <string name="about_tally_none">No eggs boiled yet. Time for the first!</string>
     <string name="about_favorite">Favorite: %1$s</string>
-    <string name="about_wink">No chickens were rushed in the making of this app.</string>
     <!-- Osterei im Info-Dialog: Antippen des Eis kocht es weiter. -->
     <string name="about_egg_hard">Now it’s hard-boiled. Happy?</string>
     <string name="about_egg_cook">Cook the egg some more</string>

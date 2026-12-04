@@ -19,6 +19,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -914,9 +915,9 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                     }
                 }
                 Seal("dsadm")
-                Crossfade(targetState = doneness == Doneness.HARD, label = "zwinkern") { hard ->
+                AnimatedVisibility(visible = doneness == Doneness.HARD, label = "osterei") {
                     Text(
-                        stringResource(if (hard) R.string.about_egg_hard else R.string.about_wink),
+                        stringResource(R.string.about_egg_hard),
                         style = MaterialTheme.typography.bodySmall,
                         fontStyle = FontStyle.Italic,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
