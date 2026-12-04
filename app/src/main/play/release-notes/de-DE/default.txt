@@ -1,3 +1,5 @@
 • Die Eier sind jetzt im Manga-Stil gezeichnet: Tuschekontur, Rasterpunkte und ein glänzender Dotter
-• Ei und Kochzeit stehen mittig, und die Auswahl springt nicht mehr, wenn du mehrere Garstufen wählst
-• Neu im Menü: „Info“ mit Version, Lizenz und deiner eigenen Eier-Bilanz
+• Titel und Kochzeit in neuer Schrift, die Anleitung ist übersichtlicher gesetzt
+• Ei und Kochzeit stehen mittig, und die Auswahl springt nicht mehr bei mehreren Garstufen
+• Gramm schlägt wieder das Gewicht der gewählten Größe vor
+• Neu im Menü: „Info“ mit Version, Lizenz, Quellcode-Link und deiner Eier-Bilanz
