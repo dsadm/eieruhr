@@ -10,7 +10,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 
 | Einstellen | Mehrere Garstufen | Laufender Timer |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/einstellen.png" width="250" alt="Einstellbildschirm mit berechneter Kochzeit von 6:20 für ein wachsweiches Ei"> | <img src="docs/screenshots/mehrere-garstufen.png" width="250" alt="Gestaffelter Ablauf für harte, wachsweiche und weiche Eier in einem Topf"> | <img src="docs/screenshots/timer.png" width="250" alt="Laufender Countdown als rote Sonnenuhr mit animiertem Ei und Hinweis auf die nächste Zugabe"> |
+| <img src="docs/screenshots/einstellen.png" width="250" alt="Einstellbildschirm mit berechneter Kochzeit von 6:20 für ein wachsweiches Ei"> | <img src="docs/screenshots/mehrere-garstufen.png" width="250" alt="Gestaffelter Ablauf für harte, wachsweiche und weiche Eier in einem Topf"> | <img src="docs/screenshots/timer.png" width="250" alt="Laufender Countdown als rote Sonnenuhr mit gezeichnetem Ei im Manga-Stil und Hinweis auf die nächste Zugabe"> |
 
 ## Funktionen
 
@@ -127,7 +127,7 @@ Der Code liegt unter [app/src/main/java/com/dsadm/eieruhr](app/src/main/java/com
 | `timer`  | Timer-Zustand, Alarme und Benachrichtigungen                  |
 | `boil`   | Siede-Erkennung über das Mikrofon                             |
 | `data`   | Lieblingsei, Profile, gespeicherte Einstellungen und gelernte Korrekturen |
-| `ui`     | Wartebildschirm der Siede-Erkennung, das animierte Ei und der Siedepunkt aus Barometer oder Höhe |
+| `ui`     | Wartebildschirm der Siede-Erkennung, das gezeichnete Ei im Manga-Stil und der Siedepunkt aus Barometer oder Höhe |
 | `tile`   | Kachel für die Schnelleinstellungen                           |
 | `widget` | Startbildschirm-Widget                                        |
 
