@@ -1,4 +1,3 @@
-• Neues Aussehen: Der laufende Timer ist jetzt eine Sonnenuhr wie im App-Symbol, ein roter Sektor wächst mit der Zeit
-• Die gewählte Garstufe, Größe und Starttemperatur sind auf einen Blick zu erkennen
-• Der Timer springt nicht mehr, wenn der Hinweis zum Dazugeben erscheint
-• Farben passend zum App-Symbol, auch im dunklen Modus
+• Die Eier sind jetzt im Manga-Stil gezeichnet: Tuschekontur, Rasterpunkte und ein glänzender Dotter
+• Ei und Kochzeit stehen mittig, und die Auswahl springt nicht mehr, wenn du mehrere Garstufen wählst
+• Das Menü hat runde Ecken und einen neuen Eintrag „Info“ mit Version und Entwickler
