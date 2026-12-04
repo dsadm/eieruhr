@@ -24,8 +24,9 @@ SCHNELL GESTARTET
 AUSSERDEM
 • Abschreck-Timer direkt beim Alarm: 30 Sekunden, 1 Minute oder 2 Minuten antippen, auch in der Benachrichtigung
 • Anleitung in der App, mit Tipps zum Schälen
+• Deine Eier-Bilanz: wie oft du schon gekocht hast und welche Garstufe am liebsten
 • Deutsch und Englisch
 • Experimentell: Die App hört über das Mikrofon, wann das Wasser kocht. Die Erkennung ist nicht an echten Töpfen kalibriert und kann danebenliegen; der Timer lässt sich immer von Hand starten.
 
 DEINE DATEN BLEIBEN BEI DIR
-Keine Werbung, kein Konto, kein Internetzugriff. Das Mikrofon wird nur für die Siede-Erkennung gebraucht, und nur wenn du sie einschaltest. Dabei wird nichts aufgezeichnet, die App misst nur die Lautstärke.
+Keine Werbung, kein Konto, kein Internetzugriff. Der Quellcode ist offen auf GitHub (MIT-Lizenz). Das Mikrofon wird nur für die Siede-Erkennung gebraucht, und nur wenn du sie einschaltest. Dabei wird nichts aufgezeichnet, die App misst nur die Lautstärke.

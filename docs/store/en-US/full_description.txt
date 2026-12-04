@@ -24,8 +24,9 @@ QUICK TO START
 ALSO INCLUDED
 • Cooling timer right from the alarm: tap 30 seconds, 1 minute or 2 minutes, also in the notification
 • Built-in manual with peeling tips
+• Your egg tally: how often you have cooked and your favourite doneness
 • English and German
 • Experimental: the app listens through the microphone for the water to boil. The detection has not been calibrated on real pots and can miss; you can always start the timer by hand.
 
 YOUR DATA STAYS WITH YOU
-No ads, no account, no internet access. The microphone is used only for boil detection, and only when you turn it on. Nothing is recorded; the app only measures loudness.
+No ads, no account, no internet access. The source code is open on GitHub (MIT License). The microphone is used only for boil detection, and only when you turn it on. Nothing is recorded; the app only measures loudness.
