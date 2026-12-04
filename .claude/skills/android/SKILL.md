@@ -143,7 +143,24 @@ JSON selbst. Die Datei nur weiterreichen, nie lesen oder ausgeben.
 - `gradle publishReleaseListing` lädt Texte und Bilder aus `docs/store` hoch;
   das geht nach Googles Prüfung live, ist also kein Entwurf.
 
-Einen Entwurf freigeben kann nur der Mensch in der Play Console.
+Freigeben (ausrollen) tut der Mensch in der Play Console. Nur wenn er es
+ausdrücklich verlangt, geht es per API mit `--release-status completed`.
+
+**Ein Release kommt nur auf einem Weg in einen Track.** Vor dem Hochladen oder
+Weiterschieben nachsehen, was im Ziel-Track liegt. Steht dieselbe versionCode
+dort schon (ausgerollt, oder schon als Entwurf), nichts tun. Sonst landet neben
+dem ausgerollten Release ein Entwurf derselben Version. Den kann die Console
+nicht einführen und meldet beim Track einen Fehler. Das ist bei 0.3 passiert:
+`promoteReleaseArtifact` hatte einen Entwurf in alpha angelegt, und der Mensch
+hatte 0.3 zusätzlich in der Console dorthin übertragen. Einen solchen Entwurf
+entfernt nur ein API-Aufruf: in einer Bearbeitung (`edits`) den Track mit allen
+Releases außer dem Entwurf neu setzen (`tracks.update`), dann `commit`.
+
+Wenn Updates nur langsam ankommen: Der geschlossene Test geht durch Googles
+Prüfung (Stunden bis Tage), der interne nicht. Aus der GitHub-APK installierte
+Apps aktualisiert der Play Store oft nicht automatisch, weil er nicht als
+Installationsquelle eingetragen ist. Tester bekommen nur Tracks, für die sie
+sich angemeldet haben (Opt-in-Link).
 
 **GitHub-Release:** Die APK dafür ist die von Play signierte Universal-APK,
 nicht der eigene Release-Build; nur sie lässt sich über die Play-Version
