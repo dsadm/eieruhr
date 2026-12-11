@@ -1,6 +1,8 @@
 package com.dsadm.eieruhr.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MultiChoiceSegmentedButtonRowScope
 import androidx.compose.material3.SegmentedButton
@@ -9,6 +11,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRowScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -27,9 +30,17 @@ import androidx.compose.ui.unit.dp
  * Material legt gewählte Segmente selbst nach oben (zIndex), daher wird der dicke
  * Rand nicht vom überlappenden Nachbarn verdeckt. Die Breite kommt aus
  * `weight(1f)` der Reihe, fette Schrift ändert also keine Segmentgröße.
+ *
+ * Bei großer Schrift- oder Anzeigegröße passt „Wachsweich“ oder „Gramm“ nicht mehr in
+ * ein Segment. Die Beschriftung schrumpft dann schrittweise bis [MinLabelSize], statt
+ * abgeschnitten zu werden. Die Untergrenze steht in dp, weil eine sp-Grenze mit der
+ * Schriftgröße mitwüchse und bei 200 % selbst schon zu breit wäre. Der Innenabstand ist
+ * schmaler als Materials 12 dp.
  */
 
 private val SelectedBorderWidth = 2.dp
+private val MinLabelSize = 10.dp
+private val SegmentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
 
 @Composable
 private fun segmentColors(): SegmentedButtonColors {
@@ -55,6 +66,10 @@ private fun SegmentLabel(text: String, selected: Boolean) {
         text,
         maxLines = 1,
         fontWeight = if (selected) FontWeight.Bold else null,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = with(LocalDensity.current) { MinLabelSize.toSp() },
+            maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+        ),
     )
 }
 
@@ -74,6 +89,7 @@ fun SingleChoiceSegmentedButtonRowScope.EggSegment(
         colors = segmentColors(),
         border = segmentBorder(selected),
         icon = {},
+        contentPadding = SegmentPadding,
     ) {
         SegmentLabel(label, selected)
     }
@@ -95,6 +111,7 @@ fun MultiChoiceSegmentedButtonRowScope.EggSegment(
         colors = segmentColors(),
         border = segmentBorder(checked),
         icon = {},
+        contentPadding = SegmentPadding,
     ) {
         SegmentLabel(label, checked)
     }

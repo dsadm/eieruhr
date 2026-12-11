@@ -104,6 +104,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -296,8 +297,8 @@ private fun timerNumberStyle(): TextStyle = MaterialTheme.typography.displayLarg
 )
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier = modifier, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 // ───────────────────────── Einstellen ─────────────────────────
@@ -403,12 +404,19 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Bei wenig Platz endet der Hinweis mit „…“, statt umzubrechen.
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            SectionLabel(stringResource(R.string.section_doneness))
+                            SectionLabel(stringResource(R.string.section_doneness), Modifier.alignByBaseline())
                             Text(
                                 stringResource(R.string.doneness_multi_hint),
+                                modifier = Modifier
+                                    .alignByBaseline()
+                                    .weight(1f, fill = false)
+                                    .padding(start = 12.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         MultiChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
