@@ -1,5 +1,1 @@
-• The eggs are now drawn in a manga style: ink outlines, screentone and a glossy yolk
-• Titles and cooking time in a new typeface, and a clearer manual
-• Egg and cooking time sit centred, and the choices no longer jump when you pick several levels
-• Grams suggests the weight of the chosen size again
-• New in the menu: “About” with version, license, source code link and your egg tally
+• With a large font or display size, the doneness, size and start temperature buttons are no longer cut off: long words shrink a little to fit

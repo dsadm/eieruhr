@@ -1,5 +1,1 @@
-• Die Eier sind jetzt im Manga-Stil gezeichnet: Tuschekontur, Rasterpunkte und ein glänzender Dotter
-• Titel und Kochzeit in neuer Schrift, die Anleitung ist übersichtlicher gesetzt
-• Ei und Kochzeit stehen mittig, und die Auswahl springt nicht mehr bei mehreren Garstufen
-• Gramm schlägt wieder das Gewicht der gewählten Größe vor
-• Neu im Menü: „Info“ mit Version, Lizenz, Quellcode-Link und deiner Eier-Bilanz
+• Bei großer Schrift oder Anzeigegröße werden Garstufe, Größe und Starttemperatur nicht mehr abgeschnitten: Lange Wörter wie „Wachsweich“ oder „Gramm“ werden etwas kleiner gesetzt
