@@ -1,4 +1,2 @@
-• The app now asks “How was the last egg?” the next time you open it, once you have eaten it, even if you stopped the alarm in the notification
-• A double tap when cooling no longer cancels the timer
-• “1 min” and “2 min” stay readable with very large text
-• While waiting for the boil, the app says which eggs go in first if you picked several levels
+• The info page has a new design: the eggs you have cooked appear as tally marks, and the egg at the top cooks further when you tap it
+• If you like, you can treat me to an egg there. It is voluntary, the app stays free and nothing gets unlocked

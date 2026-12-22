@@ -1,4 +1,2 @@
-• „Wie war das letzte Ei?“ fragt die App jetzt erst beim nächsten Öffnen, wenn du es schon gegessen hast, auch nach „Stopp“ in der Benachrichtigung
-• Ein Doppeltipp beim Abschrecken bricht den Timer nicht mehr ab
-• „1 min“ und „2 min“ sind auch bei sehr großer Schrift ganz zu lesen
-• Beim Warten aufs Kochen steht bei mehreren Garstufen, welche Eier zuerst ins Wasser kommen
+• Die Info-Seite ist neu gestaltet: Deine gekochten Eier stehen dort als Strichliste, und das Ei oben kocht beim Antippen weiter
+• Wer mag, kann mir dort freiwillig ein Ei spendieren. Die App bleibt kostenlos, und es wird nichts freigeschaltet
