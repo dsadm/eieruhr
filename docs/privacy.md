@@ -51,6 +51,10 @@ Es gibt keine. Die App enthält keine Werbe-, Analyse- oder sonstigen Bibliothek
 
 Wenn du die App über Google Play lädst, verarbeitet Google dabei Daten nach seiner eigenen Datenschutzerklärung. Darauf hat der Entwickler keinen Einfluss.
 
+## Freiwilliges Trinkgeld über PayPal
+
+Auf der Info-Seite kannst du dem Entwickler freiwillig ein Trinkgeld geben. Ein Tipp öffnet PayPal in deinem Browser; die App übergibt dabei nur den gewählten Betrag. Die Zahlung läuft allein über PayPal und unterliegt dessen Datenschutzerklärung. Der Entwickler sieht danach in seinem PayPal-Konto, was PayPal ihm zu der Zahlung anzeigt, zum Beispiel deinen Namen, deine E-Mail-Adresse, den Betrag und deine Nachricht. Die App selbst erfährt nicht, ob du etwas gegeben hast.
+
 ## Daten löschen
 
 Alle gespeicherten Daten verschwinden, wenn du die App deinstallierst oder in den Android-Einstellungen unter „Apps“ → „Eieruhr“ → „Speicher“ die Daten löschst.
@@ -115,6 +119,10 @@ If you have turned on device backup in Android, Android may include the app's se
 There is none. The app contains no advertising, analytics or other third-party libraries that transmit data.
 
 When you download the app from Google Play, Google processes data under its own privacy policy. The developer has no influence over that.
+
+## Voluntary tips through PayPal
+
+On the About page you can give the developer a voluntary tip. Tapping an entry opens PayPal in your browser; the app only passes on the amount you chose. The payment is handled by PayPal alone and is subject to PayPal's privacy policy. Afterwards the developer sees in their PayPal account what PayPal shows about the payment, for example your name, your email address, the amount and your message. The app itself never learns whether you gave anything.
 
 ## Deleting your data
 

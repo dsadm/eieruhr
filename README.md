@@ -23,7 +23,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 - **Schnellstart** ohne die App zu öffnen: Kachel in den Schnelleinstellungen, Startbildschirm-Widget und App-Shortcuts für jede Garstufe.
 - **Countdown in der Statusleiste** über die Live Updates von Android 16.
 - **Anleitung in der App** über das Menü oben rechts, mit Tipps zum Schälen.
-- **Info** im selben Menü: Version, Lizenz, Link zum Quellcode auf GitHub und die eigene Eier-Bilanz, also wie oft die Eieruhr bis zum Ende lief und welche Garstufe am häufigsten.
+- **Info** im selben Menü: Version, Lizenz, Link zum Quellcode auf GitHub und die eigene Eier-Bilanz als Strichliste, also wie oft die Eieruhr bis zum Ende lief und welche Garstufe am häufigsten. Wer mag, spendiert dort über PayPal ein Ei; freigeschaltet wird dafür nichts.
 - **Siede-Erkennung (experimentell):** Die App hört über das Mikrofon, wann das Wasser kocht. Siehe [Einschränkungen](#einschränkungen).
 
 ## Installieren
@@ -128,7 +128,7 @@ Der Code liegt unter [app/src/main/java/com/dsadm/eieruhr](app/src/main/java/com
 | `timer`  | Timer-Zustand, Alarme und Benachrichtigungen                  |
 | `boil`   | Siede-Erkennung über das Mikrofon                             |
 | `data`   | Lieblingsei, Profile, gespeicherte Einstellungen und gelernte Korrekturen |
-| `ui`     | Wartebildschirm der Siede-Erkennung, das gezeichnete Ei im Manga-Stil und der Siedepunkt aus Barometer oder Höhe |
+| `ui`     | Wartebildschirm der Siede-Erkennung, Anleitung, Info-Seite, das gezeichnete Ei im Manga-Stil und der Siedepunkt aus Barometer oder Höhe |
 | `tile`   | Kachel für die Schnelleinstellungen                           |
 | `widget` | Startbildschirm-Widget                                        |
 

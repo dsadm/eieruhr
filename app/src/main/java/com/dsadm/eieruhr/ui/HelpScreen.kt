@@ -52,19 +52,7 @@ private val HelpSections = listOf(
 fun HelpScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
     BackHandler(onBack = onClose)
     Column(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.help_title),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            TextButton(onClick = onClose) {
-                Text(stringResource(R.string.help_close), style = MaterialTheme.typography.titleMedium)
-            }
-        }
+        ScreenHeader(stringResource(R.string.help_title), onClose)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -100,6 +88,21 @@ fun HelpScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
+        }
+    }
+}
+
+/** Titel links, „Schließen“ rechts; für Anleitung und Info. */
+@Composable
+internal fun ScreenHeader(title: String, onClose: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        TextButton(onClick = onClose) {
+            Text(stringResource(R.string.help_close), style = MaterialTheme.typography.titleMedium)
         }
     }
 }

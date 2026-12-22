@@ -5,7 +5,6 @@ package com.dsadm.eieruhr
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
@@ -19,7 +18,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -33,15 +31,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import com.dsadm.eieruhr.ui.Paper
-import com.dsadm.eieruhr.ui.Vermilion
-import com.dsadm.eieruhr.ui.Voice
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -93,14 +82,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -129,6 +116,7 @@ import com.dsadm.eieruhr.timer.QuickStart
 import com.dsadm.eieruhr.timer.QuickStartResult
 import com.dsadm.eieruhr.timer.TimerController
 import com.dsadm.eieruhr.timer.TimerState
+import com.dsadm.eieruhr.ui.AboutScreen
 import com.dsadm.eieruhr.ui.BoilWatchScreen
 import com.dsadm.eieruhr.ui.CookingEgg
 import com.dsadm.eieruhr.ui.EggSegment
@@ -201,10 +189,15 @@ private fun EieruhrApp() {
     // Siede-Erkennung: Wartebildschirm vor dem eigentlichen Timer.
     var boilWatch by rememberSaveable { mutableStateOf(false) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     // Beim Öffnen der App fragen wir nach dem letzten Ei, nicht schon beim Alarm: Da ist es noch zu.
-    // Wer gerade aufs Kochen wartet oder die Anleitung liest, wird nicht unterbrochen.
+    // Wer gerade aufs Kochen wartet oder die Anleitung oder Info liest, wird nicht unterbrochen.
     fun dueFeedback(): Doneness? =
-        if (TimerController.state.value == TimerState.Idle && !boilWatch && !showHelp) EggPrefs.dueFeedback(context) else null
+        if (TimerController.state.value == TimerState.Idle && !boilWatch && !showHelp && !showAbout) {
+            EggPrefs.dueFeedback(context)
+        } else {
+            null
+        }
     var feedbackFor by remember { mutableStateOf(dueFeedback()) }
     LifecycleStartEffect(Unit) {
         feedbackFor = dueFeedback()
@@ -220,6 +213,7 @@ private fun EieruhrApp() {
             feedbackFor = null
             boilWatch = false
             showHelp = false
+            showAbout = false
         }
     }
     val screen = when (state) {
@@ -227,6 +221,7 @@ private fun EieruhrApp() {
             feedbackFor != null -> Screen.FEEDBACK
             boilWatch -> Screen.BOIL_WATCH
             showHelp -> Screen.HELP
+            showAbout -> Screen.ABOUT
             else -> Screen.SETUP
         }
         is TimerState.Running -> Screen.RUNNING
@@ -249,9 +244,11 @@ private fun EieruhrApp() {
                 Screen.SETUP -> SetupScreen(
                     onWaitForBoil = { boilWatch = true },
                     onShowHelp = { showHelp = true },
+                    onShowAbout = { showAbout = true },
                     modifier = modifier,
                 )
                 Screen.HELP -> HelpScreen(onClose = { showHelp = false }, modifier = modifier)
+                Screen.ABOUT -> AboutScreen(onClose = { showAbout = false }, modifier = modifier)
                 Screen.FEEDBACK -> {
                     // Während des Ausblendens ist die Rückfrage schon beantwortet: Wert festhalten.
                     val doneness = remember { feedbackFor }
@@ -296,7 +293,7 @@ private fun EieruhrApp() {
     }
 }
 
-private enum class Screen { SETUP, HELP, FEEDBACK, BOIL_WATCH, RUNNING, DONE }
+private enum class Screen { SETUP, HELP, ABOUT, FEEDBACK, BOIL_WATCH, RUNNING, DONE }
 
 /** Große Zeitanzeige mit gleich breiten Ziffern, damit beim Herunterzählen nichts springt. */
 @Composable
@@ -312,7 +309,12 @@ private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 // ───────────────────────── Einstellen ─────────────────────────
 
 @Composable
-private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modifier: Modifier = Modifier) {
+private fun SetupScreen(
+    onWaitForBoil: () -> Unit,
+    onShowHelp: () -> Unit,
+    onShowAbout: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     var choice by remember { mutableStateOf(FavoriteEgg.load(context)) }
     // Jede Änderung wird gleich das neue Lieblingsei.
@@ -336,7 +338,6 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
     var deleteCandidate by remember { mutableStateOf<Profile?>(null) }
     var profiles by remember { mutableStateOf(FavoriteEgg.profiles(context)) }
     var showSaveProfile by remember { mutableStateOf(false) }
-    var showAbout by remember { mutableStateOf(false) }
     val activeProfile = profiles.firstOrNull { it.choice == choice }
 
     val boilingPoint = rememberBoilingPoint()
@@ -486,7 +487,7 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
                         learned.forEach { EggPrefs.resetCorrection(context, it) }
                         correctionVersion++
                     }),
-                    onShowAbout = { showAbout = true },
+                    onShowAbout = onShowAbout,
                 )
             }
         }
@@ -620,8 +621,6 @@ private fun SetupScreen(onWaitForBoil: () -> Unit, onShowHelp: () -> Unit, modif
             onDismiss = { showWeightDialog = false },
         )
     }
-
-    if (showAbout) AboutDialog(onDismiss = { showAbout = false })
 
     if (showSaveProfile) {
         var name by remember { mutableStateOf("") }
@@ -836,124 +835,6 @@ private fun SetupMenu(
         item(R.string.boil_wait, onWaitForBoil)
         item(R.string.about_menu, onShowAbout)
     }
-}
-
-/** Roter Namensstempel, wie ihn Holzschnitte tragen und wie das kleine rote Quadrat im App-Symbol. */
-@Composable
-private fun Seal(name: String) {
-    val shape = RoundedCornerShape(4.dp)
-    Box(
-        modifier = Modifier
-            .rotate(-4f)
-            .background(Vermilion, shape)
-            .padding(3.dp)
-            .border(1.5.dp, Paper, RoundedCornerShape(2.dp))
-            .padding(horizontal = 12.dp, vertical = 2.dp),
-    ) {
-        Text(
-            name,
-            color = Paper,
-            fontFamily = Voice,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
-}
-
-/** Name, Version, wer die App gemacht hat, und die eigene Eier-Bilanz. */
-@Composable
-private fun AboutDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
-    // Osterei: Antippen kocht das Ei eine Stufe weiter; nach "hart" geht es wieder bei "weich" los.
-    var stage by remember { mutableIntStateOf(Doneness.MEDIUM.ordinal) }
-    val doneness = Doneness.entries[stage]
-    val cooked by animateFloatAsState(doneness.targetCookedness, tween(600), label = "osterei")
-    val tally = remember { EggPrefs.tally(context) }
-    val version = remember { context.packageManager
-            .getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
-            .versionName.orEmpty() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            CookingEgg(
-                cookedness = cooked,
-                modifier = Modifier
-                    .size(56.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClickLabel = stringResource(R.string.about_egg_cook),
-                    ) {
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        stage = (stage + 1) % Doneness.entries.size
-                    },
-            )
-        },
-        title = { Text(stringResource(R.string.app_name)) },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.about_version, version), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.about_developer), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        stringResource(R.string.about_license),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    // Öffnet den Browser; die App selbst geht dafür nicht ins Netz.
-                    val uriHandler = LocalUriHandler.current
-                    val sourceUrl = stringResource(R.string.about_source_url)
-                    TextButton(onClick = { uriHandler.openUri(sourceUrl) }) {
-                        Text(stringResource(R.string.about_source), style = MaterialTheme.typography.labelLarge)
-                    }
-                    Text(
-                        stringResource(R.string.about_promise),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        if (tally.runs == 0) {
-                            stringResource(R.string.about_tally_none)
-                        } else {
-                            pluralStringResource(R.plurals.about_tally, tally.runs, tally.runs)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                    tally.favorite?.let {
-                        Text(
-                            stringResource(R.string.about_favorite, stringResource(it.labelRes)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-                Seal("dsadm")
-                AnimatedVisibility(visible = doneness == Doneness.HARD, label = "osterei") {
-                    Text(
-                        stringResource(R.string.about_egg_hard),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontStyle = FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
-        },
-    )
 }
 
 @Composable
