@@ -17,7 +17,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Sie folgt der Sprache des Ger�
 - **Berechnete Kochzeit** für weich, wachsweich und hart, abhängig von der Gewichtsklasse (S bis XL) oder dem selbst gewogenen Gewicht und davon, ob das Ei aus dem Kühlschrank oder aus dem Zimmer kommt.
 - **Siedepunkt per Barometer:** Hat das Gerät einen Drucksensor, rechnet die App mit dem Siedepunkt beim aktuellen Luftdruck. In der Höhe kocht Wasser kühler, und die Eier brauchen länger. Ohne Sensor lässt sich die Höhe des Orts eingeben; ohne Angabe gelten 100 °C.
 - **Mehrere Garstufen in einem Topf:** Die App staffelt die Eier so, dass alle gleichzeitig fertig sind, und meldet sich, wenn die nächsten ins Wasser müssen.
-- **Lernt dazu:** Nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war, und verschiebt die Zeit für diese Garstufe um 15 Sekunden.
+- **Lernt dazu:** Beim nächsten Öffnen nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war, und verschiebt die Zeit für diese Garstufe um 15 Sekunden.
 - **Profile** für wiederkehrende Kombinationen aus Garstufe, Größe und Starttemperatur.
 - **Abschreck-Timer** direkt vom Alarm aus: 30 s, 1 min oder 2 min antippen statt „Stopp“.
 - **Schnellstart** ohne die App zu öffnen: Kachel in den Schnelleinstellungen, Startbildschirm-Widget und App-Shortcuts für jede Garstufe.

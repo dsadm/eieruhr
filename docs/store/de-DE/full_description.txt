@@ -12,7 +12,7 @@ MEHRERE GARSTUFEN IN EINEM TOPF
 Einer mag sein Ei weich, die andere hart? Wähle mehrere Garstufen. Die App sagt dir, wann welche Eier ins Wasser müssen, damit alle gleichzeitig fertig sind.
 
 LERNT DEINEN GESCHMACK
-Nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war. Beim nächsten Mal ist die Zeit für diese Garstufe um 15 Sekunden angepasst.
+Beim nächsten Öffnen nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war. Die Zeit für diese Garstufe wird dann um 15 Sekunden angepasst.
 
 SCHNELL GESTARTET
 • Profile für deine üblichen Kombinationen

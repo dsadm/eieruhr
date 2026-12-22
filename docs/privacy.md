@@ -2,7 +2,7 @@
 
 [English version below](#privacy-policy-for-the-egg-timer-app)
 
-Stand: 29. November 2026
+Stand: 22. Dezember 2026
 
 ## Kurz gesagt
 
@@ -15,10 +15,14 @@ E-Mail: david.schwarting@gmail.com
 
 ## Was die App auf deinem Gerät speichert
 
-- deine Auswahl: Garstufen, Eigröße, Starttemperatur und Dauer des Abschreck-Timers
+- deine Auswahl: Garstufen, Eigröße oder Gewicht, Starttemperatur und Dauer des Abschreck-Timers
 - deine Profile mit den Namen, die du ihnen gibst
 - die gelernte Zeitkorrektur je Garstufe
 - den zuletzt berechneten Siedepunkt
+- die Höhe deines Orts, wenn du sie eingibst
+- deine Eier-Bilanz: wie oft der Timer bis zum Ende lief und mit welchen Garstufen
+- Garstufe und Uhrzeit des letzten Kochens, bis du die Rückfrage dazu beantwortest
+- ob die App schon nach der Benachrichtigungs-Erlaubnis gefragt hat
 - den Stand eines laufenden Timers
 
 Diese Daten liegen im privaten Speicher der App. Der Entwickler hat keinen Zugriff darauf, und die App gibt sie an niemanden weiter.
@@ -63,7 +67,7 @@ Schreib an die oben genannte E-Mail-Adresse.
 
 # Privacy policy for the “Egg Timer” app
 
-As of 29 November 2026
+As of 22 December 2026
 
 ## In short
 
@@ -76,10 +80,14 @@ Email: david.schwarting@gmail.com
 
 ## What the app stores on your device
 
-- your selection: doneness levels, egg size, start temperature and the length of the cooling timer
+- your selection: doneness levels, egg size or weight, start temperature and the length of the cooling timer
 - your profiles, with the names you give them
 - the learned time correction for each doneness
 - the most recently calculated boiling point
+- the altitude of your location, if you enter it
+- your egg tally: how often the timer ran to the end and with which doneness levels
+- the doneness and time of your last cooking, until you answer the question about it
+- whether the app has already asked for permission to send notifications
 - the state of a running timer
 
 This data sits in the app's private storage. The developer has no access to it, and the app shares it with no one.

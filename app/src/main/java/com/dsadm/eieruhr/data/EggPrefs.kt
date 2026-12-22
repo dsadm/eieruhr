@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import com.dsadm.eieruhr.domain.CookingTally
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.domain.EggCalculator
+import com.dsadm.eieruhr.domain.PendingFeedback
 import com.dsadm.eieruhr.widget.EggWidgetProvider
 
 /** Einstellungen neben dem [FavoriteEgg]: Siedepunkt, Höhe, gelernte Korrekturen und Merker rund um den Timer. */
@@ -115,13 +116,31 @@ object EggPrefs {
         )
     }
 
-    /** Zählt den zuletzt gestarteten Lauf in die Bilanz, genau einmal. */
+    /** Garstufe, nach der die App jetzt fragen soll; null, wenn nichts offen ist oder es noch zu früh ist. */
+    fun dueFeedback(context: Context): Doneness? {
+        val prefs = prefs(context)
+        val doneness = prefs.getString("feedbackDoneness", null)
+            ?.let { name -> Doneness.entries.firstOrNull { it.name == name } } ?: return null
+        return PendingFeedback(doneness, prefs.getLong("feedbackCookedAt", 0))
+            .takeIf { it.isDue(System.currentTimeMillis()) }?.doneness
+    }
+
+    /** Die Rückfrage ist beantwortet oder übersprungen. */
+    fun clearFeedback(context: Context) {
+        prefs(context).edit().remove("feedbackDoneness").remove("feedbackCookedAt").apply()
+    }
+
+    /** Zählt den zuletzt gestarteten Lauf in die Bilanz, genau einmal, und merkt die Rückfrage dazu vor. */
     fun countCooked(context: Context) {
         val updated = tally(context).plus(lastRunDonenesses(context))
+        // Bei mehreren Garstufen wäre unklar, welche gemeint ist: dann null und keine Rückfrage.
+        val feedback = lastRunDoneness(context)
         prefs(context).edit().apply {
             putInt("tallyRuns", updated.runs)
             updated.byDoneness.forEach { (doneness, count) -> putInt("tally_${doneness.name}", count) }
             remove("lastRunDonenesses")
+            putString("feedbackDoneness", feedback?.name)
+            putLong("feedbackCookedAt", System.currentTimeMillis())
         }.apply()
     }
 }

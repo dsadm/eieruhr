@@ -199,12 +199,16 @@ object Notifications {
 
     fun cancelQuenchDone(context: Context) = manager(context).cancel(ID_QUENCH_DONE)
 
-    /** Siede-Erkennung hat angeschlagen: klingelt, bis bestätigt oder der Timer gestartet wird. */
-    fun showBoiling(context: Context) {
+    /**
+     * Siede-Erkennung hat angeschlagen: klingelt, bis bestätigt oder der Timer gestartet wird.
+     * [hint] sagt bei mehreren Garstufen, welche Eier zuerst ins Wasser kommen.
+     */
+    fun showBoiling(context: Context, hint: String?) {
         ensureChannels(context)
         val notification = Notification.Builder(context, CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_egg)
             .setContentTitle(context.getString(R.string.boil_detected))
+            .setContentText(hint)
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)

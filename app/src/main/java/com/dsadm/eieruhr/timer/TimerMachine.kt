@@ -163,6 +163,8 @@ object TimerMachine {
     }
 
     private fun stopRinging(state: TimerState, quenchSeconds: Int, now: Long): Transition {
+        // Verspäteter zweiter Tipp: Es klingelt nicht mehr, der laufende Timer bleibt unberührt.
+        if (state is TimerState.Running) return Transition(state, listOf(TimerEffect.StopRing))
         val quenchMillis = quenchSeconds * 1000L
         if (state != TimerState.Ringing || quenchMillis <= 0) {
             return Transition(TimerState.Idle, listOf(TimerEffect.StopRing))

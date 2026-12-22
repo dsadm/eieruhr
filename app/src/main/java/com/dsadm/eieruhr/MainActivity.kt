@@ -45,6 +45,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -108,6 +109,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dsadm.eieruhr.boil.BoilListener
 import com.dsadm.eieruhr.data.EggPrefs
@@ -130,6 +132,8 @@ import com.dsadm.eieruhr.timer.TimerState
 import com.dsadm.eieruhr.ui.BoilWatchScreen
 import com.dsadm.eieruhr.ui.CookingEgg
 import com.dsadm.eieruhr.ui.EggSegment
+import com.dsadm.eieruhr.ui.FittingLabel
+import com.dsadm.eieruhr.ui.ignoreTouchesAfterChange
 import com.dsadm.eieruhr.ui.EieruhrTheme
 import com.dsadm.eieruhr.ui.HelpScreen
 import com.dsadm.eieruhr.ui.SunClock
@@ -194,11 +198,18 @@ class MainActivity : ComponentActivity() {
 private fun EieruhrApp() {
     val context = LocalContext.current
     val state by TimerController.state.collectAsStateWithLifecycle()
-    // Nach "Stopp" in der App fragen wir einmal nach, wie das Ei geworden ist.
-    var askFeedback by rememberSaveable { mutableStateOf(false) }
     // Siede-Erkennung: Wartebildschirm vor dem eigentlichen Timer.
     var boilWatch by rememberSaveable { mutableStateOf(false) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
+    // Beim Öffnen der App fragen wir nach dem letzten Ei, nicht schon beim Alarm: Da ist es noch zu.
+    // Wer gerade aufs Kochen wartet oder die Anleitung liest, wird nicht unterbrochen.
+    fun dueFeedback(): Doneness? =
+        if (TimerController.state.value == TimerState.Idle && !boilWatch && !showHelp) EggPrefs.dueFeedback(context) else null
+    var feedbackFor by remember { mutableStateOf(dueFeedback()) }
+    LifecycleStartEffect(Unit) {
+        feedbackFor = dueFeedback()
+        onStopOrDispose { }
+    }
     // Letzter laufender Zustand, damit der Timer-Bildschirm beim Ausblenden noch etwas zeigen kann.
     val lastRunning = remember { arrayOfNulls<TimerState.Running>(1) }
     (state as? TimerState.Running)?.let { lastRunning[0] = it }
@@ -206,12 +217,11 @@ private fun EieruhrApp() {
         // Ein neuer Kochvorgang verwirft eine offene Rückfrage; der Abschreck-Timer nicht.
         val current = state
         if (current is TimerState.Running && current.phase == Phase.COOK) {
-            askFeedback = false
+            feedbackFor = null
             boilWatch = false
             showHelp = false
         }
     }
-    val feedbackFor = if (askFeedback) EggPrefs.lastRunDoneness(context) else null
     val screen = when (state) {
         TimerState.Idle -> when {
             feedbackFor != null -> Screen.FEEDBACK
@@ -229,6 +239,7 @@ private fun EieruhrApp() {
             label = "bildschirm",
             modifier = Modifier
                 .fillMaxSize()
+                .ignoreTouchesAfterChange(screen)
                 .padding(padding),
         ) { target ->
             val modifier = Modifier
@@ -249,7 +260,8 @@ private fun EieruhrApp() {
                             doneness = doneness,
                             onAnswer = { deltaSeconds ->
                                 if (deltaSeconds != 0) EggPrefs.adjustCorrection(context, doneness, deltaSeconds)
-                                askFeedback = false
+                                EggPrefs.clearFeedback(context)
+                                feedbackFor = null
                             },
                             modifier = modifier,
                         )
@@ -276,11 +288,7 @@ private fun EieruhrApp() {
                     }
                 }
                 Screen.DONE -> DoneScreen(
-                    onStop = { quenchSeconds ->
-                        // Bei mehreren Garstufen wäre unklar, welche gemeint ist: dann keine Rückfrage.
-                        askFeedback = EggPrefs.lastRunDoneness(context) != null
-                        TimerController.stopRinging(context, quenchSeconds)
-                    },
+                    onStop = { quenchSeconds -> TimerController.stopRinging(context, quenchSeconds) },
                     modifier = modifier,
                 )
             }
@@ -1206,7 +1214,7 @@ private val ADDITION_AREA_HEIGHT = 140.dp
 private fun DoneScreen(onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
     KeepScreenOn()
     Column(
-        modifier = modifier,
+        modifier = modifier.verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -1245,11 +1253,13 @@ private fun DoneScreen(onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
             EggPrefs.QUENCH_OPTIONS_SECONDS.forEach { seconds ->
                 OutlinedButton(
                     onClick = { onStop(seconds) },
+                    // Schmaler Innenabstand, damit „1 min“ auch bei großer Schrift ganz hineinpasst.
+                    contentPadding = PaddingValues(horizontal = 8.dp),
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
                 ) {
-                    Text(quenchLabel(LocalContext.current, seconds), style = MaterialTheme.typography.titleMedium)
+                    FittingLabel(quenchLabel(LocalContext.current, seconds), MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -1264,13 +1274,14 @@ private fun FeedbackScreen(doneness: Doneness, onAnswer: (Int) -> Unit, modifier
     // Zurück heißt: nicht bewerten, die Zeit bleibt, wie sie ist.
     BackHandler { onAnswer(0) }
     Column(
-        modifier = modifier,
+        modifier = modifier.verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Text(
             stringResource(R.string.feedback_title),
             style = MaterialTheme.typography.headlineLarge,
+            textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         val buttonModifier = Modifier

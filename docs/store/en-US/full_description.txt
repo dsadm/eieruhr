@@ -12,7 +12,7 @@ SEVERAL DONENESS LEVELS IN ONE POT
 One person likes a soft egg, another a hard one? Select more than one doneness. The app tells you when each batch goes into the water so that all eggs are done at the same moment.
 
 LEARNS YOUR TASTE
-After cooking, the app asks whether the egg was too soft, perfect or too hard. Next time, the time for that doneness is adjusted by 15 seconds.
+The next time you open the app after cooking, it asks whether the egg was too soft, perfect or too hard. The time for that doneness is then adjusted by 15 seconds.
 
 QUICK TO START
 • Profiles for your usual combinations

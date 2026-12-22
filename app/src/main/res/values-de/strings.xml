@@ -80,6 +80,7 @@
     <string name="boil_stage_listening">Höre zu – noch kein Aufheizen erkannt.</string>
     <string name="boil_stage_heating">Das Wasser wird heiß …</string>
     <string name="boil_detected">Wasser kocht – Eier rein!</string>
+    <string name="boil_first_eggs">Zuerst nur die Eier für „%1$s“ ins Wasser geben. Die App klingelt, wenn die nächsten dran sind.</string>
     <string name="boil_readout">%1$s dB über Ruhe · %2$s dB unter Höchstwert</string>
     <string name="boil_hint">Handy neben den Herd legen und die App offen lassen. Die Erkennung ist experimentell: Wenn das Wasser kocht und nichts passiert, einfach selbst starten.</string>
     <string name="boil_mic_failed">Das Mikrofon ist nicht verfügbar.</string>
@@ -107,7 +108,7 @@
     <string name="correction_value_for">%1$s %2$s s</string>
     <string name="correction_reset_menu">Gelernte Zeit zurücksetzen</string>
 
-    <string name="feedback_title">Wie war das Ei?</string>
+    <string name="feedback_title">Wie war das letzte Ei?</string>
     <string name="feedback_too_soft">Zu weich</string>
     <string name="feedback_perfect">Perfekt</string>
     <string name="feedback_too_hard">Zu hart</string>

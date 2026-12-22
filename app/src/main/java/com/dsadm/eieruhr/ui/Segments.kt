@@ -12,6 +12,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRowScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -62,13 +63,20 @@ private fun segmentBorder(selected: Boolean): BorderStroke =
 
 @Composable
 private fun SegmentLabel(text: String, selected: Boolean) {
+    FittingLabel(text, MaterialTheme.typography.labelLarge, if (selected) FontWeight.Bold else null)
+}
+
+/** Einzeilige Beschriftung, die bis [MinLabelSize] schrumpft, statt abgeschnitten zu werden. */
+@Composable
+fun FittingLabel(text: String, style: TextStyle, fontWeight: FontWeight? = null) {
     Text(
         text,
         maxLines = 1,
-        fontWeight = if (selected) FontWeight.Bold else null,
+        style = style,
+        fontWeight = fontWeight,
         autoSize = TextAutoSize.StepBased(
             minFontSize = with(LocalDensity.current) { MinLabelSize.toSp() },
-            maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+            maxFontSize = style.fontSize,
         ),
     )
 }

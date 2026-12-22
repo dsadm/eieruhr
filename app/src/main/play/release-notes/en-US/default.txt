@@ -1,1 +1,4 @@
-• With a large font or display size, the doneness, size and start temperature buttons are no longer cut off: long words shrink a little to fit
+• The app now asks “How was the last egg?” the next time you open it, once you have eaten it, even if you stopped the alarm in the notification
+• A double tap when cooling no longer cancels the timer
+• “1 min” and “2 min” stay readable with very large text
+• While waiting for the boil, the app says which eggs go in first if you picked several levels

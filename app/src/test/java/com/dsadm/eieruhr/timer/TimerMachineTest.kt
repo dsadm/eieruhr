@@ -184,7 +184,17 @@ class TimerMachineTest {
 
     @Test
     fun quenchOnlyStartsFromRinging() {
-        assertEquals(TimerState.Idle, next(runningStaggered(), TimerEvent.StopRinging(60)).state)
+        assertEquals(TimerState.Idle, next(TimerState.Idle, TimerEvent.StopRinging(60)).state)
+    }
+
+    @Test
+    fun aLateSecondStopLeavesARunningTimerAlone() {
+        val quench = TimerState.Running(now + 60_000, 60_000, phase = Phase.QUENCH)
+        for (running in listOf(quench, runningStaggered())) {
+            for (seconds in listOf(0, 60)) {
+                assertEquals(Transition(running, listOf(StopRing)), next(running, TimerEvent.StopRinging(seconds)))
+            }
+        }
     }
 
     @Test

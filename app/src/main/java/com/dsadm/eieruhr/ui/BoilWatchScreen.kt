@@ -33,6 +33,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.dsadm.eieruhr.R
 import com.dsadm.eieruhr.boil.BoilDetector
 import com.dsadm.eieruhr.boil.BoilListener
+import com.dsadm.eieruhr.data.FavoriteEgg
+import com.dsadm.eieruhr.labels
 import com.dsadm.eieruhr.timer.Notifications
 import java.util.Locale
 
@@ -47,6 +49,18 @@ fun BoilWatchScreen(onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifie
     // Der Detektor überlebt Pausen der App, damit Ruhepegel und Höchstwert erhalten bleiben.
     val detector = remember { BoilDetector() }
     var reading by remember { mutableStateOf(detector.reading) }
+    // Bei mehreren Garstufen dürfen nicht alle Eier auf einmal hinein.
+    val firstEggsHint = remember {
+        val steps = FavoriteEgg.plan(context).steps
+        if (steps.all { it.delaySeconds == 0 }) {
+            null
+        } else {
+            context.getString(
+                R.string.boil_first_eggs,
+                steps.filter { it.delaySeconds == 0 }.map { it.doneness }.labels(context),
+            )
+        }
+    }
     var micFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -57,7 +71,7 @@ fun BoilWatchScreen(onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifie
                 val now = detector.addSecond(levelDb)
                 reading = now
                 if (now.stage == BoilDetector.Stage.BOILING && before != BoilDetector.Stage.BOILING) {
-                    Notifications.showBoiling(context)
+                    Notifications.showBoiling(context, firstEggsHint)
                 }
             }
             if (!ok) micFailed = true
@@ -116,6 +130,9 @@ fun BoilWatchScreen(onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifie
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (firstEggsHint != null) {
+            Text(firstEggsHint, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(8.dp))
         Button(
