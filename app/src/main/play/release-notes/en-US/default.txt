@@ -1,2 +1,2 @@
-• The info page has a new design: the eggs you have cooked appear as tally marks, and the egg at the top cooks further when you tap it
-• If you like, you can treat me to an egg there. It is voluntary, the app stays free and nothing gets unlocked
+• Several doneness levels in one pot: all eggs now go into the water together. The app rings when the soft ones have to come out, and the others keep cooking. No need to mark any egg
+• The cooling timer is gone. Instead, the app reminds you to put the eggs into cold water for a minute

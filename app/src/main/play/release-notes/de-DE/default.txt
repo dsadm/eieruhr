@@ -1,2 +1,2 @@
-• Die Info-Seite ist neu gestaltet: Deine gekochten Eier stehen dort als Strichliste, und das Ei oben kocht beim Antippen weiter
-• Wer mag, kann mir dort freiwillig ein Ei spendieren. Die App bleibt kostenlos, und es wird nichts freigeschaltet
+• Mehrere Garstufen in einem Topf: Alle Eier kommen jetzt zusammen ins Wasser. Es klingelt, wenn die weichen herausmüssen, die übrigen kochen weiter. So musst du kein Ei mehr markieren
+• Der Abschreck-Timer ist weg. Stattdessen erinnert dich die App daran, die Eier für eine Minute in kaltes Wasser zu legen
