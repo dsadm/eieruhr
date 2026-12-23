@@ -38,7 +38,7 @@ private val HelpSections = listOf(
     R.string.help_time_title to R.string.help_time_text,
     R.string.help_multi_title to R.string.help_multi_text,
     R.string.help_profiles_title to R.string.help_profiles_text,
-    R.string.help_quench_title to R.string.help_quench_text,
+    R.string.help_cool_title to R.string.help_cool_text,
     R.string.help_learn_title to R.string.help_learn_text,
     R.string.help_peel_title to R.string.help_peel_text,
     R.string.help_boil_title to R.string.help_boil_text,

@@ -13,7 +13,6 @@ import com.dsadm.eieruhr.R
 import com.dsadm.eieruhr.favoriteSummary
 import com.dsadm.eieruhr.labels
 import com.dsadm.eieruhr.timer.Notifications
-import com.dsadm.eieruhr.timer.Phase
 import com.dsadm.eieruhr.timer.TimerController
 import com.dsadm.eieruhr.timer.TimerReceiver
 import com.dsadm.eieruhr.timer.TimerState
@@ -67,21 +66,19 @@ class EggWidgetProvider : AppWidgetProvider() {
                     views.setChronometerCountDown(R.id.widget_countdown, true)
                     showCountdown(views, true)
                     if (state.prompt.isNotEmpty()) {
-                        // Gestaffeltes Kochen: Tipp bestätigt, dass das nächste Ei drin ist.
+                        // Gestaffeltes Kochen: Tipp bestätigt, dass die fertigen Eier raus sind.
                         views.setTextViewText(
                             R.id.widget_title,
-                            context.getString(R.string.add_now, state.prompt.labels(context)),
+                            context.getString(R.string.remove_now, state.prompt.labels(context)),
                         )
                         views.setOnClickPendingIntent(
                             R.id.widget_root,
-                            TimerReceiver.pendingIntent(context, TimerReceiver.ACTION_ADDED),
+                            TimerReceiver.pendingIntent(context, TimerReceiver.ACTION_REMOVED),
                         )
                     } else {
                         views.setTextViewText(
                             R.id.widget_title,
-                            context.getString(
-                                if (state.phase == Phase.QUENCH) R.string.quench_title else R.string.notif_running_title,
-                            ),
+                            context.getString(R.string.notif_running_title),
                         )
                         views.setOnClickPendingIntent(R.id.widget_root, openApp)
                     }

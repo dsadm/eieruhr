@@ -4,13 +4,13 @@
 
     <string name="section_doneness">Doneness</string>
     <string name="doneness_multi_hint">pick several</string>
-    <string name="plan_now_short">now</string>
-    <string name="plan_later_short">after %1$s</string>
-    <string name="hint_first_eggs">Put the eggs for “%1$s” into the boiling water first, then start.</string>
-    <string name="add_now">Add now: %1$s</string>
-    <string name="added">It\'s in</string>
-    <string name="next_addition_in">Add %1$s in %2$s</string>
-    <string name="notif_next_addition">Add %1$s at %2$s · done at %3$s</string>
+    <string name="plan_out_after">after %1$s</string>
+    <string name="hint_all_eggs">Put all eggs into the boiling water. It rings when the first ones have to come out.</string>
+    <string name="remove_now">Take out now: %1$s</string>
+    <string name="remove_now_text">Put them into cold water, or they keep cooking.</string>
+    <string name="removed">They\'re out</string>
+    <string name="next_removal_in">Take out %1$s in %2$s</string>
+    <string name="notif_next_removal">Take out %1$s at %2$s · done at %3$s</string>
     <string name="doneness_soft">Soft</string>
     <string name="doneness_medium">Medium</string>
     <string name="doneness_hard">Hard</string>
@@ -55,7 +55,7 @@
     <string name="cancel">Cancel</string>
 
     <string name="done_title">Done!</string>
-    <string name="done_text">Cool the eggs in cold water now.</string>
+    <string name="done_text">Put them into cold water for a minute.</string>
     <string name="stop">Stop</string>
 
     <string name="section_profiles">Profiles</string>
@@ -66,14 +66,6 @@
     <string name="profile_delete_title">Delete profile “%1$s”?</string>
     <string name="delete">Delete</string>
 
-    <string name="quench_choose">Or cool them right away:</string>
-    <string name="quench_action">Cool (%1$s)</string>
-    <string name="quench_seconds">%1$d s</string>
-    <string name="quench_minutes">%1$d min</string>
-    <string name="quench_title">Cooling</string>
-    <string name="quench_skip">Skip</string>
-    <string name="quench_done_title">Cooling done</string>
-    <string name="quench_done_text">Enjoy your meal!</string>
 
     <string name="boil_wait">Wait for boiling (experimental)</string>
     <string name="boil_title">Waiting for the boil</string>
@@ -81,7 +73,6 @@
     <string name="boil_stage_listening">Listening – no heating detected yet.</string>
     <string name="boil_stage_heating">The water is getting hot …</string>
     <string name="boil_detected">Water is boiling – eggs in!</string>
-    <string name="boil_first_eggs">Only the eggs for “%1$s” go in first. The app rings when the next ones are due.</string>
     <string name="boil_readout">%1$s dB above quiet · %2$s dB below peak</string>
     <string name="boil_hint">Put the phone next to the stove and keep the app open. Detection is experimental: if the water boils and nothing happens, just start the timer yourself.</string>
     <string name="boil_mic_failed">The microphone is not available.</string>

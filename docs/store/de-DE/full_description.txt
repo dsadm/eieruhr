@@ -9,7 +9,7 @@ SO WIRD GERECHNET
 Die Zeit gilt für Eier, die in bereits kochendes Wasser kommen.
 
 MEHRERE GARSTUFEN IN EINEM TOPF
-Einer mag sein Ei weich, die andere hart? Wähle mehrere Garstufen. Die App sagt dir, wann welche Eier ins Wasser müssen, damit alle gleichzeitig fertig sind.
+Einer mag sein Ei weich, die andere hart? Wähle mehrere Garstufen und gib alle Eier zusammen ins Wasser. Die App klingelt, wenn die weichen herausmüssen, und die übrigen kochen weiter. Markieren musst du kein Ei.
 
 LERNT DEINEN GESCHMACK
 Beim nächsten Öffnen nach dem Kochen fragt die App, ob das Ei zu weich, perfekt oder zu hart war. Die Zeit für diese Garstufe wird dann um 15 Sekunden angepasst.
@@ -22,7 +22,6 @@ SCHNELL GESTARTET
 • Countdown in der Statusleiste (Android 16)
 
 AUSSERDEM
-• Abschreck-Timer direkt beim Alarm: 30 Sekunden, 1 Minute oder 2 Minuten antippen, auch in der Benachrichtigung
 • Anleitung in der App, mit Tipps zum Schälen
 • Deine Eier-Bilanz: wie oft du schon gekocht hast und welche Garstufe am liebsten
 • Deutsch und Englisch

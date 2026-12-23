@@ -10,17 +10,6 @@ import com.dsadm.eieruhr.widget.EggWidgetProvider
 
 /** Einstellungen neben dem [FavoriteEgg]: Siedepunkt, Höhe, gelernte Korrekturen und Merker rund um den Timer. */
 object EggPrefs {
-    /** Wählbare Dauern für den Abschreck-Timer in Sekunden, angeboten beim Alarm. */
-    val QUENCH_OPTIONS_SECONDS = listOf(30, 60, 120)
-
-    /** Zuletzt gewählte Abschreck-Dauer; die Alarm-Benachrichtigung bietet sie direkt an. */
-    fun quenchSeconds(context: Context): Int =
-        prefs(context).getInt("quenchSeconds", 60).takeIf { it in QUENCH_OPTIONS_SECONDS } ?: 60
-
-    fun setQuenchSeconds(context: Context, value: Int) {
-        prefs(context).edit().putInt("quenchSeconds", value).apply()
-    }
-
     const val CORRECTION_STEP_SECONDS = 15
     private const val CORRECTION_LIMIT_SECONDS = 180
 
@@ -95,7 +84,8 @@ object EggPrefs {
     fun lastTarget(context: Context): Doneness = prefs(context).enum("lastTarget", Doneness.MEDIUM)
 
     fun setLastTarget(context: Context, value: Doneness) {
-        prefs(context).edit().putString("lastTarget", value.name).apply()
+        // Bis 0.3.4 stand hier noch die Dauer des Abschreck-Timers.
+        prefs(context).edit().putString("lastTarget", value.name).remove("quenchSeconds").apply()
     }
 
     /** Alle Garstufen des zuletzt gestarteten Laufs; kommen in die Bilanz, sobald er fertig ist. */

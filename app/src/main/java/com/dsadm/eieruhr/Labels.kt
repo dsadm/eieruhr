@@ -29,14 +29,6 @@ fun formatDuration(millis: Long): String {
     return String.format(Locale.ROOT, "%d:%02d", totalSeconds / 60, totalSeconds % 60)
 }
 
-/** Dauer des Abschreck-Timers, z. B. "30 s" oder "1 min". */
-fun quenchLabel(context: Context, seconds: Int): String =
-    if (seconds % 60 == 0) {
-        context.getString(R.string.quench_minutes, seconds / 60)
-    } else {
-        context.getString(R.string.quench_seconds, seconds)
-    }
-
 /** Gewichtsklasse oder gewogenes Gewicht, z. B. "M" oder "62 g". */
 fun weightLabel(context: Context, weight: EggWeight): String = when (weight) {
     is EggWeight.SizeClass -> weight.size.name

@@ -15,7 +15,7 @@ E-Mail: david.schwarting@gmail.com
 
 ## Was die App auf deinem Gerät speichert
 
-- deine Auswahl: Garstufen, Eigröße oder Gewicht, Starttemperatur und Dauer des Abschreck-Timers
+- deine Auswahl: Garstufen, Eigröße oder Gewicht und Starttemperatur
 - deine Profile mit den Namen, die du ihnen gibst
 - die gelernte Zeitkorrektur je Garstufe
 - den zuletzt berechneten Siedepunkt
@@ -84,7 +84,7 @@ Email: david.schwarting@gmail.com
 
 ## What the app stores on your device
 
-- your selection: doneness levels, egg size or weight, start temperature and the length of the cooling timer
+- your selection: doneness levels, egg size or weight and start temperature
 - your profiles, with the names you give them
 - the learned time correction for each doneness
 - the most recently calculated boiling point

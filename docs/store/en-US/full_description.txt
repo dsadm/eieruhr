@@ -9,7 +9,7 @@ HOW THE TIME IS CALCULATED
 The time applies to eggs placed in water that is already boiling.
 
 SEVERAL DONENESS LEVELS IN ONE POT
-One person likes a soft egg, another a hard one? Select more than one doneness. The app tells you when each batch goes into the water so that all eggs are done at the same moment.
+One person likes a soft egg, another a hard one? Select more than one doneness and put all eggs into the water together. The app rings when the soft ones have to come out, and the others keep cooking. No need to mark any egg.
 
 LEARNS YOUR TASTE
 The next time you open the app after cooking, it asks whether the egg was too soft, perfect or too hard. The time for that doneness is then adjusted by 15 seconds.
@@ -22,7 +22,6 @@ QUICK TO START
 • Countdown in the status bar (Android 16)
 
 ALSO INCLUDED
-• Cooling timer right from the alarm: tap 30 seconds, 1 minute or 2 minutes, also in the notification
 • Built-in manual with peeling tips
 • Your egg tally: how often you have cooked and your favourite doneness
 • English and German

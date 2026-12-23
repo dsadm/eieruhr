@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
-import com.dsadm.eieruhr.timer.Phase
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -24,14 +23,12 @@ import kotlin.math.sin
  * Laufende Uhr als Sonnenscheibe aus dem App-Symbol: ein blasses Zifferblatt mit zwölf
  * Strichen, über das von zwölf Uhr an im Uhrzeigersinn ein zinnoberroter Sektor wächst,
  * wie bei einem Küchenwecker zum Aufziehen. Wo der Sektor liegt, stehen die Striche in
- * Papierfarbe, wie die hellen Striche auf der roten Sonne im Symbol. Beim Abschrecken
- * ([Phase.QUENCH]) ist der Sektor gedämpft, damit Abkühlen nicht nach Kochen aussieht.
+ * Papierfarbe, wie die hellen Striche auf der roten Sonne im Symbol.
  * [content] liegt mittig darüber.
  */
 @Composable
 fun SunClock(
     progress: Float,
-    phase: Phase,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -39,9 +36,8 @@ fun SunClock(
     val colors = MaterialTheme.colorScheme
     val dial = colors.surfaceContainerHighest
     val tick = colors.onSurfaceVariant.copy(alpha = 0.6f)
-    val sector = if (phase == Phase.QUENCH) colors.outline.copy(alpha = 0.45f) else Vermilion
     // Papierfarbe auch im dunklen Schema, damit die Striche wie im Symbol hell auf Rot stehen.
-    val tickOnSector = if (phase == Phase.QUENCH) colors.surface else Paper
+    val tickOnSector = Paper
 
     Box(modifier.progressSemantics(p), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
@@ -59,7 +55,7 @@ fun SunClock(
                     close()
                 }
             }
-            if (sweep > 0f) drawPath(sectorPath, sector)
+            if (sweep > 0f) drawPath(sectorPath, Vermilion)
 
             val outer = radius * 0.92f
             val inner = radius * 0.80f

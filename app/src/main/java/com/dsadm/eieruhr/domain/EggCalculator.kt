@@ -25,10 +25,10 @@ enum class StartTemp(val celsius: Double) {
     ROOM(20.0),
 }
 
-/** Ein Ei (bzw. eine Garstufe), das [delaySeconds] nach dem Start ins Wasser kommt. */
-data class CookingStep(val doneness: Doneness, val delaySeconds: Int)
+/** Eine Garstufe, deren Eier [atSeconds] nach dem Start fertig sind und aus dem Wasser kommen. */
+data class CookingStep(val doneness: Doneness, val atSeconds: Int)
 
-/** Ablauf für mehrere Garstufen; [steps] ist nach Zeitpunkt sortiert und beginnt bei 0. */
+/** Ablauf für eine oder mehrere Garstufen; [steps] ist nach Zeitpunkt sortiert und endet bei [totalSeconds]. */
 data class CookingPlan(val totalSeconds: Int, val steps: List<CookingStep>)
 
 object EggCalculator {
@@ -38,16 +38,15 @@ object EggCalculator {
     val WEIGHED_GRAMS_RANGE = 10..120
 
     /**
-     * Staffelt mehrere Garstufen so, dass alle gleichzeitig fertig sind:
-     * die längste startet sofort, die anderen kommen später dazu.
+     * Alle Eier kommen zusammen ins Wasser und nacheinander heraus, die kürzeste Zeit zuerst.
+     * So sind die Eier im Topf immer gleich weit, und es ist egal, welche man herausnimmt.
      */
     fun plan(timesSeconds: Map<Doneness, Int>): CookingPlan {
         require(timesSeconds.isNotEmpty()) { "Mindestens eine Garstufe nötig" }
-        val total = timesSeconds.values.max()
         val steps = timesSeconds
-            .map { (doneness, seconds) -> CookingStep(doneness, total - seconds) }
-            .sortedWith(compareBy({ it.delaySeconds }, { -it.doneness.ordinal }))
-        return CookingPlan(total, steps)
+            .map { (doneness, seconds) -> CookingStep(doneness, seconds) }
+            .sortedWith(compareBy({ it.atSeconds }, { it.doneness.ordinal }))
+        return CookingPlan(steps.last().atSeconds, steps)
     }
 
     /**

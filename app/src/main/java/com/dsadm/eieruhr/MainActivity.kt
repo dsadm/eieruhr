@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -111,7 +110,6 @@ import com.dsadm.eieruhr.domain.EggSize
 import com.dsadm.eieruhr.domain.EggWeight
 import com.dsadm.eieruhr.domain.StartTemp
 import com.dsadm.eieruhr.timer.Notifications
-import com.dsadm.eieruhr.timer.Phase
 import com.dsadm.eieruhr.timer.QuickStart
 import com.dsadm.eieruhr.timer.QuickStartResult
 import com.dsadm.eieruhr.timer.TimerController
@@ -120,7 +118,6 @@ import com.dsadm.eieruhr.ui.AboutScreen
 import com.dsadm.eieruhr.ui.BoilWatchScreen
 import com.dsadm.eieruhr.ui.CookingEgg
 import com.dsadm.eieruhr.ui.EggSegment
-import com.dsadm.eieruhr.ui.FittingLabel
 import com.dsadm.eieruhr.ui.ignoreTouchesAfterChange
 import com.dsadm.eieruhr.ui.EieruhrTheme
 import com.dsadm.eieruhr.ui.HelpScreen
@@ -207,9 +204,8 @@ private fun EieruhrApp() {
     val lastRunning = remember { arrayOfNulls<TimerState.Running>(1) }
     (state as? TimerState.Running)?.let { lastRunning[0] = it }
     LaunchedEffect(state) {
-        // Ein neuer Kochvorgang verwirft eine offene Rückfrage; der Abschreck-Timer nicht.
-        val current = state
-        if (current is TimerState.Running && current.phase == Phase.COOK) {
+        // Ein neuer Kochvorgang verwirft eine offene Rückfrage.
+        if (state is TimerState.Running) {
             feedbackFor = null
             boilWatch = false
             showHelp = false
@@ -279,13 +275,13 @@ private fun EieruhrApp() {
                         RunningScreen(
                             state = running,
                             onCancel = { TimerController.cancel(context) },
-                            onAdded = { TimerController.confirmAdded(context) },
+                            onRemoved = { TimerController.confirmRemoved(context) },
                             modifier = modifier,
                         )
                     }
                 }
                 Screen.DONE -> DoneScreen(
-                    onStop = { quenchSeconds -> TimerController.stopRinging(context, quenchSeconds) },
+                    onStop = { TimerController.stopRinging(context) },
                     modifier = modifier,
                 )
             }
@@ -343,8 +339,6 @@ private fun SetupScreen(
     val boilingPoint = rememberBoilingPoint()
     var showAltitudeDialog by remember { mutableStateOf(false) }
     val plan = EggCalculator.plan(choice, boilingPoint.current.celsius, corrections)
-    val firstEggs = plan.steps.filter { it.delaySeconds == 0 }.map { it.doneness }
-    val laterSteps = plan.steps.filter { it.delaySeconds > 0 }
 
     fun start() {
         TimerController.start(context, plan)
@@ -509,9 +503,9 @@ private fun SetupScreen(
                 Text(stringResource(R.string.open_settings))
             }
         } else {
-            // Nur bei mehreren Garstufen nötig: Welche Eier kommen zuerst ins Wasser? Der Platz
+            // Nur bei mehreren Garstufen nötig: Alle Eier zusammen hinein, nacheinander heraus. Der Platz
             // für zwei Zeilen bleibt immer frei, damit die Auswahl darüber beim Umschalten nicht springt.
-            val hint = if (laterSteps.isEmpty()) null else stringResource(R.string.hint_first_eggs, firstEggs.labels(context))
+            val hint = if (plan.steps.size == 1) null else stringResource(R.string.hint_all_eggs)
             Crossfade(targetState = hint, label = "hinweis") { text ->
                 Text(
                     text.orEmpty(),
@@ -741,7 +735,7 @@ private fun SingleEggPreview(doneness: Doneness) {
     )
 }
 
-/** Gestaffelter Ablauf: die Eier in der Reihenfolge, in der sie ins Wasser kommen. */
+/** Gestaffelter Ablauf: die Eier in der Reihenfolge, in der sie aus dem Wasser kommen. */
 @Composable
 private fun PlanPreview(plan: CookingPlan) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -751,11 +745,7 @@ private fun PlanPreview(plan: CookingPlan) {
                     CookingEgg(step.doneness.targetCookedness, Modifier.size(80.dp))
                     Text(stringResource(step.doneness.labelRes), style = MaterialTheme.typography.labelLarge)
                     Text(
-                        if (step.delaySeconds == 0) {
-                            stringResource(R.string.plan_now_short)
-                        } else {
-                            stringResource(R.string.plan_later_short, formatDuration(step.delaySeconds * 1000L))
-                        },
+                        stringResource(R.string.plan_out_after, formatDuration(step.atSeconds * 1000L)),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -955,7 +945,7 @@ private fun openAppSettings(context: Context) {
 private fun RunningScreen(
     state: TimerState.Running,
     onCancel: () -> Unit,
-    onAdded: () -> Unit,
+    onRemoved: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     KeepScreenOn()
@@ -979,22 +969,10 @@ private fun RunningScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        if (state.phase == Phase.QUENCH) {
-            Text(
-                stringResource(R.string.quench_title),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Spacer(Modifier.height(24.dp))
-        }
         val progress = 1f - remaining.toFloat() / state.totalMillis.coerceAtLeast(1)
         val target = remember { EggPrefs.lastTarget(context) }.targetCookedness
-        SunClock(progress = progress, phase = state.phase, modifier = Modifier.size(260.dp)) {
-            CookingEgg(
-                // Beim Abschrecken ist das Ei schon fertig gegart.
-                cookedness = if (state.phase == Phase.QUENCH) target else progress * target,
-                modifier = Modifier.size(170.dp),
-                animated = state.phase == Phase.COOK,
-            )
+        SunClock(progress = progress, modifier = Modifier.size(260.dp)) {
+            CookingEgg(cookedness = progress * target, modifier = Modifier.size(170.dp), animated = true)
         }
         Spacer(Modifier.height(16.dp))
         Text(
@@ -1008,40 +986,45 @@ private fun RunningScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(24.dp))
-        val nextAddition = state.additions.firstOrNull()
-        // Bei gestaffeltem Kochen hat der Bereich für Zugaben eine feste Mindesthöhe, damit Uhr und
-        // Zeit nicht nach oben springen, wenn „Ist drin“ erscheint. Gilt für den ganzen Lauf.
+        val nextRemoval = state.removals.firstOrNull()
+        // Bei gestaffeltem Kochen hat der Bereich fürs Herausnehmen eine feste Mindesthöhe, damit Uhr und
+        // Zeit nicht nach oben springen, wenn „Ist raus“ erscheint. Gilt für den ganzen Lauf.
         val staggered = remember(state.endElapsedMillis) {
-            state.additions.isNotEmpty() || state.prompt.isNotEmpty()
+            state.removals.isNotEmpty() || state.prompt.isNotEmpty()
         }
         Column(
-            modifier = if (staggered) Modifier.fillMaxWidth().heightIn(min = ADDITION_AREA_HEIGHT) else Modifier,
+            modifier = if (staggered) Modifier.fillMaxWidth().heightIn(min = REMOVAL_AREA_HEIGHT) else Modifier,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             if (state.prompt.isNotEmpty()) {
                 Text(
-                    stringResource(R.string.add_now, state.prompt.labels(context)),
+                    stringResource(R.string.remove_now, state.prompt.labels(context)),
                     color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    stringResource(R.string.remove_now_text),
+                    style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(12.dp))
                 Button(
                     colors = alarmButtonColors(),
-                    onClick = onAdded,
+                    onClick = onRemoved,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(64.dp),
                 ) {
-                    Text(stringResource(R.string.added), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.removed), style = MaterialTheme.typography.titleLarge)
                 }
-            } else if (nextAddition != null) {
+            } else if (nextRemoval != null) {
                 Text(
                     stringResource(
-                        R.string.next_addition_in,
-                        stringResource(nextAddition.doneness.labelRes),
-                        formatDuration((nextAddition.atElapsedMillis - now).coerceAtLeast(0) + 999),
+                        R.string.next_removal_in,
+                        stringResource(nextRemoval.doneness.labelRes),
+                        formatDuration((nextRemoval.atElapsedMillis - now).coerceAtLeast(0) + 999),
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
@@ -1050,20 +1033,17 @@ private fun RunningScreen(
         }
         Spacer(Modifier.height(24.dp))
         OutlinedButton(
-            // Eine abgebrochene Kochzeit lässt sich nicht zurückholen: nachfragen. Abschrecken nicht.
-            onClick = { if (state.phase == Phase.COOK) confirmCancel = true else onCancel() },
+            // Eine abgebrochene Kochzeit lässt sich nicht zurückholen: nachfragen.
+            onClick = { confirmCancel = true },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
         ) {
-            Text(
-                stringResource(if (state.phase == Phase.QUENCH) R.string.quench_skip else R.string.cancel),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium)
         }
     }
 
-    if (confirmCancel && state.phase == Phase.COOK) {
+    if (confirmCancel) {
         AlertDialog(
             onDismissRequest = { confirmCancel = false },
             title = { Text(stringResource(R.string.cancel_confirm_title)) },
@@ -1085,14 +1065,13 @@ private fun RunningScreen(
     }
 }
 
-/** Platz für die Aufforderung zum Dazugeben: zwei Zeilen Text, Abstand und der Knopf „Ist drin“. */
-private val ADDITION_AREA_HEIGHT = 140.dp
+/** Platz für die Aufforderung zum Herausnehmen: drei Zeilen Text, Abstand und der Knopf „Ist raus“. */
+private val REMOVAL_AREA_HEIGHT = 164.dp
 
 // ───────────────────────── Fertig ─────────────────────────
 
-/** [onStop] bekommt die Dauer des Abschreck-Timers in Sekunden, 0 = keiner. */
 @Composable
-private fun DoneScreen(onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
+private fun DoneScreen(onStop: () -> Unit, modifier: Modifier = Modifier) {
     KeepScreenOn()
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()),
@@ -1111,38 +1090,20 @@ private fun DoneScreen(onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.tertiary,
             style = MaterialTheme.typography.displayLarge,
         )
-        Text(stringResource(R.string.done_text), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.done_text),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
         Spacer(Modifier.height(48.dp))
         Button(
             colors = alarmButtonColors(),
-            onClick = { onStop(0) },
+            onClick = onStop,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(72.dp),
         ) {
             Text(stringResource(R.string.stop), style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp))
-        }
-        Spacer(Modifier.height(24.dp))
-        // Statt einer Voreinstellung: Wer abschrecken will, entscheidet das hier.
-        Text(
-            stringResource(R.string.quench_choose),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            EggPrefs.QUENCH_OPTIONS_SECONDS.forEach { seconds ->
-                OutlinedButton(
-                    onClick = { onStop(seconds) },
-                    // Schmaler Innenabstand, damit „1 min“ auch bei großer Schrift ganz hineinpasst.
-                    contentPadding = PaddingValues(horizontal = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp),
-                ) {
-                    FittingLabel(quenchLabel(LocalContext.current, seconds), MaterialTheme.typography.titleMedium)
-                }
-            }
         }
     }
 }

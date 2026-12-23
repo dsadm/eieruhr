@@ -26,14 +26,14 @@ WIDTH, HEIGHT = 1080, 1920
 CAPTIONS = {
     "de-DE": [
         "Kochzeit berechnet statt geschätzt",
-        "Mehrere Garstufen, gleichzeitig fertig",
-        "Sagt, wann die nächsten Eier ins Wasser müssen",
+        "Mehrere Garstufen in einem Topf",
+        "Sagt, wann welche Eier herausmüssen",
         "Alles erklärt, direkt in der App",
     ],
     "en-US": [
         "Boiling time calculated, not guessed",
-        "Several doneness levels, done together",
-        "Tells you when to add the next eggs",
+        "Several doneness levels in one pot",
+        "Tells you when to take each egg out",
         "Everything explained in the app",
     ],
 }

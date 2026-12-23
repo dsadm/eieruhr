@@ -16,16 +16,15 @@ import kotlinx.coroutines.flow.asStateFlow
  * Einzige Quelle für den Timer-Zustand. Die Regeln stehen in [TimerMachine]; hier werden ihre
  * Effekte ausgeführt und der Zustand gespeichert. Der Alarm selbst liegt beim AlarmManager,
  * deshalb klingelt es auch, wenn der App-Prozess inzwischen beendet wurde.
- * Es ist immer nur das jeweils nächste Ereignis eingeplant (nächstes Ei oder Ende).
+ * Es ist immer nur das jeweils nächste Ereignis eingeplant (nächste Eier heraus oder Ende).
  */
 object TimerController {
     private const val PREFS = "timer"
     private const val KEY_STATUS = "status"
     private const val KEY_END = "endElapsed"
     private const val KEY_TOTAL = "total"
-    private const val KEY_ADDITIONS = "additions"
+    private const val KEY_REMOVALS = "removals"
     private const val KEY_PROMPT = "prompt"
-    private const val KEY_PHASE = "phase"
     private const val KEY_BOOT_COUNT = "bootCount"
 
     private val _state = MutableStateFlow<TimerState>(TimerState.Idle)
@@ -43,9 +42,8 @@ object TimerController {
             status = prefs.getString(KEY_STATUS, null),
             endElapsedMillis = prefs.getLong(KEY_END, 0),
             totalMillis = prefs.getLong(KEY_TOTAL, 0),
-            additions = prefs.getString(KEY_ADDITIONS, null),
+            removals = prefs.getString(KEY_REMOVALS, null),
             prompt = prefs.getString(KEY_PROMPT, null),
-            phase = prefs.getString(KEY_PHASE, null),
             bootCount = prefs.getInt(KEY_BOOT_COUNT, -1).takeIf { it >= 0 },
         )
         _state.value = TimerMachine.restore(
@@ -67,14 +65,13 @@ object TimerController {
         handle(context, TimerEvent.AlarmFired)
     }
 
-    /** Der Nutzer hat das nächste Ei ins Wasser gegeben; das Klingeln dafür hört auf. */
-    fun confirmAdded(context: Context) {
-        handle(context, TimerEvent.ConfirmAdded)
+    /** Der Nutzer hat die fertigen Eier herausgenommen; das Klingeln dafür hört auf. */
+    fun confirmRemoved(context: Context) {
+        handle(context, TimerEvent.ConfirmRemoved)
     }
 
-    /** Stoppt den Alarm; mit [quenchSeconds] > 0 läuft danach der Abschreck-Timer. */
-    fun stopRinging(context: Context, quenchSeconds: Int = 0) {
-        handle(context, TimerEvent.StopRinging(quenchSeconds))
+    fun stopRinging(context: Context) {
+        handle(context, TimerEvent.StopRinging)
     }
 
     /** Führt [event] aus; true, wenn sich der Zustand geändert hat. */
@@ -101,13 +98,10 @@ object TimerController {
                 .cancel(TimerReceiver.pendingIntent(app, TimerReceiver.ACTION_FIRE))
             is TimerEffect.ShowCountdown -> Notifications.showCountdown(app, effect.state)
             TimerEffect.HideCountdown -> Notifications.cancelCountdown(app)
-            is TimerEffect.ShowAddPrompt -> Notifications.showAddPrompt(app, effect.donenesses)
-            TimerEffect.HideAddPrompt -> Notifications.cancelAddPrompt(app)
+            is TimerEffect.ShowRemovePrompt -> Notifications.showRemovePrompt(app, effect.donenesses)
+            TimerEffect.HideRemovePrompt -> Notifications.cancelRemovePrompt(app)
             TimerEffect.Ring -> Notifications.showAlarm(app)
             TimerEffect.StopRing -> Notifications.cancelAlarm(app)
-            TimerEffect.ShowQuenchDone -> Notifications.showQuenchDone(app)
-            TimerEffect.HideQuenchDone -> Notifications.cancelQuenchDone(app)
-            is TimerEffect.RememberQuench -> EggPrefs.setQuenchSeconds(app, effect.seconds)
             is TimerEffect.RememberRun -> {
                 EggPrefs.setLastTarget(app, effect.target)
                 EggPrefs.setLastRunDoneness(app, effect.single)
@@ -123,9 +117,8 @@ object TimerController {
             stored.status?.let { putString(KEY_STATUS, it) }
             stored.endElapsedMillis?.let { putLong(KEY_END, it) }
             stored.totalMillis?.let { putLong(KEY_TOTAL, it) }
-            stored.additions?.let { putString(KEY_ADDITIONS, it) }
+            stored.removals?.let { putString(KEY_REMOVALS, it) }
             stored.prompt?.let { putString(KEY_PROMPT, it) }
-            stored.phase?.let { putString(KEY_PHASE, it) }
             stored.bootCount?.let { putInt(KEY_BOOT_COUNT, it) }
         }.apply()
         _state.value = state

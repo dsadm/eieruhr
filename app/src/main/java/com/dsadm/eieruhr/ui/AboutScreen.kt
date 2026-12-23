@@ -62,7 +62,6 @@ import com.dsadm.eieruhr.data.EggPrefs
 import com.dsadm.eieruhr.domain.CookingTally
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.labelRes
-import com.dsadm.eieruhr.timer.Phase
 
 /**
  * Info-Seite: das Ei vor der Sonnenuhr aus dem App-Symbol, die eigene Eier-Bilanz als Strichliste,
@@ -135,7 +134,7 @@ private fun SunEgg(start: Doneness) {
                 .semantics { contentDescription = description },
         ) {
             // Hier zeigt die Uhr keinen Fortschritt an, den man vorlesen müsste.
-            SunClock(cooked, Phase.COOK, Modifier.size(200.dp).clearAndSetSemantics { }) {
+            SunClock(cooked, Modifier.size(200.dp).clearAndSetSemantics { }) {
                 CookingEgg(cooked, Modifier.size(132.dp), animated = false)
             }
         }

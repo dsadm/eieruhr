@@ -3,13 +3,13 @@
 
     <string name="section_doneness">Garstufe</string>
     <string name="doneness_multi_hint">mehrere möglich</string>
-    <string name="plan_now_short">sofort</string>
-    <string name="plan_later_short">nach %1$s</string>
-    <string name="hint_first_eggs">Zuerst die Eier für „%1$s“ ins kochende Wasser geben, dann starten.</string>
-    <string name="add_now">Jetzt dazugeben: %1$s</string>
-    <string name="added">Ist drin</string>
-    <string name="next_addition_in">%1$s dazugeben in %2$s</string>
-    <string name="notif_next_addition">%1$s dazugeben um %2$s · fertig um %3$s</string>
+    <string name="plan_out_after">nach %1$s</string>
+    <string name="hint_all_eggs">Alle Eier ins kochende Wasser geben. Es klingelt, wenn die ersten herausmüssen.</string>
+    <string name="remove_now">Jetzt herausnehmen: %1$s</string>
+    <string name="remove_now_text">In kaltes Wasser legen, sonst garen sie nach.</string>
+    <string name="removed">Ist raus</string>
+    <string name="next_removal_in">%1$s herausnehmen in %2$s</string>
+    <string name="notif_next_removal">%1$s herausnehmen um %2$s · fertig um %3$s</string>
     <string name="doneness_soft">Weich</string>
     <string name="doneness_medium">Wachsweich</string>
     <string name="doneness_hard">Hart</string>
@@ -54,7 +54,7 @@
     <string name="cancel">Abbrechen</string>
 
     <string name="done_title">Fertig!</string>
-    <string name="done_text">Eier jetzt abschrecken.</string>
+    <string name="done_text">Für eine Minute in kaltes Wasser legen.</string>
     <string name="stop">Stopp</string>
 
     <string name="section_profiles">Profile</string>
@@ -65,14 +65,6 @@
     <string name="profile_delete_title">Profil „%1$s“ löschen?</string>
     <string name="delete">Löschen</string>
 
-    <string name="quench_choose">Oder gleich abschrecken:</string>
-    <string name="quench_action">Abschrecken (%1$s)</string>
-    <string name="quench_seconds">%1$d s</string>
-    <string name="quench_minutes">%1$d min</string>
-    <string name="quench_title">Abschrecken</string>
-    <string name="quench_skip">Überspringen</string>
-    <string name="quench_done_title">Abschrecken fertig</string>
-    <string name="quench_done_text">Guten Appetit!</string>
 
     <string name="boil_wait">Auf Kochen warten (experimentell)</string>
     <string name="boil_title">Warte aufs Kochen</string>
@@ -80,7 +72,6 @@
     <string name="boil_stage_listening">Höre zu – noch kein Aufheizen erkannt.</string>
     <string name="boil_stage_heating">Das Wasser wird heiß …</string>
     <string name="boil_detected">Wasser kocht – Eier rein!</string>
-    <string name="boil_first_eggs">Zuerst nur die Eier für „%1$s“ ins Wasser geben. Die App klingelt, wenn die nächsten dran sind.</string>
     <string name="boil_readout">%1$s dB über Ruhe · %2$s dB unter Höchstwert</string>
     <string name="boil_hint">Handy neben den Herd legen und die App offen lassen. Die Erkennung ist experimentell: Wenn das Wasser kocht und nichts passiert, einfach selbst starten.</string>
     <string name="boil_mic_failed">Das Mikrofon ist nicht verfügbar.</string>

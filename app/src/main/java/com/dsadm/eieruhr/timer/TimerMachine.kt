@@ -3,26 +3,22 @@ package com.dsadm.eieruhr.timer
 import com.dsadm.eieruhr.domain.CookingPlan
 import com.dsadm.eieruhr.domain.Doneness
 
-/** Ein Ei, das später ins Wasser kommt; die Zeit bezieht sich auf die Uhr seit dem Gerätestart. */
-data class Addition(val atElapsedMillis: Long, val doneness: Doneness)
-
-/** Kochen oder der kurze Nachlauf zum Abschrecken. */
-enum class Phase { COOK, QUENCH }
+/** Eier, die vor dem Ende aus dem Wasser kommen; die Zeit bezieht sich auf die Uhr seit dem Gerätestart. */
+data class Removal(val atElapsedMillis: Long, val doneness: Doneness)
 
 sealed interface TimerState {
     data object Idle : TimerState
 
     /**
      * [endElapsedMillis] bezieht sich auf die Uhr seit dem Gerätestart.
-     * [additions] sind die noch ausstehenden Eier (nach Zeit sortiert),
-     * [prompt] die Eier, die jetzt dazugegeben werden sollen und noch nicht bestätigt sind.
+     * [removals] sind die Eier, die noch vor dem Ende herauskommen (nach Zeit sortiert),
+     * [prompt] die, die jetzt herausmüssen und noch nicht bestätigt sind.
      */
     data class Running(
         val endElapsedMillis: Long,
         val totalMillis: Long,
-        val additions: List<Addition> = emptyList(),
+        val removals: List<Removal> = emptyList(),
         val prompt: List<Doneness> = emptyList(),
-        val phase: Phase = Phase.COOK,
     ) : TimerState
 
     data object Ringing : TimerState
@@ -33,36 +29,30 @@ sealed interface TimerEvent {
     /** Startet nur aus [TimerState.Idle]; ein laufender oder klingelnder Timer bleibt unberührt. */
     data class Start(val plan: CookingPlan) : TimerEvent
 
-    /** Der eingeplante Alarm ist gekommen: nächste Zugabe oder Ende. */
+    /** Der eingeplante Alarm ist gekommen: nächste Eier heraus oder Ende. */
     data object AlarmFired : TimerEvent
 
-    /** Der Nutzer hat die fälligen Eier ins Wasser gegeben. */
-    data object ConfirmAdded : TimerEvent
+    /** Der Nutzer hat die fälligen Eier herausgenommen. */
+    data object ConfirmRemoved : TimerEvent
 
-    /** Alarm aus; mit [quenchSeconds] > 0 läuft danach der Abschreck-Timer. */
-    data class StopRinging(val quenchSeconds: Int = 0) : TimerEvent
+    data object StopRinging : TimerEvent
 
     data object Cancel : TimerEvent
 }
 
 /** Was nach einem Übergang an Alarmen, Benachrichtigungen und Merkern passieren muss. */
 sealed interface TimerEffect {
-    /** Den einen Weckalarm (nächste Zugabe oder Ende) auf diese Zeit setzen. */
+    /** Den einen Weckalarm (nächste Eier heraus oder Ende) auf diese Zeit setzen. */
     data class ScheduleAlarm(val atElapsedMillis: Long) : TimerEffect
     data object CancelScheduledAlarm : TimerEffect
     data class ShowCountdown(val state: TimerState.Running) : TimerEffect
     data object HideCountdown : TimerEffect
-    data class ShowAddPrompt(val donenesses: List<Doneness>) : TimerEffect
-    data object HideAddPrompt : TimerEffect
+    data class ShowRemovePrompt(val donenesses: List<Doneness>) : TimerEffect
+    data object HideRemovePrompt : TimerEffect
 
     /** Der Daueralarm „Fertig!“. */
     data object Ring : TimerEffect
     data object StopRing : TimerEffect
-    data object ShowQuenchDone : TimerEffect
-    data object HideQuenchDone : TimerEffect
-
-    /** Gewählte Abschreck-Dauer für das nächste Mal merken. */
-    data class RememberQuench(val seconds: Int) : TimerEffect
 
     /**
      * Den gestarteten Lauf merken: [target] ist die härteste Garstufe und bestimmt, wie das animierte Ei
@@ -82,15 +72,14 @@ data class StoredTimer(
     val status: String? = null,
     val endElapsedMillis: Long? = null,
     val totalMillis: Long? = null,
-    val additions: String? = null,
+    val removals: String? = null,
     val prompt: String? = null,
-    val phase: String? = null,
     /** Wie oft das Gerät bis zum Start gebootet hatte; null, wenn unbekannt. */
     val bootCount: Int? = null,
 )
 
 /**
- * Die Regeln des Timers ohne Android: Zugaben beim gestaffelten Kochen, Klingeln, Abschrecken
+ * Die Regeln des Timers ohne Android: Herausnehmen bei mehreren Garstufen, Klingeln
  * und das Wiederherstellen nach einem beendeten App-Prozess. Zeiten in Millisekunden seit dem Gerätestart.
  */
 object TimerMachine {
@@ -106,28 +95,27 @@ object TimerMachine {
     fun next(state: TimerState, event: TimerEvent, nowMillis: Long): Transition = when (event) {
         is TimerEvent.Start -> if (state == TimerState.Idle) start(event.plan, nowMillis) else Transition(state)
         TimerEvent.AlarmFired -> alarmFired(state, nowMillis)
-        TimerEvent.ConfirmAdded -> Transition(
+        TimerEvent.ConfirmRemoved -> Transition(
             if (state is TimerState.Running && state.prompt.isNotEmpty()) state.copy(prompt = emptyList()) else state,
-            listOf(TimerEffect.HideAddPrompt),
+            listOf(TimerEffect.HideRemovePrompt),
         )
-        is TimerEvent.StopRinging -> stopRinging(state, event.quenchSeconds, nowMillis)
+        TimerEvent.StopRinging -> stopRinging(state)
         TimerEvent.Cancel -> Transition(
             TimerState.Idle,
-            listOf(TimerEffect.CancelScheduledAlarm, TimerEffect.HideCountdown, TimerEffect.HideAddPrompt),
+            listOf(TimerEffect.CancelScheduledAlarm, TimerEffect.HideCountdown, TimerEffect.HideRemovePrompt),
         )
     }
 
     private fun start(plan: CookingPlan, now: Long): Transition {
         val total = plan.totalSeconds * 1000L
-        val additions = plan.steps
-            .filter { it.delaySeconds > 0 }
-            .map { Addition(now + it.delaySeconds * 1000L, it.doneness) }
+        val removals = plan.steps
+            .filter { it.atSeconds < plan.totalSeconds }
+            .map { Removal(now + it.atSeconds * 1000L, it.doneness) }
         val effects = buildList {
             add(TimerEffect.StopRing)
-            add(TimerEffect.HideAddPrompt)
-            add(TimerEffect.HideQuenchDone)
-            // Die Schritte beginnen mit der am längsten kochenden Garstufe.
-            plan.steps.firstOrNull()?.let {
+            add(TimerEffect.HideRemovePrompt)
+            // Die Schritte enden mit der am längsten kochenden Garstufe.
+            plan.steps.lastOrNull()?.let {
                 add(
                     TimerEffect.RememberRun(
                         it.doneness,
@@ -137,47 +125,33 @@ object TimerMachine {
                 )
             }
         }
-        return running(TimerState.Running(now + total, total, additions), effects)
+        return running(TimerState.Running(now + total, total, removals), effects)
     }
 
     private fun alarmFired(state: TimerState, now: Long): Transition {
         if (state is TimerState.Running &&
-            state.additions.isNotEmpty() &&
+            state.removals.isNotEmpty() &&
             now < state.endElapsedMillis - TOLERANCE_MILLIS
         ) {
-            // Zwischenschritt: ein weiteres Ei muss ins Wasser, der Timer läuft weiter.
-            val (due, later) = state.additions.partition { it.atElapsedMillis <= now + TOLERANCE_MILLIS }
+            // Zwischenschritt: die ersten Eier sind fertig, der Timer läuft für die übrigen weiter.
+            val (due, later) = state.removals.partition { it.atElapsedMillis <= now + TOLERANCE_MILLIS }
             if (due.isEmpty()) return running(state)
             val prompt = state.prompt + due.map { it.doneness }
-            return running(state.copy(additions = later, prompt = prompt), listOf(TimerEffect.ShowAddPrompt(prompt)))
+            return running(state.copy(removals = later, prompt = prompt), listOf(TimerEffect.ShowRemovePrompt(prompt)))
         }
-        val hide = listOf(TimerEffect.HideCountdown, TimerEffect.HideAddPrompt)
-        // Abschrecken ist nur eine Erinnerung: kurzer Hinweis statt Daueralarm.
-        return if (state is TimerState.Running && state.phase == Phase.QUENCH) {
-            Transition(TimerState.Idle, hide + TimerEffect.ShowQuenchDone)
-        } else {
-            // Nur ein laufender Kochvorgang kommt in die Bilanz, kein verirrter Alarm.
-            val count = if (state is TimerState.Running) listOf(TimerEffect.CountCooked) else emptyList()
-            Transition(TimerState.Ringing, hide + TimerEffect.Ring + count)
-        }
+        val hide = listOf(TimerEffect.HideCountdown, TimerEffect.HideRemovePrompt)
+        // Nur ein laufender Kochvorgang kommt in die Bilanz, kein verirrter Alarm.
+        val count = if (state is TimerState.Running) listOf(TimerEffect.CountCooked) else emptyList()
+        return Transition(TimerState.Ringing, hide + TimerEffect.Ring + count)
     }
 
-    private fun stopRinging(state: TimerState, quenchSeconds: Int, now: Long): Transition {
-        // Verspäteter zweiter Tipp: Es klingelt nicht mehr, der laufende Timer bleibt unberührt.
-        if (state is TimerState.Running) return Transition(state, listOf(TimerEffect.StopRing))
-        val quenchMillis = quenchSeconds * 1000L
-        if (state != TimerState.Ringing || quenchMillis <= 0) {
-            return Transition(TimerState.Idle, listOf(TimerEffect.StopRing))
-        }
-        return running(
-            TimerState.Running(now + quenchMillis, quenchMillis, phase = Phase.QUENCH),
-            listOf(TimerEffect.StopRing, TimerEffect.RememberQuench(quenchSeconds)),
-        )
-    }
+    /** Kommt „Stopp“ verspätet ein zweites Mal, bleibt ein inzwischen laufender Timer unberührt. */
+    private fun stopRinging(state: TimerState): Transition =
+        Transition(if (state is TimerState.Running) state else TimerState.Idle, listOf(TimerEffect.StopRing))
 
     /** Läuft weiter: nächstes Ereignis einplanen und den Countdown zeigen. */
     private fun running(state: TimerState.Running, before: List<TimerEffect> = emptyList()): Transition {
-        val next = state.additions.firstOrNull()?.atElapsedMillis ?: state.endElapsedMillis
+        val next = state.removals.firstOrNull()?.atElapsedMillis ?: state.endElapsedMillis
         return Transition(
             state,
             before + TimerEffect.ScheduleAlarm(minOf(next, state.endElapsedMillis)) + TimerEffect.ShowCountdown(state),
@@ -191,9 +165,8 @@ object TimerMachine {
             status = STATUS_RUNNING,
             endElapsedMillis = state.endElapsedMillis,
             totalMillis = state.totalMillis,
-            additions = state.additions.joinToString(";") { "${it.atElapsedMillis}:${it.doneness.name}" },
+            removals = state.removals.joinToString(";") { "${it.atElapsedMillis}:${it.doneness.name}" },
             prompt = state.prompt.joinToString(",") { it.name },
-            phase = state.phase.name,
             bootCount = bootCount,
         )
         TimerState.Ringing -> StoredTimer(status = STATUS_RINGING)
@@ -220,9 +193,8 @@ object TimerMachine {
                 TimerState.Running(
                     endElapsedMillis = end,
                     totalMillis = total,
-                    additions = decodeAdditions(stored.additions),
+                    removals = decodeRemovals(stored.removals),
                     prompt = decodeDonenesses(stored.prompt),
-                    phase = if (stored.phase == Phase.QUENCH.name) Phase.QUENCH else Phase.COOK,
                 )
             } else {
                 TimerState.Idle
@@ -237,10 +209,10 @@ object TimerMachine {
     private fun decodeDonenesses(value: String?): List<Doneness> =
         value.orEmpty().split(',').mapNotNull(::donenessOrNull)
 
-    private fun decodeAdditions(value: String?): List<Addition> =
+    private fun decodeRemovals(value: String?): List<Removal> =
         value.orEmpty().split(';').mapNotNull { entry ->
             val at = entry.substringBefore(':').toLongOrNull() ?: return@mapNotNull null
             val doneness = donenessOrNull(entry.substringAfter(':')) ?: return@mapNotNull null
-            Addition(at, doneness)
+            Removal(at, doneness)
         }
 }

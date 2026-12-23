@@ -15,11 +15,9 @@ import android.provider.Settings
 import android.text.format.DateFormat
 import com.dsadm.eieruhr.MainActivity
 import com.dsadm.eieruhr.R
-import com.dsadm.eieruhr.data.EggPrefs
 import com.dsadm.eieruhr.domain.Doneness
 import com.dsadm.eieruhr.labelRes
 import com.dsadm.eieruhr.labels
-import com.dsadm.eieruhr.quenchLabel
 import java.util.Date
 
 object Notifications {
@@ -27,10 +25,8 @@ object Notifications {
     private const val CHANNEL_ALARM = "alarm"
     private const val ID_COUNTDOWN = 1
     private const val ID_ALARM = 2
-    private const val ID_ADD_PROMPT = 3
-    private const val ID_QUENCH_DONE = 4
+    private const val ID_REMOVE_PROMPT = 3
     private const val ID_BOILING = 5
-    private const val QUENCH_DONE_TIMEOUT_MILLIS = 15_000L
     private val VIBRATION = longArrayOf(0, 600, 300, 600, 300, 900, 800)
 
     private fun manager(context: Context): NotificationManager =
@@ -70,12 +66,9 @@ object Notifications {
         )
 
     private fun action(context: Context, labelRes: Int, action: String): Notification.Action =
-        action(context, context.getString(labelRes), action)
-
-    private fun action(context: Context, label: String, action: String): Notification.Action =
         Notification.Action.Builder(
             null as Icon?,
-            label,
+            context.getString(labelRes),
             TimerReceiver.pendingIntent(context, action),
         ).build()
 
@@ -87,10 +80,10 @@ object Notifications {
         val timeFormat = DateFormat.getTimeFormat(context)
         val endWallClockMillis = state.endElapsedMillis + offset
         val doneAt = timeFormat.format(Date(endWallClockMillis))
-        val next = state.additions.firstOrNull()
+        val next = state.removals.firstOrNull()
         val text = if (next != null) {
             context.getString(
-                R.string.notif_next_addition,
+                R.string.notif_next_removal,
                 context.getString(next.doneness.labelRes),
                 timeFormat.format(Date(next.atElapsedMillis + offset)),
                 doneAt,
@@ -100,11 +93,7 @@ object Notifications {
         }
         val builder = Notification.Builder(context, CHANNEL_COUNTDOWN)
             .setSmallIcon(R.drawable.ic_egg)
-            .setContentTitle(
-                context.getString(
-                    if (state.phase == Phase.QUENCH) R.string.quench_title else R.string.notif_running_title,
-                ),
-            )
+            .setContentTitle(context.getString(R.string.notif_running_title))
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -115,13 +104,7 @@ object Notifications {
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
             .setContentIntent(openApp(context))
-            .addAction(
-                action(
-                    context,
-                    if (state.phase == Phase.QUENCH) R.string.quench_skip else R.string.cancel,
-                    TimerReceiver.ACTION_CANCEL,
-                ),
-            )
+            .addAction(action(context, R.string.cancel, TimerReceiver.ACTION_CANCEL))
         if (Build.VERSION.SDK_INT >= 36) {
             // Android 16 Live Update: Chip in der Statusleiste, Sperrbildschirm, AOD.
             builder.addExtras(
@@ -147,14 +130,6 @@ object Notifications {
             // Ab Android 14 lässt sich auch ein Daueralarm wegwischen: das zählt als "Stopp".
             .setDeleteIntent(TimerReceiver.pendingIntent(context, TimerReceiver.ACTION_STOP))
             .addAction(action(context, R.string.stop, TimerReceiver.ACTION_STOP))
-            // Abschrecken mit der zuletzt gewählten Dauer, ohne die App zu öffnen.
-            .addAction(
-                action(
-                    context,
-                    context.getString(R.string.quench_action, quenchLabel(context, EggPrefs.quenchSeconds(context))),
-                    TimerReceiver.ACTION_QUENCH,
-                ),
-            )
             .build()
         notification.flags = notification.flags or Notification.FLAG_INSISTENT
         manager(context).notify(ID_ALARM, notification)
@@ -162,53 +137,32 @@ object Notifications {
 
     fun cancelAlarm(context: Context) = manager(context).cancel(ID_ALARM)
 
-    /** Zwischenruf beim gestaffelten Kochen: klingelt, bis das Ei als "drin" bestätigt ist. */
-    fun showAddPrompt(context: Context, donenesses: List<Doneness>) {
+    /** Zwischenruf beim gestaffelten Kochen: klingelt, bis die Eier als „raus“ bestätigt sind. */
+    fun showRemovePrompt(context: Context, donenesses: List<Doneness>) {
         ensureChannels(context)
         val notification = Notification.Builder(context, CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_egg)
-            .setContentTitle(context.getString(R.string.add_now, donenesses.labels(context)))
+            .setContentTitle(context.getString(R.string.remove_now, donenesses.labels(context)))
+            .setContentText(context.getString(R.string.remove_now_text))
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setContentIntent(openApp(context))
-            .setDeleteIntent(TimerReceiver.pendingIntent(context, TimerReceiver.ACTION_ADDED))
-            .addAction(action(context, R.string.added, TimerReceiver.ACTION_ADDED))
+            .setDeleteIntent(TimerReceiver.pendingIntent(context, TimerReceiver.ACTION_REMOVED))
+            .addAction(action(context, R.string.removed, TimerReceiver.ACTION_REMOVED))
             .build()
         notification.flags = notification.flags or Notification.FLAG_INSISTENT
-        manager(context).notify(ID_ADD_PROMPT, notification)
+        manager(context).notify(ID_REMOVE_PROMPT, notification)
     }
 
-    fun cancelAddPrompt(context: Context) = manager(context).cancel(ID_ADD_PROMPT)
+    fun cancelRemovePrompt(context: Context) = manager(context).cancel(ID_REMOVE_PROMPT)
 
-    /** Einmaliger Hinweis nach dem Abschreck-Timer; verschwindet von selbst wieder. */
-    fun showQuenchDone(context: Context) {
-        ensureChannels(context)
-        val notification = Notification.Builder(context, CHANNEL_ALARM)
-            .setSmallIcon(R.drawable.ic_egg)
-            .setContentTitle(context.getString(R.string.quench_done_title))
-            .setContentText(context.getString(R.string.quench_done_text))
-            .setCategory(Notification.CATEGORY_ALARM)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setAutoCancel(true)
-            .setTimeoutAfter(QUENCH_DONE_TIMEOUT_MILLIS)
-            .setContentIntent(openApp(context))
-            .build()
-        manager(context).notify(ID_QUENCH_DONE, notification)
-    }
-
-    fun cancelQuenchDone(context: Context) = manager(context).cancel(ID_QUENCH_DONE)
-
-    /**
-     * Siede-Erkennung hat angeschlagen: klingelt, bis bestätigt oder der Timer gestartet wird.
-     * [hint] sagt bei mehreren Garstufen, welche Eier zuerst ins Wasser kommen.
-     */
-    fun showBoiling(context: Context, hint: String?) {
+    /** Siede-Erkennung hat angeschlagen: klingelt, bis bestätigt oder der Timer gestartet wird. */
+    fun showBoiling(context: Context) {
         ensureChannels(context)
         val notification = Notification.Builder(context, CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_egg)
             .setContentTitle(context.getString(R.string.boil_detected))
-            .setContentText(hint)
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)

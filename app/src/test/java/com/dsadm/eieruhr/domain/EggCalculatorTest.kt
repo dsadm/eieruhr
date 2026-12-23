@@ -148,31 +148,31 @@ class EggCalculatorTest {
     }
 
     @Test
-    fun planStaggersSoAllFinishTogether() {
+    fun planTakesTheShortestTimeOutFirst() {
         val plan = EggCalculator.plan(
             mapOf(Doneness.SOFT to 300, Doneness.HARD to 660, Doneness.MEDIUM to 400),
         )
         assertEquals(660, plan.totalSeconds)
         assertEquals(
             listOf(
-                CookingStep(Doneness.HARD, 0),
-                CookingStep(Doneness.MEDIUM, 260),
-                CookingStep(Doneness.SOFT, 360),
+                CookingStep(Doneness.SOFT, 300),
+                CookingStep(Doneness.MEDIUM, 400),
+                CookingStep(Doneness.HARD, 660),
             ),
             plan.steps,
         )
     }
 
     @Test
-    fun planWithSingleDonenessHasOneImmediateStep() {
+    fun planWithSingleDonenessHasOneStepAtTheEnd() {
         val plan = EggCalculator.plan(mapOf(Doneness.MEDIUM to 400))
-        assertEquals(CookingPlan(400, listOf(CookingStep(Doneness.MEDIUM, 0))), plan)
+        assertEquals(CookingPlan(400, listOf(CookingStep(Doneness.MEDIUM, 400))), plan)
     }
 
     @Test
-    fun planPutsEqualTimesIntoTheWaterTogether() {
+    fun planTakesEqualTimesOutTogetherWithTheHarderOneLast() {
         val plan = EggCalculator.plan(mapOf(Doneness.SOFT to 400, Doneness.MEDIUM to 400))
-        assertEquals(listOf(0, 0), plan.steps.map { it.delaySeconds })
+        assertEquals(listOf(CookingStep(Doneness.SOFT, 400), CookingStep(Doneness.MEDIUM, 400)), plan.steps)
     }
 
     @Test
@@ -189,7 +189,7 @@ class EggCalculatorTest {
             EggCalculator.cookingTimeSeconds(Doneness.MEDIUM, EggSize.L.grams, StartTemp.ROOM, 97.5),
             plan.totalSeconds,
         )
-        assertEquals(listOf(CookingStep(Doneness.MEDIUM, 0)), plan.steps)
+        assertEquals(listOf(CookingStep(Doneness.MEDIUM, plan.totalSeconds)), plan.steps)
     }
 
     @Test
@@ -206,19 +206,17 @@ class EggCalculatorTest {
         val choice = EggChoice(setOf(Doneness.SOFT, Doneness.HARD), EggWeight.Weighed(62), StartTemp.FRIDGE)
         val base = EggCalculator.plan(choice)
         val corrected = EggCalculator.plan(choice, corrections = mapOf(Doneness.SOFT to 30))
-        val hard = base.totalSeconds
-        val soft = hard - base.steps.single { it.doneness == Doneness.SOFT }.delaySeconds
-        // Hart bestimmt die Gesamtzeit; das weiche Ei kommt 30 s früher ins Wasser.
-        assertEquals(hard, corrected.totalSeconds)
-        assertEquals(hard - (soft + 30), corrected.steps.single { it.doneness == Doneness.SOFT }.delaySeconds)
+        // Hart bestimmt die Gesamtzeit; das weiche Ei bleibt 30 s länger im Wasser.
+        assertEquals(base.totalSeconds, corrected.totalSeconds)
+        assertEquals(base.steps.first().atSeconds + 30, corrected.steps.first().atSeconds)
     }
 
     @Test
     fun planForChoiceStaggersSeveralDonenesses() {
         val choice = EggChoice(Doneness.entries.toSet(), EggWeight.SizeClass(EggSize.M), StartTemp.FRIDGE)
         val plan = EggCalculator.plan(choice)
-        assertEquals(listOf(Doneness.HARD, Doneness.MEDIUM, Doneness.SOFT), plan.steps.map { it.doneness })
-        assertEquals(0, plan.steps.first().delaySeconds)
+        assertEquals(listOf(Doneness.SOFT, Doneness.MEDIUM, Doneness.HARD), plan.steps.map { it.doneness })
+        assertEquals(plan.totalSeconds, plan.steps.last().atSeconds)
     }
 
     @Test
